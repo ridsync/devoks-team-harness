@@ -1,7 +1,7 @@
 # Project Convention — Next.js (App Router) Preset
 
 이 문서는 **Next.js App Router 프로젝트용 preset**입니다. bracket 선택형 메뉴가 아니라, 한 가지로 결정된 예시 스택과 실제 코드/테이블로 구성되어 있습니다.
-최초 주입 후에는 아래 예시 스택·코드를 프로젝트의 실제 선택으로 즉시 교체하세요. Vite 기반 CSR SPA는 `react-web` preset을 씁니다.
+최초 주입 후에는 아래 예시 스택·코드를 프로젝트의 실제 선택으로 즉시 교체하세요. 본문 코드 예시의 경로·디렉터리명은 설명용입니다 — 실제 위치와 이름은 Project Decisions 구조 슬롯(S1~S8)을 따르고, 예시와 슬롯이 다르면 슬롯이 우선합니다. 슬롯이 `미확정`이면 예시 경로를 근거로 구조를 만들지 않습니다. Vite 기반 CSR SPA는 `react-web` preset을 씁니다.
 
 ---
 
@@ -47,10 +47,10 @@ lint 도구는 하나만 둔다. 둘을 겹치면 같은 위반이 중복 보고
 |------|------|------|
 | App Router 예약 파일 | 프레임워크 이름 그대로(소문자) | `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, `route.ts`, 루트 `proxy.ts` |
 | 컴포넌트 파일 | PascalCase.tsx | `AppHeader.tsx`, `SafeModal.tsx` |
-| 유틸/훅 파일 | camelCase.ts | `debug.util.ts`, `useBootSplash.ts` |
+| 훅 파일 | camelCase.ts | `useBootSplash.ts` |
 | store 파일 | camelCase + `.store.ts` | `cart.store.ts`, `auth.store.ts` |
 | 서버 계층 파일 | 도메인 + 역할 접미사(표기는 S2) | `product.service.ts`, `product.dal.ts`, `product.actions.ts` |
-| 상수 파일 | PascalCase.ts | `SchemaNames.ts`, `ItemStatus.ts` |
+| 유틸·상수·스타일 파일 | camelCase + 역할 접미사(세그먼트 표기, S2) | `cart.utils.ts`, `item.constants.ts`, `cart.styles.ts` |
 | 공유 타입 파일 | camelCase + `.types.ts` | `product.types.ts` |
 | 타입 / 인터페이스 | PascalCase, `I`·`T` 접두어 금지 | `ProductDto`, `CartState` |
 | Props 타입 | 컴포넌트명 + `Props` | `ProductActionBarProps` |
@@ -98,6 +98,26 @@ lint 도구는 하나만 둔다. 둘을 겹치면 같은 위반이 중복 보고
 - **barrel(`index.ts`):** re-export 파일은 tree-shaking·개발 서버 성능을 떨어뜨리고 순환 import의 통로가 되기 쉽다. 둘 위치는 S4에서 정하고, 모듈 안에서 자기 `index.ts`를 import하지 않는다. 순환 검출 규칙(Biome `noImportCycles` / ESLint `import/no-cycle`)은 S5에 적는다.
 - **테스트·픽스처:** 테스트는 세그먼트 파일 단위로 colocated. 테스트 전용 픽스처·헬퍼는 운영 소스 디렉터리 밖(S8)에 두고 공개 API로 내보내지 않는다.
 
+#### 모듈 내부 구성 (`features/<domain>/`)
+
+모듈은 평평하게 시작하고, 커지면 **역할 단위**로 하위 디렉터리를 만든다. 역할 어휘(아래 표의 이름)는 S2에 미리 고정하되, 디렉터리는 전환 신호를 넘은 역할만 만든다 — 빈 디렉터리나 파일 1개짜리 디렉터리를 미리 만들지 않는다. 판정은 응집(함께 바뀌는 파일 묶음)이 우선이고 수치는 보조 신호다. 수치는 기본값이며 프로젝트는 S2에서 조정한다.
+
+| 역할 | 평평할 때 | 디렉터리일 때 | 디렉터리 전환 신호 |
+|------|----------|--------------|-------------------|
+| 컴포넌트 | `<Name>.tsx` | `components/` | 같은 역할 파일 3개 이상 |
+| 훅 | `use<Name>.ts` | `hooks/` | 같은 역할 파일 3개 이상 |
+| 순수 함수 | `<domain>.utils.ts` | `utils/` | 변경 이유가 다른 파일 2개 이상으로 나뉘거나 500줄(Code Size target) 초과 |
+| 타입 | `<domain>.types.ts` | `types/` | 위와 같음 |
+| 상수 | `<domain>.constants.ts` | `constants/` | 위와 같음 |
+| 스타일 | `<domain>.styles.ts` | `styles/` | 위와 같음 |
+
+- **모듈 루트 상한:** 모듈 루트(`features/<domain>/` 바로 아래) 파일이 8개를 넘으면 파일이 가장 많은 역할부터 디렉터리로 옮긴다.
+- **역할 단위로 통째 이동:** 디렉터리가 된 역할은 그 역할 파일을 전부 옮긴다 — 루트와 디렉터리에 섞어 두지 않는다. 디렉터리 안 파일은 담은 규칙 이름으로 짓는다(`utils/pricing.ts` — `helpers.ts`·`common.ts` 금지).
+- **데이터 세그먼트는 단일 파일:** api·store·schema·actions 세그먼트는 디렉터리로 옮기지 않고, Code Size 한도에 걸릴 때만 같은 이름의 디렉터리로 나눈다.
+- **역할 디렉터리 다음은 하위 기능 분할:** 역할 디렉터리 안 파일이 서로 다른 변경 이유의 묶음(예: 결제 흐름 / 요약 표시)으로 갈리면 역할 디렉터리를 더 쪼개지 않고 하위 기능 디렉터리(`features/cart/checkout/`)로 나누거나 독립 feature로 승격한다. 하위 기능 안에도 같은 규칙을 적용한다.
+- **타입 배치:** 스키마에서 파생되는 타입은 `<domain>.schema.ts`(`z.infer`)에, 한 파일만 쓰는 타입은 그 파일 안에, 모듈 안 여러 파일이 공유하는 타입만 `<domain>.types.ts`에 둔다.
+- **스타일:** 기본은 컴포넌트 안 Tailwind 클래스와 `cva`다. `<domain>.styles.ts`에는 모듈 안 여러 컴포넌트가 공유하는 `cva` variant만 둔다.
+
 ### Import Order
 
 ```typescript
@@ -112,12 +132,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 // 2. 유틸 / 상수 (`@/` 별칭)
-import { createDebugger } from "@/lib/debug.util";
-import { ZINDEX } from "@/constants/ZIndexHelper";
+import { createDebugger } from "@/lib/debug.utils";
+import { ZINDEX } from "@/lib/zIndex.constants";
 
 // 3. 스토어 / 쿼리 / 스키마
 import { useCartStore } from "@/features/cart/cart.store";
-import { useProductQuery } from "@/features/product/useProductQuery";
+import { useProductQuery } from "@/features/product/hooks/useProductQuery";
 import { productFormSchema } from "@/features/product/product.schema";
 
 // 4. 컴포넌트 / 스타일
@@ -171,7 +191,7 @@ export type ItemStatus = (typeof ITEM_STATUS)[keyof typeof ITEM_STATUS]; // "cre
 - **Functional 컴포넌트만** 사용(class 컴포넌트 금지), **default export** — `page`·`layout` 등 예약 파일은 프레임워크가 default export를 요구한다
 - **Server Component가 기본** — `"use client"`는 상태·이벤트·브라우저 API가 필요한 가장 작은 leaf 컴포넌트에만 붙인다. 클라이언트 컴포넌트에 서버 데이터는 props(직렬화 가능한 DTO)로 내려준다
 - Props는 함수 시그니처에서 **destructuring**
-- Hooks: `useXxx` prefix, 커스텀 훅은 `hooks/` 디렉토리
+- Hooks: `useXxx` prefix, 커스텀 훅 배치는 "모듈 내부 구성"·S2를 따른다
 - **i18n:** 하드코딩 텍스트 금지 → next-intl(`useTranslations()` / 서버는 `getTranslations()`) 사용, 번역 키는 화면/도메인 단위 네임스페이스로 분리(예: `common.save`, `productList.title`)
 - **서버 상태와 클라이언트 상태를 분리**: 서버 데이터는 Server Component(필요 시 TanStack Query), 화면 상호작용 상태는 Zustand, cross-cutting 값(Auth/Theme)만 Context
 
@@ -238,7 +258,7 @@ export const useCartStore = create<CartState>()((set) => ({
 - Tailwind CSS v4 유틸리티 클래스가 기본 스타일링 수단이다. v4는 CSS-first 설정(`@theme` 디렉티브)이므로 `tailwind.config.js`에 디자인 토큰을 재정의하지 않는다 — 토큰 SSOT는 CSS의 `@theme` 블록.
 - shadcn/ui 컴포넌트를 CLI로 생성해 `components/ui/`에 두고, `cva`(class-variance-authority)로 variant를 관리한다. Ant Design류 런타임 테마 토큰 API는 사용하지 않는다.
 - 동적 클래스 조합은 `cn()`(clsx + tailwind-merge) 헬퍼로 처리하고, 인라인 스타일 객체는 Tailwind로 표현 불가능한 값(motion 애니메이션 중간값 등)에만 예외적으로 사용한다.
-- z-index는 Tailwind 임의값 대신 `ZINDEX` 상수를 CSS 변수/`@theme` 토큰으로 노출해 사용한다 (SSOT: `constants/ZIndexHelper.ts`).
+- z-index는 Tailwind 임의값 대신 `ZINDEX` 상수를 CSS 변수/`@theme` 토큰으로 노출해 사용한다 (SSOT는 `zIndex.constants.ts` 파일 하나 — 위치는 S3 앱 범용 단계, 예: `src/lib/`).
 
 ```tsx
 import { cn } from "../../lib/cn";
@@ -746,7 +766,7 @@ export function useToolbarOrThrow(): ToolbarContextValue {
 **구조 슬롯 (S1~S8)** — 판정 기준은 `.claude/rules/agent-principles.md` [Structure]·DRY. setup에서 코드베이스 실측(기존 프로젝트)이나 아래 예시(신규 프로젝트)로 제안·확인해 채운다. 정하지 못한 슬롯은 `미확정`으로 두면 에이전트는 기준만 적용하고 구조를 지어내지 않는다.
 
 - **S1 Directory Policy:** [분할 방식(feature-first / layer-first / route-first / 혼합) + 최상위 디렉터리 맵(역할 + 두지 않는 것). 예: `src/app/`(라우트 진입점만 — DB 접근 없음) · `src/features/<domain>/`(UI + 얇은 Server Action) · `src/data/<domain>/`(서비스·DAL, `server-only`) · `src/lib/server/`(서버 인프라) · `src/lib/client/`(클라이언트 인프라) · `src/lib/`(공용 순수 유틸)]
-- **S2 Module Segment:** [역할 표기(파일 접미사 / 하위 디렉터리 / 이름만) + 세그먼트 목록 + 하위 디렉터리 기준. 예: `<domain>.service.ts`·`<domain>.dal.ts`·`<domain>.actions.ts`·`<domain>.schema.ts`·`<Name>.tsx`, 함께 바뀌는 private 파일이 여러 개 생긴 세그먼트만 하위 디렉터리]
+- **S2 Module Segment:** [역할 표기(파일 접미사 / 하위 디렉터리 / 이름만) + 세그먼트 목록 + 역할 디렉터리 전환 기준. 예: 서버 계층 `<domain>.service.ts`·`<domain>.dal.ts` / 기능 모듈 `<domain>.actions.ts`·`<domain>.schema.ts`·`<domain>.utils.ts`·`<domain>.types.ts`·`<domain>.constants.ts`·`<domain>.styles.ts`·`<Name>.tsx`·`use<Name>.ts` / 역할 디렉터리 `components/`·`hooks/`·`utils/`·`types/`·`constants/`·`styles/` / 전환 기준은 Coding Style "모듈 내부 구성" 기본값(컴포넌트·훅 3개 이상 · 세그먼트 2개 분할 또는 500줄 초과 · 모듈 루트 8개 초과) 또는 조정값과 이유]
 - **S3 Shared Placement:** [배치 단계별 실제 경로 — 이 순서가 기존 자산 탐색 순서. 라우트 전용은 `app/**/_components`. 예: 모듈 `src/features/<domain>/` → 앱 범용 `src/components/`·`src/lib/`(실행 환경별 `lib/server`·`lib/client`) → 앱 도메인 `src/data/<domain>/` → 워크스페이스 `packages/<name>`(멀티 패키지일 때만)]
 - **S4 Public API:** [모듈 공개면 + 강제 수단. 예: 패키지 루트 `index.ts`만 / 모듈별 `index.ts` / barrel 없이 파일 직접 import. 강제 예: Biome `performance.noBarrelFile`·`performance.noReExportAll`을 켜고 허용할 공개면 경로만 `overrides`로 끈다]
 - **S5 Dependency Direction:** [허용 방향 + 강제 도구. 예: `app` → `features` → `data` → `lib/server`, `app`·`features` ↛ DB 클라이언트, `lib` ↛ `data`·`features`·`app`, `lib/client` ↔ `lib/server` 금지 — Biome `noRestrictedImports` overrides + `noImportCycles`, `server-only`·`client-only` 마커]

@@ -13,6 +13,17 @@
 
 ---
 
+## 2.15.0 — 2026-11-30
+
+### 복사 산출물
+- `conventions/{react-web,nextjs,react-native}/project-convention.md` › Module Structure & Shared Placement: 추가 — 「모듈 내부 구성 (`features/<domain>/`)」. 역할 어휘(`components/`·`hooks/`·`utils/`·`types/`·`constants/`·`styles/`, RN은 `screens/` 추가)를 미리 고정하고, 디렉터리는 전환 신호를 넘은 역할만 만든다(빈·1파일 디렉터리 금지). 기본 신호: 컴포넌트·훅(·화면) 3개 이상 / 세그먼트 파일이 변경 이유별 2개 이상으로 나뉘거나 500줄 초과 / 모듈 루트 8개 초과. 디렉터리가 된 역할은 통째 이동, 데이터 세그먼트(api·store·schema·actions·query)는 단일 파일 유지, 역할 디렉터리 안이 변경 이유별로 갈리면 하위 기능 분할, 타입·스타일 배치 기준. 기존 preset엔 base [Structure] "응집 전까지 평평" 원칙만 있고 feature 모듈이 커질 때의 분류 기준이 없었다. 수치는 기본값이며 S2에서 조정 가능하다
+- 같은 파일 › Project Decisions S2: 변경 — 예시를 세그먼트·역할 디렉터리 어휘·전환 기준으로 바꿨다. react-web·react-native의 "모듈 파일이 8개를 넘으면 하위 디렉터리"(무엇을 기준으로 나눌지 없음)와 nextjs의 응집 기준이 어긋나 있던 것을 정렬했다
+- 같은 파일 › Naming: 변경 — 상수 파일 PascalCase(`SchemaNames.ts`)와 유틸 `debug.util.ts`를 세그먼트 표기(`<domain>.constants.ts`·`<domain>.utils.ts`·`<domain>.styles.ts`)로 통일했다. 기존 프로젝트가 PascalCase 상수 파일을 이미 쓰고 있으면 거부해도 된다(S2에 실측 표기 기록)
+- `conventions/{react-web,nextjs}/project-convention.md` › Core Rules: 변경 — "커스텀 훅은 `hooks/` 디렉토리"(조건 없는 역할 디렉터리 강제 — base [Structure]와 충돌)를 "모듈 내부 구성·S2를 따른다"로 바꿨다
+- `conventions/{react-web,nextjs,react-native}/project-convention.md` › Import Order: 변경 — layer-first 경로 예시(`../../common/`·`../../constants/`·`../../store/`·`../../model/`)를 feature 모듈 기준 경로로 바꿨다(에이전트가 예시 경로를 모방해 S1과 다른 구조를 만드는 위험)
+- `conventions/*/project-convention.md`(6종) › 머리말: 추가 — 본문 코드 예시의 경로·디렉터리명은 설명용이고 구조 슬롯(S1~S8)이 우선하며, 슬롯이 `미확정`이면 예시 경로로 구조를 만들지 않는다는 우선순위 문장. setup은 슬롯만 채우고 본문 예시는 남으므로 에이전트가 예시 경로를 모방할 수 있었다(본문 예시를 슬롯 값으로 치환하는 안은 upstream diff가 로컬 커스터마이징으로 잡혀 기각)
+- `conventions/{react-web,nextjs}/project-convention.md` › Styling: 변경 — z-index SSOT를 고정 경로 `constants/ZIndexHelper.ts`에서 "`zIndex.constants.ts` 파일 하나, 위치는 S3 앱 범용 단계"로 바꿨다(Naming 통일 + 위치는 프로젝트 슬롯이 결정 — 고정 경로로 읽히던 문제 해소). 기존 경로를 쓰는 프로젝트는 거부해도 된다
+
 ## 2.14.0 — 2026-11-27
 
 ### 복사 산출물

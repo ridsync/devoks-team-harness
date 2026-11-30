@@ -9,6 +9,12 @@
 
 ---
 
+## **웹·RN preset feature 모듈 내부 구성 기준 — 역할 디렉터리 어휘 고정 + 응집 우선·수치 보조 전환 신호** (2026-11-30, `devoks-core` `2.14.0 → 2.15.0`)
+- 배경: react-web preset에 `features/<domain>/` 안 파일이 많아질 때 `hooks/`·`components/`·`utils/`·`types/`·`styles/` 등으로 나누는 기준이 있는지 점검했다. base [Structure]는 "응집 전까지 평평, S2 임계"만 두었고, preset S2 예시는 "모듈 파일 8개 초과 시 하위 디렉터리"로 무엇을 기준으로 나눌지 없었다. Core Rules의 "커스텀 훅은 `hooks/`"는 조건 없는 역할 디렉터리 강제로 base와 충돌했고, Import Order 예시는 layer-first 경로, Naming은 상수 PascalCase와 세그먼트 camelCase가 섞여 있었다. nextjs S2는 이미 응집 기준으로 바뀌어 preset 간에도 어긋나 있었다. 사용자와 정한 것: 3개 preset 함께 반영, "역할 어휘는 미리 고정·디렉터리는 신호를 넘을 때만"(미리 만드는 안은 1파일 디렉터리가 기본값이 되어 기각), 수치는 `features/<domain>/` 기준 기본값으로 확정(같은 역할 3개 / 세그먼트 2분할·500줄 / 루트 8개), 상수 파일은 세그먼트 표기.
+- 반영: devoks-core 2.15.0 — react-web·nextjs·react-native preset에 「모듈 내부 구성」 소절, S2 예시, Naming·Core Rules·Import Order 정렬, z-index SSOT를 고정 경로 대신 S3 위치로, 6개 preset 머리말에 "본문 예시 경로보다 구조 슬롯 우선" 문장 추가. 상세는 `plugins/devoks-core/CHANGELOG.md` 2.15.0.
+- 검증: `claude plugin validate ./plugins/devoks-core --strict`, 3개 preset에 `ZIndexHelper`·`debug.util`·`SchemaNames`·"`hooks/` 디렉토리" 잔존 0 grep.
+- 의도적 미반영: base `rules/agent-principles.md` [Structure]는 스택 비종속 원칙("응집 전까지 평평, S2 임계")이 이미 이번 기준을 포괄해 바꾸지 않았다. android·ios·python-fastapi preset은 세그먼트가 패키지·역할 파일 구조라 대상이 아니다. README·README.ko·marketplace는 바꾸지 않았다(이름·카탈로그 불변).
+
 ## **테스트 레벨 기준 보강 — 대상→레벨 표·UI 사용자 관점·네트워크 경계 기본값·런타임 오류 실패** (2026-11-27, `devoks-sdlc` `3.31.0 → 3.32.0`, `devoks-core` `2.13.0 → 2.14.0`)
 - 배경: 사용자가 공유한 웹 테스트 가이드(wikidocs 369329 — 자동화 요청 403으로 원문 fetch 불가, 사용자 제공 요약·표 기준)와 테스트 스킬·에이전트를 대조했다. 단위(사용자가 보는 것 기준), 통합(MSW로 성공·실패·빈 결과 재현), API(핸들러 직접 호출), E2E(실제 브라우저·하이드레이션, 단위로 어려운 영역), 시각 회귀·a11y, 비중(로직은 유닛으로 두텁게, 소수 E2E) 기준이었다. 갭은 다섯 가지였다. UI 테스트의 구체 원칙이 없었다. 외부 데이터 상태별 케이스가 없었다. 네트워크 경계 mock이 "선호"에 그쳤다. API·시각 회귀·a11y 레벨이 없었다. `code-implementer`가 품질 기준 §6·§9만 참조했다. 공통 기준은 스택 비종속을 유지하고 스택별 방법은 preset에 둔다는 원칙을 사용자와 확인했다.
 - 반영:

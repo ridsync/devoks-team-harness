@@ -1,7 +1,7 @@
 # Project Convention — React Native Preset
 
 이 문서는 **React Native 프로젝트용 preset**입니다. bracket 선택형 메뉴가 아니라, 한 가지로 결정된 예시 스택과 실제 코드/테이블로 구성되어 있습니다.
-최초 주입 후에는 아래 예시 스택·코드를 프로젝트의 실제 선택으로 즉시 교체하세요.
+최초 주입 후에는 아래 예시 스택·코드를 프로젝트의 실제 선택으로 즉시 교체하세요. 본문 코드 예시의 경로·디렉터리명은 설명용입니다 — 실제 위치와 이름은 Project Decisions 구조 슬롯(S1~S8)을 따르고, 예시와 슬롯이 다르면 슬롯이 우선합니다. 슬롯이 `미확정`이면 예시 경로를 근거로 구조를 만들지 않습니다.
 
 ---
 
@@ -48,7 +48,7 @@ lint 도구는 하나만 둔다. 둘을 겹치면 같은 위반이 중복 보고
 | 훅 파일 | camelCase.ts, `useXxx` | `useAppStateOrThrow.ts` |
 | store 파일 | camelCase + `.store.ts` | `cart.store.ts` |
 | query 파일 | camelCase + `.query.ts` | `product.query.ts` |
-| 유틸 파일 | camelCase.ts | `debug.util.ts` |
+| 유틸·상수·타입·스타일 파일 | camelCase + 역할 접미사(세그먼트 표기, S2) | `cart.utils.ts`, `item.constants.ts`, `cart.types.ts` |
 | 플랫폼 전용 파일 | RN 표준 suffix | `Header.ios.tsx`, `Header.android.tsx` |
 | 상수 | UPPER_SNAKE_CASE | `ZINDEX.HEADER`, `ITEM_STATUS.CREATE` |
 | Private 헬퍼 | # + prefix (class 내부) | `#requireBooleanOrThrow` |
@@ -84,22 +84,46 @@ lint 도구는 하나만 둔다. 둘을 겹치면 같은 위반이 중복 보고
 - **barrel(`index.ts`):** re-export 파일은 순환 import의 통로가 되기 쉽다. 둘 위치는 S4에서 정하고, 모듈 안에서 자기 `index.ts`를 import하지 않는다. 순환 검출 규칙(Biome `noImportCycles` / ESLint `import/no-cycle`)은 S5에 적는다.
 - **테스트·픽스처:** 테스트는 세그먼트 파일 단위로 colocated. 테스트 전용 픽스처·헬퍼는 운영 소스 디렉터리 밖(S8)에 두고 공개 API로 내보내지 않는다.
 
+#### 모듈 내부 구성 (`features/<domain>/`)
+
+모듈은 평평하게 시작하고, 커지면 **역할 단위**로 하위 디렉터리를 만든다. 역할 어휘(아래 표의 이름)는 S2에 미리 고정하되, 디렉터리는 전환 신호를 넘은 역할만 만든다 — 빈 디렉터리나 파일 1개짜리 디렉터리를 미리 만들지 않는다. 판정은 응집(함께 바뀌는 파일 묶음)이 우선이고 수치는 보조 신호다. 수치는 기본값이며 프로젝트는 S2에서 조정한다.
+
+| 역할 | 평평할 때 | 디렉터리일 때 | 디렉터리 전환 신호 |
+|------|----------|--------------|-------------------|
+| 화면 | `<Name>Screen.tsx` | `screens/` | 같은 역할 파일 3개 이상 |
+| 컴포넌트 | `<Name>.tsx` | `components/` | 같은 역할 파일 3개 이상 |
+| 훅 | `use<Name>.ts` | `hooks/` | 같은 역할 파일 3개 이상 |
+| 순수 함수 | `<domain>.utils.ts` | `utils/` | 변경 이유가 다른 파일 2개 이상으로 나뉘거나 500줄(Code Size target) 초과 |
+| 타입 | `<domain>.types.ts` | `types/` | 위와 같음 |
+| 상수 | `<domain>.constants.ts` | `constants/` | 위와 같음 |
+| 스타일 | `<domain>.styles.ts` | `styles/` | 위와 같음 |
+
+- **모듈 루트 상한:** 모듈 루트(`features/<domain>/` 바로 아래) 파일이 8개를 넘으면 파일이 가장 많은 역할부터 디렉터리로 옮긴다.
+- **역할 단위로 통째 이동:** 디렉터리가 된 역할은 그 역할 파일을 전부 옮긴다 — 루트와 디렉터리에 섞어 두지 않는다. 디렉터리 안 파일은 담은 규칙 이름으로 짓는다(`utils/pricing.ts` — `helpers.ts`·`common.ts` 금지).
+- **데이터 세그먼트는 단일 파일:** query·store 세그먼트는 디렉터리로 옮기지 않고, Code Size 한도에 걸릴 때만 같은 이름의 디렉터리로 나눈다.
+- **역할 디렉터리 다음은 하위 기능 분할:** 역할 디렉터리 안 파일이 서로 다른 변경 이유의 묶음(예: 결제 흐름 / 요약 표시)으로 갈리면 역할 디렉터리를 더 쪼개지 않고 하위 기능 디렉터리(`features/cart/checkout/`)로 나누거나 독립 feature로 승격한다. 하위 기능 안에도 같은 규칙을 적용한다.
+- **타입 배치:** 한 파일만 쓰는 타입은 그 파일 안에, 모듈 안 여러 파일이 공유하는 타입만 `<domain>.types.ts`에 둔다. 스키마에서 파생되는 타입은 스키마 파일의 추론 타입을 쓴다(중복 선언 금지).
+- **스타일:** 기본은 컴포넌트 안 NativeWind `className`이다. `<domain>.styles.ts`에는 모듈 안 여러 컴포넌트가 공유하는 Reanimated 애니메이션 상수·스타일 정의만 둔다.
+
 ### Import Order
 
 ```typescript
+// src/features/cart/CartScreen.tsx — 경로는 S1·S3 예시 기준
+
 // 1. React / React Native / 외부 라이브러리
 import { useEffect, useMemo, useState } from "react";
 import { View, Text } from "react-native";
 import { useRouter } from "expo-router";
 
-// 2. 유틸 / 상수
-import { createDebugger } from "../../common/debug.util";
-import { ZINDEX } from "../../constants/ZIndexHelper";
+// 2. 유틸 / 상수 (앱 범용 → 모듈)
+import { createDebugger } from "../../shared/lib/debug.utils";
+import { ZINDEX } from "../../shared/lib/zIndex.constants";
+import { ITEM_QUANTITY_RULE } from "./item.constants";
 
-// 3. 스토어 / 쿼리 / 모델
-import { useCartStore } from "../../store/cart.store";
-import { useProductQuery } from "../../query/product.query";
-import Item from "../../model/Item";
+// 3. 스토어 / 쿼리 / 타입
+import { useCartStore } from "./cart.store";
+import { useProductQuery } from "./product.query";
+import type { Item } from "./item.types";
 
 // 4. 컴포넌트 / 스타일
 import ItemCard from "./components/ItemCard";
@@ -417,7 +441,7 @@ export const useCartStore = create<CartState>(...);
 **구조 슬롯 (S1~S8)** — 판정 기준은 `.claude/rules/agent-principles.md` [Structure]·DRY. setup에서 코드베이스 실측(기존 프로젝트)이나 아래 예시(신규 프로젝트)로 제안·확인해 채운다. 정하지 못한 슬롯은 `미확정`으로 두면 에이전트는 기준만 적용하고 구조를 지어내지 않는다.
 
 - **S1 Directory Policy:** [분할 방식(feature-first / layer-first / 혼합) + 최상위 디렉터리 맵. 예: `app/`(라우트) · `src/features/<domain>/` · `src/shared/`]
-- **S2 Module Segment:** [역할 표기(파일 접미사 / 하위 디렉터리 / 이름만) + 세그먼트 목록 + 하위 디렉터리 임계. 예: `<domain>.query.ts`·`<domain>.store.ts`·`<Name>Screen.tsx`·`<Name>.tsx`, 모듈 파일이 8개를 넘으면 하위 디렉터리]
+- **S2 Module Segment:** [역할 표기(파일 접미사 / 하위 디렉터리 / 이름만) + 세그먼트 목록 + 역할 디렉터리 전환 기준. 예: 세그먼트 `<domain>.query.ts`·`<domain>.store.ts`·`<domain>.utils.ts`·`<domain>.types.ts`·`<domain>.constants.ts`·`<domain>.styles.ts`·`<Name>Screen.tsx`·`<Name>.tsx`·`use<Name>.ts` / 역할 디렉터리 `screens/`·`components/`·`hooks/`·`utils/`·`types/`·`constants/`·`styles/` / 전환 기준은 Coding Style "모듈 내부 구성" 기본값(화면·컴포넌트·훅 3개 이상 · 세그먼트 2개 분할 또는 500줄 초과 · 모듈 루트 8개 초과) 또는 조정값과 이유]
 - **S3 Shared Placement:** [배치 단계별 실제 경로 — 이 순서가 기존 자산 탐색 순서. 예: 모듈 `src/features/<domain>/` → 앱 범용 `src/shared/ui`·`src/shared/lib` → 앱 도메인 `src/entities/<domain>/` → 워크스페이스 `packages/shared`(멀티 패키지일 때만)]
 - **S4 Public API:** [모듈 공개면. 예: 패키지 루트 `index.ts`만 / 모듈별 `index.ts` / barrel 없이 파일 직접 import]
 - **S5 Dependency Direction:** [허용 방향 + 강제 도구. 예: shared → features → app, features 간 import 금지, 순환 검출 lint 규칙 활성화]
