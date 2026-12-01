@@ -32,6 +32,7 @@ lint 도구는 하나만 둔다. 둘을 겹치면 같은 위반이 중복 보고
 
 - **ESLint를 고르는 경우:** 기존 ESLint 설정·사내 공유 config가 있다 / Expo 문서·템플릿 흐름(`npx expo lint`)을 그대로 따른다 / 타입 인식 규칙을 CI 게이트로 쓴다.
 - **그 외 greenfield는 Biome.** 단 Biome에는 Expo env 규칙이 없으므로 `process.env.EXPO_PUBLIC_*` 동적 접근(`process.env[key]`)·구조분해를 ast-grep 영속 규칙(아래 "구조 패턴 일괄 치환")이나 코드리뷰 체크 항목으로 막는다(Pitfalls 참고).
+- **비동기 버그 클래스는 도구와 무관하게 게이트로 닫는다:** 미처리 Promise(`no-floating-promises`)와 Promise를 잘못 쓰는 위치(`no-misused-promises`) 검출을 CI에 둔다. ESLint는 typescript-eslint type-aware 규칙을 쓴다. Biome는 `nursery/noFloatingPromises`·`nursery/noMisusedPromises`(`types` 도메인, v2.0~)이며 nursery라 동작이 바뀔 수 있어 게이트로 올릴 때 Biome 버전을 고정한다. 어느 쪽도 쓸 수 없으면 그 갭을 Project Decisions Lint/Format에 적고 코드리뷰로 보완한다.
 - Oxlint(`oxlint-config-universe` 포함)는 보조 linter로 두지 않는다 — 위 두 선택지 모두 단독으로 이 스택을 커버하고, `oxlint-config-universe`는 Expo 내부 프로젝트용 공유 config이며 `expo/*` 규칙도 없다.
 - 선택 결과는 아래 Project Decisions에 적고, 고르지 않은 쪽 서술은 프로젝트 convention에서 지운다.
 
@@ -284,7 +285,12 @@ I/O를 코얼레싱하는 경우 공통으로 지킨다.
 - 네이티브 모듈 mock은 최소화하되, 플랫폼 경계 contract는 테스트로 드러낸다.
 - **네트워크 mock:** API를 호출하는 화면·훅은 api 모듈을 함수 단위로 mock하지 않고 MSW(`msw/node`)로 네트워크 경계에서 가로챈다. 정의하지 않은 요청은 `onUnhandledRequest: 'error'`로 실패시키고, 테스트마다 `server.resetHandlers()`로 격리한다
 - **E2E:** 실제 앱 바이너리(시뮬레이터·에뮬레이터·기기)에서 핵심 사용자 흐름을 검증한다. 도구는 TRD §2.2에서 고른다 — Maestro(YAML 흐름, Expo 빌드에 별도 네이티브 설정 없이 붙음)가 기본 제안이고, 애니메이션·네트워크·브리지 동기화(gray-box)가 필요하면 Detox. 대상 흐름·실행 시점·게이트는 Project Decisions **Test/E2E**를 따른다
-- 실제 기기/시뮬레이터 검증이 필요한 항목은 PR 설명에 명시한다.
+- **타입체크:** Jest 실행은 타입 오류를 잡지 않는다 — 검증 단계에서 `tsc --noEmit`을 테스트와 별도로 돌린다.
+- **시간·비동기:** 타이머·재시도·디바운스는 fake timer로 결정적으로 만든다. 화면 이탈(unmount) 뒤 도착하는 응답, 늦게 도착한 과거 응답이 최신 입력을 덮는 순서 역전은 테스트 케이스로 드러낸다(test-quality-bar §6).
+- **E2E 런타임 오류:** 시나리오 중 미처리 JS 예외, LogBox error(빨간 화면), 네이티브 크래시를 기대값이 맞아도 실패로 처리한다. 도구가 직접 수집하지 못하면 앱·기기 로그를 흐름 끝에서 대조하는 단계를 두며, 수집 방법은 도구별로 TRD §2.2에서 확정한다.
+- **접근성:** 요소는 `getByRole`·접근 가능한 이름(`accessibilityLabel`)으로 찾아 테스트가 접근성 정보를 함께 검증하게 한다. 이것은 일부만 잡는다 — 스크린리더(VoiceOver·TalkBack) 낭독과 포커스 순서는 자동 검사 대상이 아니므로 FRD §9에서 `사람 확인`으로 둔다.
+- 실제 기기/시뮬레이터 검증이 필요한 항목은 PR 설명에 명시한다. 에이전트가 직접 실행할 수 없는 영역(실기기·네이티브 동작)은 "사람 확인 필요" 목록으로 남기고 "검증됨"으로 쓰지 않는다.
+- **커버리지:** 측정 방법·하한·게이트는 Project Decisions **Coverage**를 따른다. 수치는 바닥이지 목표가 아니다 — 하한을 채우려고 단언 없는 테스트를 쓰지 않으며, 커버됐다는 검증됐다가 아니다(devoks-sdlc 설치 시 test-quality-bar §10).
 
 ---
 
@@ -436,6 +442,7 @@ export const useCartStore = create<CartState>(...);
 - **Design Guideline SSOT:** [예: `docs/DESIGN.md`, NativeWind 토큰 설정]
 - **Complexity Gate:** [예: Biome `noExcessiveLinesPerFunction`(maxLines 100)·`noExcessiveCognitiveComplexity`(15)·`useMaxParams`(4)·`noParameterAssign` 모두 error / 기존 코드는 기준선 고정 후 신규 위반만 실패 — 기준: Coding Style "Complexity Gate"]
 - **Test/E2E:** [도구는 TRD §2.2를 따른다(다르면 이유) — E2E: Maestro / Detox / 미도입 / E2E 대상 흐름(예: 온보딩·로그인 등 핵심 흐름 N개)과 실행 환경(시뮬레이터·에뮬레이터·실기기·클라우드) / 실행 시점(예: 단위는 PR마다, E2E는 릴리스 빌드 전) / 게이트(예: 단위 실패 시 머지 차단 / 미강제 — 사유)]
+- **Coverage:** [측정(예: `jest --coverage`, 브랜치 지표 확인 — 네이티브 모듈 경계는 수치에 잡히지 않으므로 E2E·사람 확인이 맡는다) / 지표는 브랜치 우선 / 하한(기본 권장 — 출발점이며 팀이 바꿀 수 있다): 신규·변경 코드의 브랜치 75%, 핵심 도메인 로직(금액·권한·파서·상태 전이)은 90%, 그 아래 60% 미만은 게이트 대상이 아니라 리뷰 사유 / 정하지 않으면(템플릿 그대로면) `미확정` / ※ 도구 임계값은 대개 전체·glob·파일 단위라 신규·변경 코드(diff) 기준은 diff 커버리지 도구나 CI의 patch 지표가 필요하다 — 없으면 기준선 고정·`perFile` 등으로 근사하고 한계를 적는다 / 기존 코드는 도입 시점 기준선을 고정하고 새로 떨어뜨리는 변경만 실패 / 제외 대상(생성 코드·타입 선언·테스트 헬퍼) / 게이트 위치(PR 차단 또는 리포트만) — 기준: devoks-sdlc 설치 시 test-quality-bar §10]
 - **Sensitive Files:** [예: `.env*`, `GoogleService-Info.plist`, `google-services.json`]
 
 **구조 슬롯 (S1~S8)** — 판정 기준은 `.claude/rules/agent-principles.md` [Structure]·DRY. setup에서 코드베이스 실측(기존 프로젝트)이나 아래 예시(신규 프로젝트)로 제안·확인해 채운다. 정하지 못한 슬롯은 `미확정`으로 두면 에이전트는 기준만 적용하고 구조를 지어내지 않는다.

@@ -13,6 +13,22 @@
 
 ---
 
+## 2.16.0 — 2026-12-01
+
+### 복사 산출물
+- `refs/workflow.md` › Testing: 변경 — 테스트 기준 SSOT(`test-quality-bar.md`)와 Project Decisions Test/E2E·Coverage 슬롯을 가리키는 줄을 추가했다. 기준이 문서마다 흩어져 있었다.
+- `refs/workflow.md` › 검증 파이프라인: 추가 — format·lint → 타입체크 → 단위·통합 → E2E → 요구·실동작 순서와 층별로 잡는 것·못 잡는 것·실패 시 처리. 게이트가 층별로 어디서 막는지 한 곳에 정의된 표가 없었다.
+- `refs/workflow.md` › 자체 검증과 사람 검증: 추가 — 보고 상태 3종(검증됨·미검증·사람 확인 필요), 사람 확인으로 넘길 대상, 에이전트가 하지 않는 것(테스트 삭제·스킵·단언 약화, 임계값 하향, 미실행 검증을 확인했다고 쓰기), 구현자와 검증 주체 분리.
+- `refs/workflow.md` › Pre-commit: 변경 — "Lefthook: ESLint·Prettier"를 프로젝트가 채택한 lint·format 도구 참조로 바꿨다. Biome 단독이 기본인 preset과 충돌해 두 도구를 겹치게 지시하고 있었다.
+- `conventions/{react-web,nextjs,react-native}/project-convention.md` › Lint/Format 선택: 추가 — 비동기 버그 클래스(미처리 Promise·Promise 오용) 검출을 도구와 무관하게 CI 게이트로 닫는 기준. Biome 규칙은 공식 문서상 nursery(v2.0~)라 버전 고정을 적었다.
+- `conventions/*/project-convention.md`(6종) › Testing: 추가 — 커버리지 한 줄(수치는 바닥, Project Decisions Coverage를 따름). › Project Decisions: 추가 — **Coverage** 슬롯(측정 도구·브랜치 우선·신규/변경 코드 하한·기존 코드 기준선·제외 대상·게이트 위치). 하한은 기본 권장값(신규·변경 코드 브랜치 75%, 핵심 도메인 로직 90%, 근거 Google Testing Blog 2020)을 출발점으로 제시하되 팀이 바꾸거나 `미확정`으로 둘 수 있다.
+- `conventions/react-native/project-convention.md` › Testing: 추가 — 타입체크 분리, 시간·비동기(순서 역전·unmount 후 응답), E2E 런타임 오류 실패 처리, 접근성(`getByRole` 한계와 사람 확인), 에이전트가 실행 못 하는 영역은 사람 확인으로 남기기. 웹 preset에는 있고 RN에만 없던 항목이다.
+
+- `conventions/*/project-convention.md`(6종) › Coverage 슬롯: 변경 — 템플릿을 고치지 않으면 `미확정`으로 읽는다고 명시하고, 도구 임계값이 전체·glob·파일 단위라 신규·변경 코드 기준에는 diff 커버리지 도구가 필요하다는 주의를 추가했다. `refs/workflow.md`·preset의 `test-quality-bar` 참조에 "devoks-sdlc 설치 시"를 붙였다(core는 sdlc에 의존하지 않는다).
+
+### 적용 방법
+- 이미 setup한 프로젝트는 `devoks-core:setup-preset-manage`로 diff를 보고 선택 적용한다. **Coverage 슬롯은 새 슬롯이라 값을 채워야 한다** — `미확정`으로 두면 수치 게이트가 없는 상태이며 완료 보고에 "커버리지 하한 미정"이 남는다.
+
 ## 2.15.0 — 2026-11-30
 
 ### 복사 산출물

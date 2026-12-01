@@ -160,6 +160,7 @@ object ProductModule {
 - ViewModel, UseCase, Repository contract, Mapper, permission branch를 우선 테스트한다.
 - unit test(`test/`) / instrumentation test(`androidTest/`) 경계를 명확히 한다.
 - flaky 테스트를 줄이기 위해 time/network/device 의존을 fake/mock으로 격리한다.
+- **커버리지:** 측정 방법·하한·게이트는 Project Decisions **Coverage**를 따른다. 수치는 바닥이지 목표가 아니다 — 하한을 채우려고 단언 없는 테스트를 쓰지 않으며, 커버됐다는 검증됐다가 아니다(devoks-sdlc 설치 시 test-quality-bar §10).
 
 ---
 
@@ -303,6 +304,7 @@ object ProductModule { /* ... */ }
 - **Storage SSOT:** [예: `app/src/main/java/.../data/`]
 - **Complexity Gate:** [예: detekt `LongMethod`(100)·`CognitiveComplexMethod`(15)·`LongParameterList`(5, 기본값 매개변수 제외) + baseline 파일 / 도입 안 함 — 이유 — 기준: Coding Style "Complexity Gate"]
 - **Test/E2E:** [도구는 TRD §2.2를 따른다(다르면 이유) — JUnit4 / JUnit5(`android-junit5`) · E2E: Compose UI Test / Maestro / 미도입 / E2E 대상 흐름과 실행 환경(에뮬레이터·실기기·Firebase Test Lab 등) / 실행 시점 / 게이트(예: `test` 실패 시 머지 차단, `connectedAndroidTest`는 릴리스 전 / 미강제 — 사유)]
+- **Coverage:** [측정(예: JaCoCo 또는 Kover 리포트, unit·instrumentation 합산 여부를 명시) / 지표는 브랜치 우선 / 하한(기본 권장 — 출발점이며 팀이 바꿀 수 있다): 신규·변경 코드의 브랜치 75%, 핵심 도메인 로직(금액·권한·파서·상태 전이)은 90%, 그 아래 60% 미만은 게이트 대상이 아니라 리뷰 사유 / 정하지 않으면(템플릿 그대로면) `미확정` / ※ 도구 임계값은 대개 전체·glob·파일 단위라 신규·변경 코드(diff) 기준은 diff 커버리지 도구나 CI의 patch 지표가 필요하다 — 없으면 기준선 고정·`perFile` 등으로 근사하고 한계를 적는다 / 기존 코드는 도입 시점 기준선을 고정하고 새로 떨어뜨리는 변경만 실패 / 제외 대상(생성 코드·타입 선언·테스트 헬퍼) / 게이트 위치(PR 차단 또는 리포트만) — 기준: devoks-sdlc 설치 시 test-quality-bar §10]
 - **Sensitive Files:** [예: `keystore.properties`, `*.jks`, `local.properties`]
 
 **구조 슬롯 (S1~S8)** — 판정 기준은 `.claude/rules/agent-principles.md` [Structure]·DRY. setup에서 코드베이스 실측(기존 프로젝트)이나 아래 예시(신규 프로젝트)로 제안·확인해 채운다. 정하지 못한 슬롯은 `미확정`으로 두면 에이전트는 기준만 적용하고 구조를 지어내지 않는다.

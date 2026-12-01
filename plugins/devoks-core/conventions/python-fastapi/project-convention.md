@@ -280,6 +280,7 @@ async def test_create_product(client: AsyncClient):
     response = await client.post("/products", json={"name": "pen", "price": 1000})
     assert response.status_code == 201
 ```
+- **커버리지:** 측정 방법·하한·게이트는 Project Decisions **Coverage**를 따른다. 수치는 바닥이지 목표가 아니다 — 하한을 채우려고 단언 없는 테스트를 쓰지 않으며, 커버됐다는 검증됐다가 아니다(devoks-sdlc 설치 시 test-quality-bar §10).
 
 ---
 
@@ -465,6 +466,7 @@ async def get_db_session() -> AsyncIterator[AsyncSession]:
 - **비동기 워커:** [예: Celery + Redis 사용 여부, 미사용이면 "미사용"]
 - **Complexity Gate:** [예: Ruff `PLR0915`(max-statements 50)·`C901`(max-complexity 15)·`PLR0913`(max-args 5)·`PLW0603` select / 기존 코드는 기준선 고정 후 신규 위반만 실패 — 기준: Coding Style "Complexity Gate"]
 - **Test/E2E:** [도구는 TRD §2.2를 따른다(다르면 이유) / 통합 테스트 범위(예: 실제 DB(테스트 컨테이너·전용 스키마) 사용 여부, 외부 API는 `respx`) / 실행 시점(예: PR마다) / 게이트(예: 실패 시 머지 차단 / 미강제 — 사유)]
+- **Coverage:** [측정(예: `pytest --cov --cov-branch`, `--cov-fail-under`는 전체 기준) / 지표는 브랜치 우선 / 하한(기본 권장 — 출발점이며 팀이 바꿀 수 있다): 신규·변경 코드의 브랜치 75%, 핵심 도메인 로직(금액·권한·파서·상태 전이)은 90%, 그 아래 60% 미만은 게이트 대상이 아니라 리뷰 사유 / 정하지 않으면(템플릿 그대로면) `미확정` / ※ 도구 임계값은 대개 전체·glob·파일 단위라 신규·변경 코드(diff) 기준은 diff 커버리지 도구나 CI의 patch 지표가 필요하다 — 없으면 기준선 고정·`perFile` 등으로 근사하고 한계를 적는다 / 기존 코드는 도입 시점 기준선을 고정하고 새로 떨어뜨리는 변경만 실패 / 제외 대상(생성 코드·타입 선언·테스트 헬퍼) / 게이트 위치(PR 차단 또는 리포트만) — 기준: devoks-sdlc 설치 시 test-quality-bar §10]
 - **Sensitive Files:** [예: `.env`, `*.pem`, `alembic.ini`의 DB 접속 정보]
 
 **구조 슬롯 (S1~S8)** — 판정 기준은 `.claude/rules/agent-principles.md` [Structure]·DRY. setup에서 코드베이스 실측(기존 프로젝트)이나 아래 예시(신규 프로젝트)로 제안·확인해 채운다. 정하지 못한 슬롯은 `미확정`으로 두면 에이전트는 기준만 적용하고 구조를 지어내지 않는다.

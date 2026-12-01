@@ -1,6 +1,6 @@
 {
   "skill_name": "devoks-sdlc-orchestration:orchestration-run",
-  "notes": "비-HITL SDLC 오케스트레이션 진입점(0.2.0). Linear 이슈를 받아 intake→plan(EARS·traces)→worktree 병렬 구현→검증 체인(자동 게이트)→draft PR→리포트까지 무중단 실행하되, 예외 시에만 에스컬레이션한다. 기존 devoks-sdlc 에이전트를 이름으로 재사용(수정 없음)하고 정책(deny-list·격리·한도)을 준수한다. 크로스-플러그인 호출의 실제 resolve는 post-publish 스모크로만 최종 확인 가능(dev-live 갭).",
+  "notes": "비-HITL SDLC 오케스트레이션 진입점(0.3.0). Linear 이슈를 받아 intake→plan(EARS·traces)→worktree 병렬 구현→검증 체인(자동 게이트)→draft PR→리포트까지 무중단 실행하되, 예외 시에만 에스컬레이션한다. 기존 devoks-sdlc 에이전트를 이름으로 재사용(수정 없음)하고 정책(deny-list·격리·한도)을 준수한다. 크로스-플러그인 호출의 실제 resolve는 post-publish 스모크로만 최종 확인 가능(dev-live 갭).",
   "evals": [
     {
       "id": 1,

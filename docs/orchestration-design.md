@@ -106,7 +106,7 @@ Phase 4 후속 메뉴까지 총 7개 지점에서 사람이 멈춰 서는 **HITL
 
 | 단계 | 확정 결정 반영 |
 |---|---|
-| **0 — 정책** | D1·D2·D5·D6 반영한 정책 SSOT `plugins/devoks-sdlc-orchestration/references/orchestration-policy.md`(자동화 허용 범위·deny-list·에스컬레이션·격리 allowlist, `policy-version 0.2.0` — 번들 단일본, docs 사본 없음) |
+| **0 — 정책** | D1·D2·D5·D6 반영한 정책 SSOT `plugins/devoks-sdlc-orchestration/references/orchestration-policy.md`(자동화 허용 범위·deny-list·에스컬레이션·격리 allowlist, `policy-version`은 정책 파일 머리말 참조 — 번들 단일본, docs 사본 없음) |
 | **1 — MVP** | D3·D4·D6 — 수동 트리거 → worktree 병렬 구현 → 검증 체인(실동작=조건부) → draft PR → 리포트. **0.2.0 저작 완료(2026-07-23): `orchestration-run` 스킬 + `references/pipeline.md`(7단계·RUN 스키마) + 정책 번들 이관. validate --strict ✔.** 크로스-플러그인 에이전트 호출 실동작은 **post-publish 스모크 대기** |
 | **1b/2 검증 게이트** | (2에 포함) 자동 게이트·재시도(2회)·blocked 자동분류·에스컬레이션을 `pipeline.md` Stage 4에 저작 — 스모크 통과 후 실동작 |
 | **2 — 검증 강화** | D2·D5 — 검증 체인 자동 게이트·재시도(2회)·blocked 자동분류는 `pipeline.md` Stage 4에 **저작 완료**. 이슈 코멘트/Slack **어댑터 배선은 미완**(단계 3, MVP는 콘솔 fallback) |

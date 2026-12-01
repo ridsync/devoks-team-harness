@@ -36,6 +36,7 @@ lint 도구는 하나만 둔다. 둘을 겹치면 같은 위반이 중복 보고
 
 - **ESLint를 고르는 경우:** 기존 ESLint 설정·사내 공유 config가 있다 / 타입 인식 규칙을 CI 게이트로 쓴다 / Biome에 없는 플러그인·커스텀 규칙이 필요하다.
 - **그 외 greenfield는 Biome.**
+- **비동기 버그 클래스는 도구와 무관하게 게이트로 닫는다:** 미처리 Promise(`no-floating-promises`)와 Promise를 잘못 쓰는 위치(`no-misused-promises`) 검출을 CI에 둔다. ESLint는 typescript-eslint type-aware 규칙을 쓴다. Biome는 `nursery/noFloatingPromises`·`nursery/noMisusedPromises`(`types` 도메인, v2.0~)이며 nursery라 동작이 바뀔 수 있어 게이트로 올릴 때 Biome 버전을 고정한다. 어느 쪽도 쓸 수 없으면 그 갭을 Project Decisions Lint/Format에 적고 코드리뷰로 보완한다.
 - Oxlint는 보조 linter로 두지 않는다 — 위 두 선택지 모두 단독으로 이 스택의 규칙을 커버해, 겹쳐 쓸 때의 중복 보고·설정 비용만 남는다.
 - 선택 결과는 아래 Project Decisions에 적고, 고르지 않은 쪽 서술은 프로젝트 convention에서 지운다.
 
@@ -461,6 +462,7 @@ I/O를 코얼레싱하는 경우 공통으로 지킨다.
 - **시각 회귀(선택):** UI 외형 변화를 기준 이미지와 비교하려면 Playwright 스크린샷 비교 또는 Chromatic류를 쓴다 — 도입 여부는 TRD §2.2에서 정하고, 기준 이미지는 검토 후에만 갱신한다(일괄 `--update` 금지)
 - **접근성 자동검사:** axe는 실제 브라우저(Playwright)에서만 돌린다 — 주요 라우트마다 `new AxeBuilder({ page }).withTags([...]).analyze()`의 `violations`가 0건임을 단언한다. 태그는 TRD §2.1 접근성 보장의 WCAG 수준을 따른다(예: 2.1 AA → `wcag2a`·`wcag2aa`·`wcag21a`·`wcag21aa`). 모달·드롭다운처럼 열린 상태가 따로 있는 UI는 그 상태로 만든 뒤 스캔한다
 - axe 자동검사는 일부 기준만 잡는다 — 키보드 조작·포커스 순서·스크린리더 낭독은 코드리뷰 체크리스트와 UI 셀프체크로 보완한다
+- **커버리지:** 측정 방법·하한·게이트는 Project Decisions **Coverage**를 따른다. 수치는 바닥이지 목표가 아니다 — 하한을 채우려고 단언 없는 테스트를 쓰지 않으며, 커버됐다는 검증됐다가 아니다(devoks-sdlc 설치 시 test-quality-bar §10).
 
 ---
 
@@ -678,6 +680,7 @@ export function useToolbarOrThrow(): ToolbarContextValue {
 - **Routing SSOT:** [예: `src/routes.tsx`]
 - **Complexity Gate:** [예: Biome `noExcessiveLinesPerFunction`(maxLines 100)·`noExcessiveCognitiveComplexity`(15)·`useMaxParams`(4)·`noParameterAssign` 모두 error / 기존 코드는 기준선 고정 후 신규 위반만 실패 — 기준: Coding Style "Complexity Gate"]
 - **Test/E2E:** [도구는 TRD §2.2를 따른다(다르면 이유) / E2E 대상 흐름(예: 로그인·결제 등 핵심 흐름 N개) / 실행 시점(예: 단위·컴포넌트는 PR마다, E2E는 PR 또는 배포 전) / 게이트(예: 단위 실패 시 머지 차단·E2E는 배포 차단 / 미강제 — 사유). 접근성 게이트는 위 "접근성 기준·게이트"]
+- **Coverage:** [측정(예: `vitest run --coverage`, v8 provider, 브랜치 지표 확인) / 지표는 브랜치 우선 / 하한(기본 권장 — 출발점이며 팀이 바꿀 수 있다): 신규·변경 코드의 브랜치 75%, 핵심 도메인 로직(금액·권한·파서·상태 전이)은 90%, 그 아래 60% 미만은 게이트 대상이 아니라 리뷰 사유 / 정하지 않으면(템플릿 그대로면) `미확정` / ※ 도구 임계값은 대개 전체·glob·파일 단위라 신규·변경 코드(diff) 기준은 diff 커버리지 도구나 CI의 patch 지표가 필요하다 — 없으면 기준선 고정·`perFile` 등으로 근사하고 한계를 적는다 / 기존 코드는 도입 시점 기준선을 고정하고 새로 떨어뜨리는 변경만 실패 / 제외 대상(생성 코드·타입 선언·테스트 헬퍼) / 게이트 위치(PR 차단 또는 리포트만) — 기준: devoks-sdlc 설치 시 test-quality-bar §10]
 - **Sensitive Files:** [예: `.env*`, `*.pem`]
 
 **구조 슬롯 (S1~S8)** — 판정 기준은 `.claude/rules/agent-principles.md` [Structure]·DRY. setup에서 코드베이스 실측(기존 프로젝트)이나 아래 예시(신규 프로젝트)로 제안·확인해 채운다. 정하지 못한 슬롯은 `미확정`으로 두면 에이전트는 기준만 적용하고 구조를 지어내지 않는다.
