@@ -399,6 +399,16 @@ const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
 - Dynamic import: 대형 페이지/컴포넌트 지연 로딩
 - motion 애니메이션은 `layout`/`AnimatePresence` 남용 시 리렌더 비용이 커질 수 있어 목록 규모에 따라 사용 범위를 제한한다
 
+### Web Vitals (LCP·CLS·INP)
+
+지표 정의와 good/poor 기준은 web.dev "Web Vitals"가 SSOT다. 판정은 실사용자(field) 75백분위라 로컬 1회 측정으로 합격·불합격을 말하지 않는다. 프로젝트 목표치는 PRD NFR → TRD §6이, 측정 수단·게이트는 Project Decisions **Performance**가 정한다. 아래는 원인 단위 규칙만 적는다.
+
+- **CLS — 자리 먼저 확보:** `<img>`·`<video>`·`<iframe>`·임베드에는 `width`·`height` 속성이나 CSS `aspect-ratio`를 줘서 로드 전에 자리를 잡는다. 움직임은 레이아웃 속성(`top`·`left`·`width`·`height`)이 아니라 `transform`으로 만든다.
+- **LCP — 첫 화면 핵심 이미지는 늦추지 않는다:** LCP 후보(첫 화면의 히어로 이미지 등)는 `loading="lazy"`·viewport 기반 지연 렌더 대상에서 빼고 우선순위를 높인다 — JSX에서는 camelCase `fetchPriority="high"`(react.dev `<img>`), `index.html`에서는 HTML 속성 `fetchpriority`. CSR이라 이미지가 JS 실행 뒤에야 발견되므로 미리 알리는 수단을 고른다: 앱의 거의 모든 진입이 같은 LCP 이미지일 때만 `index.html`에 `<link rel="preload" as="image">`(`public/` 경로 — 모든 라우트가 같은 HTML을 공유해 다른 라우트에서도 받는다), 라우트마다 다르면 그 라우트 컴포넌트에서 `react-dom`의 `preload(src, { as: "image" })`를 쓴다. JS가 나중에 `src`를 채우는 방식(`data-src` 등)은 쓰지 않는다.
+- **INP — 핸들러가 메인 스레드를 오래 붙잡지 않는다:** 이벤트 핸들러에서는 사용자에게 보이는 갱신을 먼저 하고, 보이지 않는 작업(저장·분석 전송·대량 계산)은 뒤로 미루거나 나눈다. web.dev는 50ms를 넘는 작업을 long task로 본다. 양보(yield) 수단은 대상 브라우저 지원을 확인해 고른다.
+- **field 계측:** `web-vitals` 라이브러리의 `onLCP`·`onCLS`·`onINP`를 앱 진입점에서 페이지 로드당 한 번만 호출한다(각 호출이 PerformanceObserver를 만든다). 원인 요소까지 보려면 `web-vitals/attribution` 빌드를 쓴다. 도입 여부와 전송처는 Project Decisions **Performance**에서 정한다.
+- **측정은 프로덕션 빌드에서:** dev 서버 수치는 번들링·HMR 차이가 섞여 쓰지 않는다. 프로덕션 빌드 산출물을 서빙한 상태에서 측정한다.
+
 ### 메모이제이션 (`useMemo`·`useCallback`·`memo`)
 
 **기본은 쓰지 않는다.** 목적은 두 가지뿐이다 — (A) 비싼 재계산 방지, (B) 참조 동일성이 의미 있는 곳(`memo` 자식 props·effect/훅 deps·Context value)의 리렌더·effect 재실행 방지. 둘 다 아니면 deps 관리 비용과 가독성 저하만 남는다.
@@ -459,6 +469,7 @@ I/O를 코얼레싱하는 경우 공통으로 지킨다.
 - **실제 브라우저 컴포넌트 테스트(선택):** 레이아웃·`ResizeObserver`·실제 이벤트에 의존해 happy-dom 결과를 믿을 수 없는 컴포넌트는 Vitest Browser Mode(Playwright provider)로 돌릴 수 있다 — 도입 여부는 TRD §2.2 테스트 도구에서 정한다
 - **E2E:** Playwright로 핵심 사용자 흐름을 실제 브라우저에서 검증한다 — 대상 흐름·실행 시점·게이트는 Project Decisions **Test/E2E**를 따른다. 단위·컴포넌트 테스트로 검증되는 분기를 E2E에서 반복하지 않는다
 - **E2E 런타임 오류:** 시나리오 중 `page.on('pageerror')`(미처리 예외)와 `page.on('console')`의 `error` 타입 메시지를 수집해, 기대값이 맞아도 실패로 처리한다 — 화면은 맞는데 콘솔에 오류가 쌓이는 회귀를 놓치지 않는다
+- **성능 측정(선택):** lab 측정을 테스트에 넣을 때는 Project Decisions **Performance**의 수단을 따른다. 대상은 프로덕션 빌드이고(Performance "Web Vitals"), 반복 측정의 중앙값으로 판정한다(단일 측정 단언 금지). LCP는 확정 뒤(사용자 입력이나 페이지 숨김 이후) 값을 읽는다. INP는 상호작용을 재현하지 않으면 측정되지 않으므로 "측정 안 됨"으로 기록하고 통과로 처리하지 않는다. TBT는 INP를 대신하지 못한다. Lighthouse CI를 쓰면 반복 횟수(`numberOfRuns`)와 중앙값 집계를 지정한다 — 기본 집계(optimistic)는 가장 좋은 회차를 써서 회귀를 가린다
 - **시각 회귀(선택):** UI 외형 변화를 기준 이미지와 비교하려면 Playwright 스크린샷 비교 또는 Chromatic류를 쓴다 — 도입 여부는 TRD §2.2에서 정하고, 기준 이미지는 검토 후에만 갱신한다(일괄 `--update` 금지)
 - **접근성 자동검사:** axe는 실제 브라우저(Playwright)에서만 돌린다 — 주요 라우트마다 `new AxeBuilder({ page }).withTags([...]).analyze()`의 `violations`가 0건임을 단언한다. 태그는 TRD §2.1 접근성 보장의 WCAG 수준을 따른다(예: 2.1 AA → `wcag2a`·`wcag2aa`·`wcag21a`·`wcag21aa`). 모달·드롭다운처럼 열린 상태가 따로 있는 UI는 그 상태로 만든 뒤 스캔한다
 - axe 자동검사는 일부 기준만 잡는다 — 키보드 조작·포커스 순서·스크린리더 낭독은 코드리뷰 체크리스트와 UI 셀프체크로 보완한다
@@ -681,6 +692,7 @@ export function useToolbarOrThrow(): ToolbarContextValue {
 - **Complexity Gate:** [예: Biome `noExcessiveLinesPerFunction`(maxLines 100)·`noExcessiveCognitiveComplexity`(15)·`useMaxParams`(4)·`noParameterAssign` 모두 error / 기존 코드는 기준선 고정 후 신규 위반만 실패 — 기준: Coding Style "Complexity Gate"]
 - **Test/E2E:** [도구는 TRD §2.2를 따른다(다르면 이유) / E2E 대상 흐름(예: 로그인·결제 등 핵심 흐름 N개) / 실행 시점(예: 단위·컴포넌트는 PR마다, E2E는 PR 또는 배포 전) / 게이트(예: 단위 실패 시 머지 차단·E2E는 배포 차단 / 미강제 — 사유). 접근성 게이트는 위 "접근성 기준·게이트"]
 - **Coverage:** [측정(예: `vitest run --coverage`, v8 provider, 브랜치 지표 확인) / 지표는 브랜치 우선 / 하한(기본 권장 — 출발점이며 팀이 바꿀 수 있다): 신규·변경 코드의 브랜치 75%, 핵심 도메인 로직(금액·권한·파서·상태 전이)은 90%, 그 아래 60% 미만은 게이트 대상이 아니라 리뷰 사유 / 정하지 않으면(템플릿 그대로면) `미확정` / ※ 도구 임계값은 대개 전체·glob·파일 단위라 신규·변경 코드(diff) 기준은 diff 커버리지 도구나 CI의 patch 지표가 필요하다 — 없으면 기준선 고정·`perFile` 등으로 근사하고 한계를 적는다 / 기존 코드는 도입 시점 기준선을 고정하고 새로 떨어뜨리는 변경만 실패 / 제외 대상(생성 코드·타입 선언·테스트 헬퍼) / 게이트 위치(PR 차단 또는 리포트만) — 기준: devoks-sdlc 설치 시 test-quality-bar §10]
+- **Performance:** [측정 대상 라우트(예: 랜딩·상세 등 N개) / 목표(PRD NFR-n·TRD §6 참조 — 없으면 `미확정`) / field 계측(예: `web-vitals` → 분석 도구 / 미도입) / lab 측정(예: Playwright 반복 측정·Lighthouse CI / 미도입) / 게이트(기본: 리포트만 — 차단은 반복 측정의 편차를 확인한 뒤 opt-in). field 값을 라우트별로 나누려면 클라이언트 내비게이션 뒤 지표가 어느 URL에 귀속되는지 먼저 확인한다(web-vitals 기본은 하드 내비게이션 단위, soft navigation 보고는 옵트인·브라우저 지원 필요). 템플릿을 고치지 않았으면 `미확정`으로 읽는다 — 기준: Performance "Web Vitals"]
 - **Sensitive Files:** [예: `.env*`, `*.pem`]
 
 **구조 슬롯 (S1~S8)** — 판정 기준은 `.claude/rules/agent-principles.md` [Structure]·DRY. setup에서 코드베이스 실측(기존 프로젝트)이나 아래 예시(신규 프로젝트)로 제안·확인해 채운다. 정하지 못한 슬롯은 `미확정`으로 두면 에이전트는 기준만 적용하고 구조를 지어내지 않는다.

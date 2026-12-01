@@ -13,6 +13,17 @@
 
 ---
 
+## 2.17.0 — 2026-12-01
+
+### 복사 산출물
+- `conventions/{react-web,nextjs}/project-convention.md` › Performance › Web Vitals (LCP·CLS·INP): 추가 — 지표 기준 SSOT(web.dev)와 field 75백분위 판정 원칙, 프레임워크가 강제하지 않는 원인 규칙(CLS 자리 확보·`transform` 애니메이션, LCP 후보 지연 로딩 금지·우선 로드, INP 핸들러의 보이지 않는 작업 분리), field 계측 수단(nextjs `useReportWebVitals`, react-web `web-vitals`), 프로덕션 빌드 측정. 성능 지침이 리렌더 최적화뿐이고 Web Vitals 원인·측정 기준이 없었다. nextjs는 `next/image`가 크기를 강제하므로 그 밖의 요소만 적었고, LCP 이미지는 Next.js 16 Image 문서대로 기본 `loading="eager"` + `fetchPriority="high"`, `preload`는 LCP가 하나로 확정될 때만(`priority`는 deprecated)으로 적었다. react-web은 JSX `fetchPriority`(camelCase)와 HTML `fetchpriority`를 구분하고, SPA가 `index.html`을 공유하므로 HTML preload는 전 진입 공통 LCP일 때만, 라우트별이면 `react-dom` `preload()`로 적었다.
+- `conventions/{react-web,nextjs}/project-convention.md` › Project Decisions › Performance: field 값의 라우트 귀속(하드 내비게이션 단위, soft navigation은 옵트인) 확인 단서 포함.
+- `conventions/{react-web,nextjs}/project-convention.md` › Testing: 추가 — 성능 측정(선택) 한 줄(프로덕션 빌드, 반복 측정 중앙값, LCP 확정 뒤 값, INP 미측정은 통과 아님, Lighthouse CI 중앙값 집계).
+- `conventions/{react-web,nextjs}/project-convention.md` › Project Decisions: 추가 — **Performance** 슬롯(측정 대상 라우트·목표 참조·field 계측·lab 측정·게이트, 기본은 리포트만). 템플릿 그대로면 `미확정`. 성능을 쓰지 않는 프로젝트는 `미확정`으로 두면 된다.
+
+### 적용 방법
+- 이미 setup한 프로젝트는 `devoks-core:setup-preset-manage`로 diff를 보고 선택 적용한다. Performance 슬롯은 새 슬롯이다 — 성능 NFR이 없으면 `미확정`으로 두어도 된다.
+
 ## 2.16.0 — 2026-12-01
 
 ### 복사 산출물

@@ -3,7 +3,7 @@
 DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 단일 SSOT 문서.
 양 언어 README는 이 문서를 링크만 한다(이중 관리 drift 방지). 완료 이력은 [`CHANGELOG.md`](CHANGELOG.md).
 
-> 최종 갱신: 2026-10-29
+> 최종 갱신: 2026-12-01
 
 ---
 
@@ -12,9 +12,9 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
 
 | 우선순위   | 항목                                                                                                                                          |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| **높음** | UI 작업 분리 검토 · `devoks-sdlc-orchestration` 신설(비-HITL SDLC)                                                                                   |
-| **중**  | 컨벤션 preset 확장(신규 stack) · Android·iOS 네이티브 확장(`devoks-android`·`devoks-ios`) · `metro-devtools-attach` |
-| **낮음** | `devoks-release` 신설 · Operate/Maintain 단계 · `code-security-review` 시크릿 패턴 카탈로그                                                              |
+| **높음** | UI 작업 분리 검토 · `devoks-sdlc-orchestration`(비-HITL SDLC — 단계 1·2 저작 완료, 단계 3 트리거·4 운영 남음) |
+| **중**  | Android·iOS 네이티브 확장(`devoks-android`·`devoks-ios`) · 테스트 레벨 분리 후속 · 성능 지침 후속 · 제품 문서 체인 후속 · 외부 도구 의존성 상시 재점검 · `metro-devtools-attach` |
+| **낮음** | 컨벤션 preset 확장(신규 stack) · `devoks-release` 신설 · Operate/Maintain 단계 · `code-security-review` 시크릿 패턴 카탈로그 |
 
 
 ---
@@ -158,6 +158,12 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
   - `feature-plan-author`의 E2E Task 생성(조건·위치·자기점검)을 실제 FRD·convention 입력으로 라이브 검증(동적 eval 미실행).
   - 우선순위: 중(orchestration 실사용 시 높음).
 
+- [ ] **성능 지침 후속 (2026-12-01 웹 Web Vitals 지침 도입 시 보류)**
+  - 네이티브 플랫폼 별도 검토 — Web Vitals는 브라우저 전용이라 그대로 옮기지 않는다. RN·Android·iOS는 웹과 같은 골격(preset 원인 규칙 + Performance 슬롯 + TRD §6 field/lab 매핑)에 플랫폼 지표(앱 시작 시간·프레임 드롭·응답 없음 등)와 측정 도구를 공식 문서로 확인해 끼운다.
+  - 웹 지침 라이브 검증 — 대상 프로젝트에서 TRD §6 매핑 → FRD AC → PLAN `test: e2e`·`출시 후 계측` 흐름과 `browser-devtools` `references/web-vitals.md` 진단 절차(특히 INP 상호작용 trace에 INP가 나오는지)를 실제로 확인. 이 저장소에는 대상 앱이 없어 미실행.
+  - `setup-mcp` Step 6의 `chrome-devtools-attach` 등록 명령에 `--no-performance-crux`를 기본으로 둘지 결정 — trace URL이 CrUX API로 나갈 수 있다. 지금은 진단 절차에서 사용자 확인으로만 다룬다.
+  - 우선순위: 중(네이티브) · 중(라이브 검증) · 낮음(CrUX 플래그).
+
 - [ ] **제품 문서 체인 후속 (2026-11-02 화면 설계 단계 검증에서 발견)**
   - `product-design-author` Pencil 실작도 라이브 검증 — 에디터에 `.pen`을 연 HITL 세션에서 `read_skill` → 프레임 작성 → §2 대조까지. `execute`의 `filePath`로 열린 파일 없이 작성 가능한지도 확인(가능하면 비-HITL 작도 경로가 생긴다).
   - Figma 어댑터 `references/tool-figma.md` — 사용자 결정으로 보류(Pencil 우선). 추가 시 `tool` 슬롯 값만 늘리고 SSOT 형식은 유지.
@@ -204,6 +210,7 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
 완료된 항목과 폐기·기각 결정은 [`CHANGELOG.md`](CHANGELOG.md)로 옮겼다(2026-10-29). 이 문서에는 **열린 항목만** 둔다 — 항목을 끝내면 여기서 지우고 CHANGELOG에 배경·반영·검증·의도적 미반영과 함께 기록한다.
 
 **재제안 전 확인할 결정** (상세는 CHANGELOG의 해당 날짜 항목):
+- 2026-12-01 · 성능 측정을 구현 후 메뉴 항목·orchestration 게이트로 넣는 안 철회 — 성능 AC가 생기면 기존 체인(`테스트 코드`→회귀 확인, `출시 후 계측`→요구 재확인)이 이미 처리하고, 1회성 trace는 회귀를 지키지 못하며 lab 단일 측정은 flaky 게이트가 된다. 입구는 TRD §6 매핑
 - 2026-10-23 · `verify-visual-diff` 이전 폐기 — 시각 diff는 브라우저 관심사라 `devoks-browser`에 둔다
 - 2026-09-18 · context-mode 도입 기각 + 기존 전제 전량 제거 — 「실행환경 계층 흡수」 항목
 - 2026-08-21 · 4개 항목 폐기 — 카탈로그 자동 생성 · evals 하니스 확대 · `git-commit-msg` 스킬+haiku 위임 전환 · `git-create-issue`/`git-pull-request` 스킬 전환

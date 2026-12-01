@@ -1,6 +1,6 @@
 ---
 name: browser-devtools
-description: "이미 실행 중인 Chrome 브라우저(--remote-debugging-port=9269)에 Chrome DevTools MCP로 즉시 연결해 개발 및 디버깅을 수행한다. 브라우저 콘솔 확인, JS 평가, 네트워크 요청 검사, 스크린샷, 페이지 상태 분석 등이 필요할 때 반드시 이 스킬을 사용한다. 키워드: 콘솔 에러, console error, 브라우저 디버깅, 화면 확인, 스크린샷, 네트워크 요청, evaluate, DOM 검사, 라이브 앱 확인, live app, localhost 확인."
+description: "이미 실행 중인 Chrome 브라우저(--remote-debugging-port=9269)에 Chrome DevTools MCP로 즉시 연결해 개발 및 디버깅을 수행한다. 브라우저 콘솔 확인, JS 평가, 네트워크 요청 검사, 스크린샷, 페이지 상태 분석, 성능(Web Vitals) 원인 진단 등이 필요할 때 반드시 이 스킬을 사용한다. 키워드: 콘솔 에러, console error, 브라우저 디버깅, 화면 확인, 스크린샷, 네트워크 요청, evaluate, DOM 검사, 라이브 앱 확인, live app, localhost 확인, 페이지가 느림, 성능 진단, LCP, CLS, INP, Web Vitals, performance trace."
 ---
 
 ## 전제 조건
@@ -145,6 +145,10 @@ mcp__chrome-devtools-attach__list_network_requests
 mcp__chrome-devtools-attach__get_network_request { "reqid": <id> }
 ```
 
+### 성능 진단 (Web Vitals — LCP·CLS·INP)
+
+"페이지가 느리다", "LCP/CLS/INP를 봐 달라" 같은 요청이면 `references/web-vitals.md` 절차를 따른다. 이 절차는 **원인 진단 전용**이다 — 합격·불합격 판정이나 회귀 방지 수단이 아니다. 핵심 전제: 프로덕션 빌드에서 측정한다(dev 서버 수치는 쓰지 않음). `lighthouse_audit`은 성능을 제외하므로 `performance_start_trace`를 쓴다. INP는 상호작용을 재현하지 않으면 "측정 안 됨"이다.
+
 ---
 
 ## Step 3: 페이지 인터랙션
@@ -208,4 +212,5 @@ mcp__chrome-devtools-attach__new_page { "url": "http://localhost:5500/another-pa
 | 입력 | `fill`, `fill_form` |
 | 이동 | `navigate_page`, `new_page` |
 | 대기 | `wait_for` |
-| 성능 분석 | `performance_start_trace`, `performance_stop_trace`, `performance_analyze_insight` |
+| 성능 분석 | `performance_start_trace`, `performance_stop_trace`, `performance_analyze_insight` (절차: `references/web-vitals.md`) |
+| 조건 에뮬레이션 | `emulate` (CPU·네트워크 throttling·viewport — 한 호출에 모든 설정) |
