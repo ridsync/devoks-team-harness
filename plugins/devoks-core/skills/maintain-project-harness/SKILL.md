@@ -15,7 +15,7 @@ description: devoks setup(setup-project-harness·setup-mcp)이 플러그인 밖�
 | active convention | `.claude/rules/project-convention.md` | `${CLAUDE_PLUGIN_ROOT}/conventions/<preset>/` | preset에서 출발해 **프로젝트가 커스터마이징** | Steps 1~6 (섹션 단위) |
 | base rules/refs 8종 | `.claude/rules/`·`.claude/refs/` | `${CLAUDE_PLUGIN_ROOT}/rules·refs/` | 원본 사본 | "base 갱신" (파일 단위) |
 | 스택 한정 refs | `.claude/refs/` | `${CLAUDE_PLUGIN_ROOT}/refs/` 중 frontmatter `scope`(쉼표 구분 preset id 목록)에 active preset이 들어 있는 파일(예: `react-web`·`nextjs` → `web-security.md`) | 원본 사본 | "base 갱신" (파일 단위), 전환 시 추가·제거는 5단계 |
-| 프로젝트 `CLAUDE.md` | `.claude/CLAUDE.md` 또는 루트 `CLAUDE.md` | 원본 없음(내장 `/init`·TRD 초안) | **프로젝트 소유** — 계약 항목(실행 명령·민감 파일)만 점검·보강 | "CLAUDE.md 점검·구성" |
+| 프로젝트 `CLAUDE.md` | `.claude/CLAUDE.md`(정본, 루트도 허용) | 원본 없음(내장 `/init`·TRD 초안) | **프로젝트 소유** — 계약 항목(실행 명령·민감 파일)만 점검·보강, 루트에 있으면 이동 제안 | "CLAUDE.md 점검·구성" |
 | `chrome-debug.sh` | `~/.devoks/bin/` | `${CLAUDE_PLUGIN_ROOT}/assets/chrome-debug.sh` | 원본 사본 (기본 URL은 `~/.devoks/chrome-debug.url`에 별도) | "~/.devoks 스크립트 갱신" |
 | `metro-mcp.js` | `~/.devoks/mcp/` | devoks-rn 플러그인 `scripts/metro-mcp.js` | 원본 사본 | "~/.devoks 스크립트 갱신" |
 
@@ -33,7 +33,7 @@ SessionStart 훅(`hooks/check-setup-state.sh`)은 위 산출물이 원본과 달
 - 스택 한정 refs 원본: `${CLAUDE_PLUGIN_ROOT}/refs/*.md` 중 frontmatter `scope`(쉼표로 구분한 preset id 목록, 예: `scope: react-web, nextjs`)에 provenance의 `preset`이 들어 있는 파일 → 프로젝트 `.claude/refs/` 같은 이름. `scope`가 없는 refs가 base다. 대상 목록은 매번 **새 원본의 frontmatter에서** 다시 구한다(업데이트로 새로 생긴 스택 한정 ref도 `신규`로 잡히게)
 - 적용 당시 원본 스냅샷(3-way merge base): `.claude/.devoks-base/` — `rules/`·`refs/`(base 8종 + 스택 한정 refs)와 `preset/project-convention.md`. setup·이 스킬이 원본을 반영할 때마다 함께 갱신한다. `.claude/rules/`와 같은 git 추적 정책을 따른다(팀이 rules를 커밋하면 스냅샷도 커밋)
 - 버전별 변경 사유: `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md`
-- 프로젝트 사실 SSOT: `.claude/CLAUDE.md` 또는 루트 `CLAUDE.md`(둘 다 로드되며 있는 쪽을 따른다)
+- 프로젝트 사실 SSOT: `.claude/CLAUDE.md`(정본). 루트 `CLAUDE.md`도 로드되므로 읽는다
 
 ---
 
@@ -231,6 +231,7 @@ devoks-core 2.1.0 이전에 setup했거나 provenance(`.claude/project-conventio
 
 - **그린필드에서 건너뛰었다가 코드가 생긴 경우** — 사실 칸(스택·실행 명령·구조 요약)이 없거나 placeholder로 남아 있으면 9단계 2번을 브라운필드 기준으로 다시 제안한다(`init` 위임). 이미 내용이 있는 파일은 덮어쓰지 않는다.
 - **스택 전환 뒤** — 위 stack drift 점검(Steps 4·5)과 같은 시점에 계약 항목의 실행 명령이 새 스택과 맞는지 함께 본다.
+- **루트에만 있는 파일** — 9단계 1번과 같이 `.claude/CLAUDE.md`로 이동을 **제안만** 한다(거부 가능, 거부해도 두 위치를 계속 읽는다).
 - **"점검" 요청** — 계약 항목 존재 여부와 convention과의 충돌만 보고한다. 수정은 사용자 확인 뒤에 한다.
 - 이 절은 SessionStart 훅이 "CLAUDE.md 없음"을 안내했을 때의 진입점이기도 하다. 훅은 안내만 하고 직접 만들지 않는다.
 

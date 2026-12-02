@@ -214,7 +214,7 @@ flowchart TD
 | Command | Description |
 |---------|-------------|
 | `/devoks-core:setup-mcp` | Install/check recommended MCP servers and dependencies |
-| `/devoks-core:setup-project-harness` | Apply base rules/refs, choose a stack preset for `project-convention.md`, and confirm the project structure slots (directories, segments, shared placement) — existing code is compared against the target structure (TRD §3.1 or preset guidance) instead of being frozen as-is. Also records the code-navigation tools adopted after measurement and ensures a project `CLAUDE.md` exists (delegates creation to the built-in `/init`; checks the run-commands and sensitive-files sections the harness reads) |
+| `/devoks-core:setup-project-harness` | Apply base rules/refs, choose a stack preset for `project-convention.md`, and confirm the project structure slots (directories, segments, shared placement) — existing code is compared against the target structure (TRD §3.1 or preset guidance) instead of being frozen as-is. Also records the code-navigation tools adopted after measurement and ensures a project `.claude/CLAUDE.md` exists (delegates creation to the built-in `/init`, which writes to the repo root — the step offers to move it into `.claude/`; checks the run-commands and sensitive-files sections the harness reads) |
 
 ### devoks-git
 

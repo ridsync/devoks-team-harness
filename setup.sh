@@ -391,7 +391,7 @@ echo "[4/4] CLAUDE.md 확인..."
 if [[ ! -f "$CLAUDE_DIR/CLAUDE.md" ]]; then
   echo "  ⚠  $CLAUDE_DIR/CLAUDE.md 가 없습니다."
   echo "     Claude에서 /setup-project-harness 을 실행하면 9단계에서 내장 /init으로 만들 수 있습니다."
-  echo "     (루트 CLAUDE.md가 있으면 그것도 유효합니다.)"
+  echo "     (/init은 루트에 만들며, 9단계가 .claude/CLAUDE.md로 이동을 제안합니다. 루트 CLAUDE.md도 유효합니다.)"
 else
   echo "  ✓  CLAUDE.md 존재 확인"
 fi

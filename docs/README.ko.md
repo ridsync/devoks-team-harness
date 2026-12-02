@@ -214,7 +214,7 @@ flowchart TD
 | 커맨드 | 설명 |
 |--------|------|
 | `/devoks-core:setup-mcp` | 권장 MCP 서버·의존성 설치/점검 |
-| `/devoks-core:setup-project-harness` | base rules/refs 적용 후 stack preset 기반 `project-convention.md` 구성 + 프로젝트 구조 슬롯(디렉터리·세그먼트·공용 위치) 확정 — 기존 코드는 목표 구조(TRD §3.1 또는 preset 고려사항)와 비교해 현행이 그대로 규칙으로 굳지 않게 한다. 실측 뒤 채택한 코드 탐색 도구를 기록하고, 프로젝트 `CLAUDE.md`가 있는지 확인한다(생성은 내장 `/init`에 위임, 하네스가 읽는 실행 명령·민감 파일 항목 점검) |
+| `/devoks-core:setup-project-harness` | base rules/refs 적용 후 stack preset 기반 `project-convention.md` 구성 + 프로젝트 구조 슬롯(디렉터리·세그먼트·공용 위치) 확정 — 기존 코드는 목표 구조(TRD §3.1 또는 preset 고려사항)와 비교해 현행이 그대로 규칙으로 굳지 않게 한다. 실측 뒤 채택한 코드 탐색 도구를 기록하고, 프로젝트 `.claude/CLAUDE.md`가 있는지 확인한다(생성은 내장 `/init`에 위임 — `/init`이 루트에 만들면 `.claude/`로 이동을 제안, 하네스가 읽는 실행 명령·민감 파일 항목 점검) |
 
 ### devoks-git
 

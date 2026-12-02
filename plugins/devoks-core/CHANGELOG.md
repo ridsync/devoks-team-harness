@@ -13,6 +13,20 @@
 
 ---
 
+## 3.1.0 — 2026-12-02
+
+### 복사 산출물
+- 변경 없음 — base·preset·스크립트는 그대로다.
+
+### 동작 변경 (자동 갱신)
+- `commands/setup-project-harness.md` 9단계: **프로젝트 CLAUDE.md의 정본 위치를 `.claude/CLAUDE.md`로 정했다.** 내장 `/init`이 새 파일을 **루트**에 만든다는 것을 실측으로 확인했고(CLI 2.1.334, 2회), 그에 맞춰 ① `/init`이 루트에 만든 파일은 사용자 확인 뒤 `.claude/CLAUDE.md`로 이동(`mv`, 추적 중이면 `git mv`) ② 이미 루트에만 있는 파일은 이동을 **제안만**(거부 가능, 거부해도 두 위치를 계속 읽음) ③ 둘 다 있으면 병합하지 않고 보고만 한다. 이동 후에도 `/init`은 `.claude/CLAUDE.md`를 기존 파일로 인식해 덮어쓰지 않고 개선안만 낸다(실측). 하네스 문서의 `.claude/CLAUDE.md` 참조(32곳)는 고치지 않아도 되게 됐다.
+- 같은 단계: `.claude/`는 Claude Code가 보호하는 경로라 이동에 도구 권한 승인이 필요하며, 비대화형 실행에서는 거부된다(실측) — 막히면 우회하지 말고 `mv` 명령을 안내하도록 명시했다.
+- `skills/maintain-project-harness`: Overview 표·SSOT·"CLAUDE.md 점검·구성"에 정본 위치와 루트 파일 이동 제안을 반영했다.
+- 심볼릭링크(루트 → `.claude/`)는 중복 로드가 없음을 확인했지만(컨텍스트에 1회) 이점이 이동보다 작고 Windows·도구별 처리 차이가 있어 채택하지 않았다.
+
+### 적용 방법
+- 영향 없음. 이미 루트에 CLAUDE.md가 있는 프로젝트는 `/devoks-core:setup-project-harness` 9단계나 `/devoks-core:maintain-project-harness`에서 이동을 제안받을 뿐이며 거부해도 된다.
+
 ## 3.0.0 — 2026-12-02
 
 ### 호환성 깨짐 — 커맨드·스킬 이름 변경 (alias 없음)

@@ -9,6 +9,12 @@
 
 ---
 
+## **CLAUDE.md 정본 위치를 `.claude/`로 통일 — `/init` 생성 파일 이동 단계 + 헤드리스 라이브 검증** (2026-12-02, `devoks-core` `3.0.0 → 3.1.0`)
+- 배경: 3.0.0 푸시 뒤 로컬 플러그인으로 헤드리스 라이브 검증을 했다(설치본 갱신 전). 새 이름 등록·옛 이름 소멸, 훅의 실제 주입(CLAUDE.md 안내·base 갱신 안내·opt-in), 상시 로드되는 Code Navigation 슬롯, `setup-project-harness` 9단계, `maintain-project-harness` 자연어 트리거, `/init` 호출(사용자 입력·에이전트의 Skill 호출 모두)이 설계대로 동작함을 확인했다. 그 과정에서 **`/init`이 새 파일을 루트 `CLAUDE.md`에 만든다**는 사실(공식 문서에 없던 부분)이 드러났다. 반면 하네스 문서는 `.claude/CLAUDE.md`를 사실상 유일한 위치처럼 적은 곳이 32곳(루트 병기는 7곳)이었다.
+- 반영(사용자 결정 — 이동 + 기존 루트 파일은 제안만): 정본을 `.claude/CLAUDE.md`로 하고 9단계에 이동 단계를 넣었다. 심볼릭링크는 기각했다. 실측 근거: ① `.claude/CLAUDE.md`만 있는 프로젝트에서 `/init`은 기존 파일로 인식해 새 파일을 만들거나 덮어쓰지 않고 개선안만 제시(T-A) ② 루트→`.claude/` 심볼릭링크는 중복 로드가 없음(T-B, 기준선과 동일 1회) ③ 신규 생성 → 루트 생성 → 이동 시도는 새 지침대로 실행됐으나 `.claude/`가 보호 경로라 비대화형에서는 이동이 거부됐다(G1) — 에이전트는 우회하지 않고 `mv` 명령을 안내했고, 이 제약을 9단계 본문에 명시했다 ④ 루트에만 있는 기존 파일은 이동을 제안만 하고 쓰기·이동 호출 0건(G2). 상세는 `plugins/devoks-core/CHANGELOG.md` 3.1.0. devoks-sdlc 등 다른 플러그인은 참조 경로가 이미 `.claude/CLAUDE.md`라 변경하지 않았다.
+- 검증: `claude plugin validate ./plugins/devoks-core --strict`, 헤드리스 실행 12회+(`--plugin-dir` 로컬 플러그인, stream-json·`--include-hook-events`로 초기화 이벤트·훅 주입·도구 호출 순서 확인). 시나리오 프로젝트는 신뢰된 트리에서만 규칙이 로드되므로(untrusted scratch에서는 `.claude/rules/`가 로드되지 않음) 하네스 저장소의 git 무시 경로에 복사했다가 삭제했다.
+- 의도적 미반영·한계: ① 검증하지 못한 것 — careerstack A/B(가이드 효과), setup 0~8단계 전체 대화형 흐름과 그린필드 TRD 경로, `maintain` 적용(쓰기) 경로, 마켓플레이스 갱신 후 실설치본, 대화형에서의 이동 승인 프롬프트(헤드리스 거부만 확인). 모델 응답은 1회 실행 기준이다 ② 검증 시나리오의 인공물(해시 불일치·`source: x` 등)은 하네스 결함으로 세지 않았다 ③ `claude-md-management`(`/revise-claude-md`)가 `.claude/CLAUDE.md`를 찾는지는 ROADMAP 「CLAUDE.md 유지 계기」 착수 때 확인한다.
+
 ## **훅 LSP 실행 점검 제거(오탐) — `/code-review` 지적 반영** (2026-12-02, `devoks-core` 3.0.0에 포함)
 - 배경: 같은 날 코드 탐색 opt-in 작업(`devoks-core` 2.18.0 절)에서 SessionStart 훅이 채택한 LSP 서버를 `<바이너리> --version`으로 실행 점검하도록 넣었다. `/code-review`(medium)가 "`--version`이 없는 서버는 정상인데도 고장으로 오탐한다"고 지적했고(important), 로컬 실측으로 확인했다 — `typescript-language-server`·`clangd`는 exit 0이지만 `sourcekit-lsp`는 `Unknown option '--version'`으로 exit 64. 이 점검이 노린 "요구 Node 버전이 낮아 서버가 실패"하는 경우에 `--version`이 실제로 실패하는지도 검증하지 못한 가정이었다.
 - 반영: LSP 실행 점검(`runs_ok`)을 제거하고 PATH 존재 확인만 남겼다(LSP마다 최대 2초 지연도 해소). 같은 리뷰의 보완 두 건도 함께 처리했다 — 슬롯 첫 줄 인식 완화(들여쓰기·`*` 글머리), `adopted:` 값을 첫 ` / `까지로 잘라 경로형 토큰 보존. preset 6곳의 구분자 설명, `setup-project-harness` 8단계 문구, `refs/code-navigation.md` §6의 `--version` 안내를 맞췄다. 상세는 `plugins/devoks-core/CHANGELOG.md` 3.0.0.
