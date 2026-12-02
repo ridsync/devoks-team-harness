@@ -122,33 +122,14 @@ npm run test       # watch 모드
 
 ## Code Exploration & Edit Tooling
 
-도구는 의도에 맞춰 판단해 선택한다. 아래는 강제 매핑이 아니라 **우선 고려 기준**이다.
+코드 탐색 도구(rg·ast-grep·LSP·CodeGraph·Serena)의 우선 고려 기준과 이 프로젝트가 이득을 확인한 도구는 `.claude/rules/project-convention.md` Project Decisions **Code Navigation** 슬롯에 있고, 근거·도입 절차는 `.claude/refs/code-navigation.md`다. 여기에 도구별 기준을 다시 적지 않는다(두 곳이 어긋난다).
 
-- **구조 파악·탐색** (심볼 검색, 호출관계, 참조 추적, 영향범위, 파일구조)
-  → 사전 인덱싱 그래프(**CodeGraph**)를 우선 고려. 반환 소스는 이미 읽은 것으로 취급, grep 재검증 지양.
-- **심볼 단위 정밀 읽기·편집** (단건 body 치환/삽입, rename)
-  → **Serena**를 우선 고려 (LSP가 편집 경계에 정확).
-- **구조 패턴 일괄 검색 + 대량 리라이트(코드모드)** (동일 AST 패턴 N건 치환, deprecated prop 제거 등)
-  → **ast-grep**를 우선 고려 (`ast-grep run -p '<pattern>' -r '<rewrite>' --lang <lang>`).
-  단건은 Serena, 동일 패턴 다건은 ast-grep. `--lang`은 항상 명시한다(미지정 시 `.md` 같은 비코드 파일까지 매치된다).
 - **명령 출력·로그·대용량 파일/문서, 검증** (lint/test/build)
   → 출력을 **파일로 리다이렉트**하고 거기서 필요한 줄만 뽑아 읽는다
   (`<명령> > "$OUT" 2>&1; echo "exit=$?"` → `tail`로 형식 파악 → 해당 줄만 추출).
   원문 전체를 컨텍스트에 올리지 않는다.
 - 정확한 파일 경로가 이미 있고 단순 확인이면 내장 Read/Bash로 충분하면 그대로 쓴다. **과잉 라우팅 금지.**
 - 도구 실패·과도한 지연 시 자유롭게 fallback한다. 각 도구 설명과 충돌하면 도구 설명을 따른다.
-
-### 비용 기준 (언제 순이득인가)
-
-위 매핑은 "무엇에 쓰는가"이고, 아래는 **"쓸 만한 값인가"**다. 두 도구 모두 호출 단가가 내장 도구보다
-높아서, 조건을 안 보고 기본값으로 쓰면 컨텍스트만 태우고 답은 같다.
-
-- **CodeGraph** — **다중 파일·다중 홉**일 때만 순이득이다. 콜당 13~25KB로 Read 평균보다 무겁다.
-  경로를 이미 알거나 단일 파일 조회면 Read/Bash가 싸고 빠르다.
-  즉 "이 심볼이 어디서 어떻게 불리는지 모르겠다"가 질문일 때 쓰고, "저 파일 보자"일 때는 쓰지 않는다.
-- **Serena** — **심볼 단위 편집 전용**으로 좁힌다. 순수 조회(`find_symbol`·`read_file`·`search_for_pattern`)는
-  내장 Read/Grep 대비 이득이 없거나 더 비싸고, 세션당 활성화 고정비(`activate_project` +
-  `initial_instructions`)가 추가로 붙는다. 편집할 게 없으면 활성화하지 않는다.
 
 ---
 

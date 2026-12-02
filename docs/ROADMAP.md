@@ -3,7 +3,7 @@
 DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 단일 SSOT 문서.
 양 언어 README는 이 문서를 링크만 한다(이중 관리 drift 방지). 완료 이력은 [`CHANGELOG.md`](CHANGELOG.md).
 
-> 최종 갱신: 2026-12-01
+> 최종 갱신: 2026-12-02
 
 ---
 
@@ -13,13 +13,28 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
 | 우선순위   | 항목                                                                                                                                          |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | **높음** | UI 작업 분리 검토 · `devoks-sdlc-orchestration`(비-HITL SDLC — 단계 1·2 저작 완료, 단계 3 트리거·4 운영 남음) |
-| **중**  | Android·iOS 네이티브 확장(`devoks-android`·`devoks-ios`) · 테스트 레벨 분리 후속 · 성능 지침 후속 · 제품 문서 체인 후속 · 외부 도구 의존성 상시 재점검 · `metro-devtools-attach` |
+| **중**  | 프로젝트 CLAUDE.md 구성 단계(다음 작업) · Android·iOS 네이티브 확장(`devoks-android`·`devoks-ios`) · 테스트 레벨 분리 후속 · 성능 지침 후속 · 제품 문서 체인 후속 · 코드 탐색 도구 효용 재점검 · `metro-devtools-attach` |
 | **낮음** | 컨벤션 preset 확장(신규 stack) · `devoks-release` 신설 · Operate/Maintain 단계 · `code-security-review` 시크릿 패턴 카탈로그 |
 
 
 ---
 
 ## 마이그레이션 / 구조
+
+- [ ] **프로젝트 CLAUDE.md 구성 단계 — `setup-project-convention`에 편입·확장**
+  - **배경(2026-12-02 점검)**: 일반 설치 경로(마켓플레이스 + `setup-*` 커맨드)에는 `.claude/CLAUDE.md`를 만드는 절차가 없다. 템플릿(`shared/templates/CLAUDE.md.project.template`, 초기 구성부터 존재)을 가리키는 곳은 폴백 `setup.sh`의 4/4 단계뿐이고 그마저 `cp` 명령을 **출력만** 한다. `setup-project-convention`은 존재 여부만 확인하고 9단계(후속 안내)에서 "비어 있으면 정리 권장" 한 줄이 전부다. 반면 소비자는 많고 **섹션 이름에 의존**한다 — `refs/workflow.md`·`devoks-sdlc-orchestration` 파이프라인·`browser-devtools/web-vitals.md`가 `CLAUDE.md > Commands`를, `refs/web-security.md`가 Sensitive Files를, `setup-*`가 "프로젝트 사실 SSOT" drift 점검을 쓴다. 생산 경로 없이 소비만 있는 상태다. 코드 탐색 가이드를 CLAUDE.md에 둘 수 없었던 근본 원인이기도 하다(이번 반영은 preset 슬롯으로 확정 — CHANGELOG 2026-12-02 ⑥).
+  - **확정 결정(2026-12-02)**: 별도 커맨드를 만들지 않고 **`setup-project-convention`에 편입·확장**한다.
+  - **논의해 확정할 것**:
+    1. 템플릿 위치 — 지금은 플러그인 루트 밖(`shared/templates`)이라 설치본에서 접근할 수 없다. `plugins/devoks-core/` 안으로 옮기고 `${CLAUDE_PLUGIN_ROOT}/...`로 참조한다(preset 이전 때와 같은 Pitfall).
+    2. 생성 방식 — 템플릿 그대로 복사 vs 코드베이스 실측으로 사실 칸(Tech Stack·Directory Structure·Commands) 초안을 만들어 확인받기. Claude Code 내장 `/init`과의 관계(연계·대체·무관)도 정한다.
+    3. 그린필드 — 템플릿 안내대로 사실 칸은 placeholder로 두고, 코드가 생긴 뒤 다시 채우는 시점과 재진입 경로(`setup-preset-manage`가 맡을지).
+    4. 기존 CLAUDE.md가 있을 때 — 덮어쓰기 금지, 섹션 단위로 diff·추가(기존 convention 처리 절차와 같은 패턴).
+    5. 사실 SSOT 경계 — CLAUDE.md(프로젝트 사실)와 project-convention(규칙·결정)에 같은 내용이 이중 기재되지 않게 선을 긋는다.
+    6. 섹션 이름 계약 — 어떤 섹션이 하네스가 의존하는 계약인지(`Commands`·`Sensitive Files` 등) 명시하고, setup에서 존재를 점검한다.
+    7. SessionStart 훅 — CLAUDE.md 부재·핵심 섹션 미작성을 안내할지(그린필드 오탐 방지에 `has_source_files` 가드 재사용).
+    8. 폴백 `setup.sh` 정합 — `cp` 안내를 setup 커맨드 안내로 바꿀지, 템플릿·`setup.sh` 폴백 자체의 존폐.
+    9. 코드 탐색 가이드 재검토 — 이 단계가 생기면 가이드를 CLAUDE.md로 옮길지(지금은 배포 경로가 없어 기각).
+  - 우선순위: 중 (다음 작업).
 
 - [ ] **컨벤션 preset 확장 (신규 stack)**
   - management 고도화(provenance hash 기반 stale 감지, 플러그인 번들링 버그 수정)는 2026-07-14 완료 — 완료 섹션 참고.
@@ -171,26 +186,32 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
   - `react-native` preset: Zustand 예시가 TS curried 형태(`create<T>()(...)`)가 아님, Expo SDK 표기(55)가 공식 최신과 어긋날 수 있음(2026-11-02 Context7 기준 58) — 재확인 후 갱신.
   - 우선순위: 중(라이브 검증) · 낮음(나머지).
 
-- [ ] **외부 도구 의존성 상시 재점검 (CodeGraph · context-mode · ast-grep · Serena)**
+- [ ] **코드 탐색 도구 효용 재점검 (rg · ast-grep · LSP · CodeGraph · Serena) — 계측 선행 + 월간 점검**
   - **정책 (2026-09-18 확정)**: 하네스가 권하는 외부 도구는 **실측된 효용성**이 있을 때만 유지한다. 유명하거나
     기능이 그럴듯한 것은 근거가 아니다. 주기적으로 실제 프로젝트에서 재점검해 **유지/제거를 명시적으로 결정**하고,
     제거로 결정되면 설치 안내뿐 아니라 **그 도구를 전제하는 스킬·규칙·템플릿까지 함께** 걷어낸다.
+  - **반영 완료(2026-12-02, CHANGELOG 참고)**: 탐색 도구를 opt-in으로 전환했다 — `devoks-core/refs/code-navigation.md`(기준·실측 절차),
+    Project Decisions **Code Navigation** 슬롯, SessionStart 훅의 채택 도구 한정 점검·헬스 체크, setup 8단계. 남은 일은 아래 둘이다.
+  - **남은 일 1 — 계측 선행(고도화)**: 채택 도구별 사용 빈도·결과 바이트·고정비(훅·MCP 스키마 주입)를 계측하는 수단이 없으면
+    점검은 의견 수준에 그친다. 하네스로 흡수할지, 어디에 둘지 먼저 결정한다.
+  - **남은 일 2 — 월간 점검 트리거(계측 뒤)**: SessionStart 훅이 마지막 점검일을 보고 30일이 지나면 1줄 안내하는 안. 점검일 저장 위치는
+    슬롯의 `measured:`를 재사용할 수 있는지 먼저 본다(상태 파일 신설 지양). 계측 데이터가 없으면 안내하지 않는다 — 근거 없는 알림은 잔소리가 된다.
+    CodeGraph·Serena는 아직 실측 전이므로(2026-12-02 careerstack 실측은 LSP·ast-grep 한정) 채택한 프로젝트가 생기면 이 항목으로 판정한다.
   - **왜 전제까지 걷어내야 하나**: 안내만 지우면 "스킬이 전제하는데 하네스는 설치를 권하지 않는다"는 역방향
-    불일치가 남는다. 2026-09-18 context-mode 기각에서 실제로 `test-run-triage` 실행 전략과 `memory-policy.md`
-    계층 표가 여기에 걸렸다(완료 항목 참고).
-  - **제거 시 체크 지점**: `setup-mcp.md` · `check-setup-state.sh` · 스택 preset · `shared/templates` 도구 라우팅 ·
-    `rules/*` · 해당 스킬 `description`과 절차 · `docs/mcp-setup-guide.md`(절 번호 재정렬 포함) · README 양본
+    불일치가 남는다. 2026-09-18 기각 결정에서 실제로 `test-run-triage` 실행 전략과 `memory-policy.md`
+    계층 표가 여기에 걸렸다(CHANGELOG 참고).
+  - **제거 시 체크 지점**: `setup-mcp.md` · `check-setup-state.sh` · 스택 preset · `refs/code-navigation.md`·Code Navigation 슬롯 ·
+    `shared/templates` · `rules/*` · 해당 스킬 `description`과 절차 · `docs/mcp-setup-guide.md`(절 번호 재정렬 포함) · README 양본
     카탈로그·의존성 표 · `docs/plugin-management.md`.
   - **판정은 원빈님이 직접 수행** — 하네스는 결정을 반영하는 쪽만 담당한다.
   - **측정 수단**: 트랜스크립트에서 도구별 tool_use/tool_result 바이트를 귀속시키고(Bash 명령 본문으로 CLI
     사용도 포함), 훅 주입 구간을 따로 집계하는 스크립트가 `aware-react-app`의
     `.claude/workspace/tool-usage-audit-20260918/`(`measure.py` + `baseline-20260918.md`)에 있다.
     **하네스 저장소 밖 + 그 프로젝트 `.claude/`가 gitignore**이므로 런타임 의존으로 삼지 않는다 —
-    유지보수자용 재현 자산 포인터일 뿐이다. 하네스로 흡수할지는 별건.
-  - **다음 재측정: 2026-09말** (협업 세션 보고 기준). 그때 codegraph·ast-grep·serena 판정도 함께 나온다.
-  - **판정 시 볼 것**: 도구 출력 바이트만 보지 말고 **훅·지침 주입 고정비**를 함께 센다 — context-mode
-    기각의 결정적 근거가 "도구를 거의 안 쓰는데 훅 오버헤드는 매 세션 나갔다"였다.
-  - 우선순위: 중 (도구 추가·갱신 시점마다).
+    유지보수자용 재현 자산 포인터일 뿐이다. 하네스로 흡수할지는 별건(남은 일 1과 같은 결정).
+  - **판정 시 볼 것**: 도구 출력 바이트만 보지 말고 **훅·지침 주입 고정비**를 함께 센다 — 과거 기각의 결정적 근거가
+    "도구를 거의 안 쓰는데 훅 오버헤드는 매 세션 나갔다"였다.
+  - 우선순위: 중 (계측 수단 결정이 선행).
 
 - [ ] `**metro-devtools-attach` — iOS 시뮬레이터 디버깅 환경 검증 및 테스트**
   - 대상: `plugins/devoks-rn/skills/metro-devtools-attach/SKILL.md`
@@ -212,6 +233,5 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
 **재제안 전 확인할 결정** (상세는 CHANGELOG의 해당 날짜 항목):
 - 2026-12-01 · 성능 측정을 구현 후 메뉴 항목·orchestration 게이트로 넣는 안 철회 — 성능 AC가 생기면 기존 체인(`테스트 코드`→회귀 확인, `출시 후 계측`→요구 재확인)이 이미 처리하고, 1회성 trace는 회귀를 지키지 못하며 lab 단일 측정은 flaky 게이트가 된다. 입구는 TRD §6 매핑
 - 2026-10-23 · `verify-visual-diff` 이전 폐기 — 시각 diff는 브라우저 관심사라 `devoks-browser`에 둔다
-- 2026-09-18 · context-mode 도입 기각 + 기존 전제 전량 제거 — 「실행환경 계층 흡수」 항목
 - 2026-08-21 · 4개 항목 폐기 — 카탈로그 자동 생성 · evals 하니스 확대 · `git-commit-msg` 스킬+haiku 위임 전환 · `git-create-issue`/`git-pull-request` 스킬 전환
 - 2026-08-19 · `engineering-principles.md`에 Coalesced Effects 원칙 추가 기각 — 「반복·동시 트리거 정합성 커버리지 신설」 항목

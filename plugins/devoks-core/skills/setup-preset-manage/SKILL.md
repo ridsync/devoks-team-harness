@@ -13,7 +13,7 @@ description: devoks setup(setup-project-convention·setup-mcp)이 플러그인 �
 | 산출물 | 위치 | 원본 | 성격 | 다루는 절 |
 |---|---|---|---|---|
 | active convention | `.claude/rules/project-convention.md` | `${CLAUDE_PLUGIN_ROOT}/conventions/<preset>/` | preset에서 출발해 **프로젝트가 커스터마이징** | Steps 1~6 (섹션 단위) |
-| base rules/refs 7종 | `.claude/rules/`·`.claude/refs/` | `${CLAUDE_PLUGIN_ROOT}/rules·refs/` | 원본 사본 | "base 갱신" (파일 단위) |
+| base rules/refs 8종 | `.claude/rules/`·`.claude/refs/` | `${CLAUDE_PLUGIN_ROOT}/rules·refs/` | 원본 사본 | "base 갱신" (파일 단위) |
 | 스택 한정 refs | `.claude/refs/` | `${CLAUDE_PLUGIN_ROOT}/refs/` 중 frontmatter `scope`(쉼표 구분 preset id 목록)에 active preset이 들어 있는 파일(예: `react-web`·`nextjs` → `web-security.md`) | 원본 사본 | "base 갱신" (파일 단위), 전환 시 추가·제거는 5단계 |
 | `chrome-debug.sh` | `~/.devoks/bin/` | `${CLAUDE_PLUGIN_ROOT}/assets/chrome-debug.sh` | 원본 사본 (기본 URL은 `~/.devoks/chrome-debug.url`에 별도) | "~/.devoks 스크립트 갱신" |
 | `metro-mcp.js` | `~/.devoks/mcp/` | devoks-rn 플러그인 `scripts/metro-mcp.js` | 원본 사본 | "~/.devoks 스크립트 갱신" |
@@ -28,9 +28,9 @@ SessionStart 훅(`hooks/check-setup-state.sh`)은 위 산출물이 원본과 달
 - 프로젝트 active convention: `.claude/rules/project-convention.md`
 - preset provenance metadata: `.claude/project-convention.json` (`presetHash` = preset 기준, `devoksCoreVersion` = base 기준)
 - preset 원본: `${CLAUDE_PLUGIN_ROOT}/conventions/<preset>/project-convention.md`
-- base rules/refs 원본(7종, 목록 SSOT는 `hooks/check-setup-state.sh`의 `BASE_FILES`): `${CLAUDE_PLUGIN_ROOT}/rules/{agent-principles,memory-policy}.md`, `${CLAUDE_PLUGIN_ROOT}/refs/{code-review,engineering-principles,git-convention,interaction-integrity,workflow}.md` → 프로젝트 `.claude/rules/`·`.claude/refs/` 같은 이름
+- base rules/refs 원본(8종, 목록 SSOT는 `hooks/check-setup-state.sh`의 `BASE_FILES`): `${CLAUDE_PLUGIN_ROOT}/rules/{agent-principles,memory-policy}.md`, `${CLAUDE_PLUGIN_ROOT}/refs/{code-review,code-navigation,engineering-principles,git-convention,interaction-integrity,workflow}.md` → 프로젝트 `.claude/rules/`·`.claude/refs/` 같은 이름
 - 스택 한정 refs 원본: `${CLAUDE_PLUGIN_ROOT}/refs/*.md` 중 frontmatter `scope`(쉼표로 구분한 preset id 목록, 예: `scope: react-web, nextjs`)에 provenance의 `preset`이 들어 있는 파일 → 프로젝트 `.claude/refs/` 같은 이름. `scope`가 없는 refs가 base다. 대상 목록은 매번 **새 원본의 frontmatter에서** 다시 구한다(업데이트로 새로 생긴 스택 한정 ref도 `신규`로 잡히게)
-- 적용 당시 원본 스냅샷(3-way merge base): `.claude/.devoks-base/` — `rules/`·`refs/`(base 7종 + 스택 한정 refs)와 `preset/project-convention.md`. setup·이 스킬이 원본을 반영할 때마다 함께 갱신한다. `.claude/rules/`와 같은 git 추적 정책을 따른다(팀이 rules를 커밋하면 스냅샷도 커밋)
+- 적용 당시 원본 스냅샷(3-way merge base): `.claude/.devoks-base/` — `rules/`·`refs/`(base 8종 + 스택 한정 refs)와 `preset/project-convention.md`. setup·이 스킬이 원본을 반영할 때마다 함께 갱신한다. `.claude/rules/`와 같은 git 추적 정책을 따른다(팀이 rules를 커밋하면 스냅샷도 커밋)
 - 버전별 변경 사유: `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md`
 - 프로젝트 사실 SSOT: `.claude/CLAUDE.md`
 
@@ -45,7 +45,7 @@ SessionStart 훅(`hooks/check-setup-state.sh`)은 위 산출물이 원본과 달
 - React Web / Next.js / React Native / Android / iOS / Python FastAPI / Custom 간 전환
 - `.claude/CLAUDE.md`와 convention 사이의 stack drift 점검
 - legacy convention이 bundled copy 잔재인지, 실제 프로젝트 커스터마이징인지 추정
-- devoks-core 업데이트 후 base rules/refs 7종 + 스택 한정 refs 갱신 (아래 "base 갱신" 절)
+- devoks-core 업데이트 후 base rules/refs 8종 + 스택 한정 refs 갱신 (아래 "base 갱신" 절)
 - devoks-core·devoks-rn 업데이트 후 `~/.devoks` 스크립트 갱신 (아래 "~/.devoks 스크립트 갱신" 절)
 - Project Decisions 구조 슬롯(S1~S8)이 없거나 비어 있는 기존 convention의 슬롯 확정 (5단계)
 
@@ -93,11 +93,11 @@ metadata가 없으면 다음 순서로 추정하되, **확정으로 단정하지
 - **전환**: 다른 preset으로 변경
 - **정리**: 현재 convention을 구조적으로 정돈
 - **선택 반영**: 일부 섹션만 가져오기
-- **base 갱신**: devoks-core 업데이트분을 base rules/refs 7종에 반영 — 아래 "base 갱신" 절로 바로 간다(3~5단계는 project-convention.md 전용)
+- **base 갱신**: devoks-core 업데이트분을 base rules/refs 8종에 반영 — 아래 "base 갱신" 절로 바로 간다(3~5단계는 project-convention.md 전용)
 - **스크립트 갱신**: `~/.devoks` 스크립트를 최신 원본으로 교체 — 아래 "~/.devoks 스크립트 갱신" 절로 바로 간다
 - **업데이트 후 일괄 점검**("devoks 업데이트했어", "전부 최신인지 봐줘"): 4종 모두의 최신 여부를 한 표로 보여준 뒤, 달라진 항목만 해당 절로 진행한다. 표 아래에 "제품 문서 이관 안내"(아래)를 붙인다
 
-"점검" 요청이면 convention 외에 base 7종과 `~/.devoks` 스크립트의 최신 여부(각 절 1단계)도 함께 보고한다.
+"점검" 요청이면 convention 외에 base 8종과 `~/.devoks` 스크립트의 최신 여부(각 절 1단계)도 함께 보고한다.
 
 #### 제품 문서 이관 안내 (읽기 전용)
 
@@ -166,7 +166,7 @@ setup 산출물은 아니지만, 플러그인 업데이트로 새로 생긴 제�
 
 ## base 갱신
 
-대상은 base 7종과 active preset의 스택 한정 refs다(이하 "base 파일"). base 파일은 devoks-core 원본의 사본이지만, 프로젝트가 일부 줄을 고쳐 쓰는 경우가 있다. 사본과 새 원본만 비교하는 2-way diff로는 "upstream이 바꾼 줄"과 "로컬에서 고친 줄"을 구분할 수 없으므로, **적용 당시 원본 스냅샷**을 기준(merge base)으로 3-way 판정한다. 각 변경의 **사유**는 `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md`에서 가져온다.
+대상은 base 8종과 active preset의 스택 한정 refs다(이하 "base 파일"). base 파일은 devoks-core 원본의 사본이지만, 프로젝트가 일부 줄을 고쳐 쓰는 경우가 있다. 사본과 새 원본만 비교하는 2-way diff로는 "upstream이 바꾼 줄"과 "로컬에서 고친 줄"을 구분할 수 없으므로, **적용 당시 원본 스냅샷**을 기준(merge base)으로 3-way 판정한다. 각 변경의 **사유**는 `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md`에서 가져온다.
 
 ### 1. 상태 판정
 
@@ -187,7 +187,7 @@ setup 산출물은 아니지만, 플러그인 업데이트로 새로 생긴 제�
 
 `upstream만 변경`·`양쪽 변경`·`신규` 파일에 대해 CHANGELOG에서 `devoksCoreVersion` **초과** ~ 설치 버전 **이하** 구간의 해당 파일 항목을 모아 `파일 › 섹션: 변경 — 사유`로 보여준다. CHANGELOG에 항목이 없는데 내용이 다르면 그 사실을 명시한다(기록 누락 — harness에 보고 대상).
 
-CHANGELOG가 "거부해도 된다"고 적은 변경(예: 1.6.0 `memory-policy.md` context-mode 행 삭제)이나 프로젝트 환경과 맞지 않는 변경은 사용자가 **거부**할 수 있음을 알린다.
+CHANGELOG가 "거부해도 된다"고 적은 변경(예: 1.6.0 `memory-policy.md` 3계층 표 행 삭제)이나 프로젝트 환경과 맞지 않는 변경은 사용자가 **거부**할 수 있음을 알린다.
 
 ### 3. 병합 (`양쪽 변경`)
 

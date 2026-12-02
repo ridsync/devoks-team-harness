@@ -306,6 +306,10 @@ object ProductModule { /* ... */ }
 - **Test/E2E:** [도구는 TRD §2.2를 따른다(다르면 이유) — JUnit4 / JUnit5(`android-junit5`) · E2E: Compose UI Test / Maestro / 미도입 / E2E 대상 흐름과 실행 환경(에뮬레이터·실기기·Firebase Test Lab 등) / 실행 시점 / 게이트(예: `test` 실패 시 머지 차단, `connectedAndroidTest`는 릴리스 전 / 미강제 — 사유)]
 - **Coverage:** [측정(예: JaCoCo 또는 Kover 리포트, unit·instrumentation 합산 여부를 명시) / 지표는 브랜치 우선 / 하한(기본 권장 — 출발점이며 팀이 바꿀 수 있다): 신규·변경 코드의 브랜치 75%, 핵심 도메인 로직(금액·권한·파서·상태 전이)은 90%, 그 아래 60% 미만은 게이트 대상이 아니라 리뷰 사유 / 정하지 않으면(템플릿 그대로면) `미확정` / ※ 도구 임계값은 대개 전체·glob·파일 단위라 신규·변경 코드(diff) 기준은 diff 커버리지 도구나 CI의 patch 지표가 필요하다 — 없으면 기준선 고정·`perFile` 등으로 근사하고 한계를 적는다 / 기존 코드는 도입 시점 기준선을 고정하고 새로 떨어뜨리는 변경만 실패 / 제외 대상(생성 코드·타입 선언·테스트 헬퍼) / 게이트 위치(PR 차단 또는 리포트만) — 기준: devoks-sdlc 설치 시 test-quality-bar §10]
 - **Sensitive Files:** [예: `keystore.properties`, `*.jks`, `local.properties`]
+- **Code Navigation:** [adopted: <채택 도구 쉼표 목록 — 기본은 `rg, ast-grep`. 실측으로 이득이 확인된 도구만 추가: `lsp:<서버 바이너리>`(예: `lsp:typescript-language-server`)·`codegraph`·`serena`> / measured: <YYYY-MM-DD 또는 미실측> / 근거: <도입한 작업 유형과 실측 요약 한 줄, 미도입이면 사유>. 값은 `/`로 항목을 구분하고 목록 안에서는 `/`를 쓰지 않는다 — SessionStart 훅이 `adopted:` 값을 읽어 채택 도구만 점검한다. 템플릿을 고치지 않았으면 `미확정`으로 읽는다(= rg·ast-grep만) — 기준: `.claude/refs/code-navigation.md`]
+  - 가이드(강제 아님 — 환경에서 쓸 수 있는 다른 도구를 판단해 쓰는 것은 막지 않는다): 이름·문자열 전수 조사는 rg, 호출 인자·멀티라인 구조 검사와 같은 패턴 N건 치환은 ast-grep을 먼저 고려한다. 경로를 알면 Read.
+  - 쓸 수 있는 상태(설치·초기화됨)라면 LSP(리네임·삭제 영향 범위·호출자 추적)·CodeGraph(다중 파일·다중 홉 호출 관계)·Serena(심볼 단위 편집)를 고려한다. 초기화 안 된 도구는 빈 결과를 주므로 쓰지 않고, 빈 결과는 "없다"고 결론내기 전에 rg로 교차 확인한다.
+  - [채택한 도구마다 실측으로 이득이 확인된 작업 한 줄 — 예: `lsp`는 리네임·삭제 영향 범위·호출자 추적에만, 문자열·목 참조는 rg로 교차 확인. 채택 도구가 없으면 이 줄을 삭제]
 
 **구조 슬롯 (S1~S8)** — 판정 기준은 `.claude/rules/agent-principles.md` [Structure]·DRY. setup에서 코드베이스 실측(기존 프로젝트)이나 아래 예시(신규 프로젝트)로 제안·확인해 채운다. 정하지 못한 슬롯은 `미확정`으로 두면 에이전트는 기준만 적용하고 구조를 지어내지 않는다.
 

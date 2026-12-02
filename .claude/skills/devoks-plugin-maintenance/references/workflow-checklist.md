@@ -122,7 +122,7 @@ claude --plugin-dir <저장소>/plugins/<plugin> -p "<plugin>:<agent> 서브에�
 ### devoks-core
 - `rules/`, `refs/`, hook 변경 시 루트 `.claude/` 사본과 관계
 - `check-setup-state.sh`, explicit setup/sync 정책 문서와 설명 일치 여부
-- **`CHANGELOG.md` 기재(version bump 시 필수)** — `plugins/devoks-core/CHANGELOG.md`에 새 버전 절을 추가한다. 복사 산출물(base 7종·스택 한정 refs·preset·`assets/`)이 바뀌었으면 `파일 › 섹션: 추가/변경/삭제 — 사유`를 **빠짐없이** 적는다 — 설치 프로젝트의 `setup-preset-manage`가 이 기록을 근거로 upstream 변경과 로컬 커스터마이징을 구분하므로, 누락은 곧 잘못된 병합 판단이 된다. 프로젝트 환경에 따라 거부해도 되는 변경은 그렇다고 명시한다. 스킬·커맨드·훅은 사용법이 바뀐 경우만 적는다
+- **`CHANGELOG.md` 기재(version bump 시 필수)** — `plugins/devoks-core/CHANGELOG.md`에 새 버전 절을 추가한다. 복사 산출물(base 8종·스택 한정 refs·preset·`assets/`)이 바뀌었으면 `파일 › 섹션: 추가/변경/삭제 — 사유`를 **빠짐없이** 적는다 — 설치 프로젝트의 `setup-preset-manage`가 이 기록을 근거로 upstream 변경과 로컬 커스터마이징을 구분하므로, 누락은 곧 잘못된 병합 판단이 된다. 프로젝트 환경에 따라 거부해도 되는 변경은 그렇다고 명시한다. 스킬·커맨드·훅은 사용법이 바뀐 경우만 적는다
 - **setup 산출물 등록** — 플러그인 밖(대상 프로젝트 `.claude/`, `~/.devoks/` 등)으로 파일을 복사하는 변경(어느 플러그인이든)은 `skills/setup-preset-manage/SKILL.md` Overview 표 + 갱신 절차와 `check-setup-state.sh` stale 감지에 함께 등록한다. 미등록 산출물은 플러그인 업데이트 후 조용히 옛 버전으로 남는다(2026-10-19 base rules 미반영 사례). 복사 대상은 번들 원본과 바이트 동일하게 유지한다(사용자별 값은 별도 파일로 — `chrome-debug.url` 패턴)
 
 ### devoks-sdlc
@@ -132,7 +132,7 @@ claude --plugin-dir <저장소>/plugins/<plugin> -p "<plugin>:<agent> 서브에�
   - **직접 트리거 가능한 agent: 없음.** 사용자 진입은 전부 스킬이다(진입점 정책 참고). 자연어 트리거 문구는 **진입 스킬의 `description`이 소유**하며 agent `description`에 중복해 두지 않는다 — 두면 스킬 Phase 0(범위 확정)을 건너뛰고 agent로 직행하는 우회 경로가 생긴다(2026-08-24 이전 구조의 실제 결함).
   - 예외: `devoks-sdlc-orchestration`은 이 agent들을 **이름으로 직접 위임**한다(`references/pipeline.md`). `직접 호출 금지` 마킹은 사용자용 소프트 가드일 뿐이므로 정책 충돌이 아니다 — 대신 **각 agent의 입력 파라미터 표를 자기완결 상태로 유지**해야 한다(진입 스킬 Phase 0에 암묵 의존하는 문장 금지).
   - 변경 시 각 파일 `description` 앞머리의 `(agent-internal — …)` 표기와 README/문서 설명이 위 구분과 일치하는지 확인(`grep -l "agent-internal" agents/*.md skills/*/SKILL.md` → agent 6개 전부 / skill 0개)
-- `gh` CLI, CodeGraph MCP, Serena MCP 의존 — 플러그인 자체 번들 MCP 아님(일반 MCP 등록형), README dependency summary와 실제 의존 일치 여부 확인
+- `gh` CLI 의존 — README dependency summary와 실제 의존 일치 여부 확인. CodeGraph·Serena는 어떤 스킬·에이전트도 호출하지 않는 **opt-in 도구**다(2026-12-02 정정 — 이전에는 "필수"로 적혀 있었다). 탐색 도구 이름을 스킬 본문에 하드코딩하지 않는다(미도입 프로젝트에도 그대로 나가고 `refs/code-navigation.md`·Code Navigation 슬롯과 어긋난다)
 - skill 간 cross-reference(예: `feature-workflow-runner` ↔ `feature-plan-executor` ↔ `branch-issue-precheck.md`)가 많아 하나만 고치면 다른 곳의 참조·완료 기준 문구가 어긋나기 쉬움 — 관련 SKILL.md 전체를 grep으로 교차 확인
 
 ### devoks-git

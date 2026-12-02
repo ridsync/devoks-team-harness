@@ -4,8 +4,12 @@
 # SessionStart 훅으로 실행. devoks 플러그인은 범용·공유 MCP(context7·figma·
 # serena·codegraph·playwright)를 번들하지 않는다(플러그인별 중복 인스턴스·
 # user 로컬 MCP와의 충돌 방지). 대신 사용자 scope(user/project)에 1회 설치한
-# 단일 서버에 의존한다. 이 훅은 그 서버들이 설정돼 있는지 확인하고, 프로젝트
-# 단위 초기화가 필요한 MCP(serena/codegraph)는 현재 프로젝트 상태까지 점검한다.
+# 단일 서버에 의존한다. 이 훅은 그 서버들이 설정돼 있는지 확인한다.
+#
+# 코드 탐색 도구(rg·ast-grep·LSP·serena·codegraph)는 opt-in이다 — 프로젝트의
+# project-convention.md "Code Navigation" 슬롯이 `adopted:`로 채택한 도구만 점검한다.
+# 미채택·미확정이면 침묵한다. 효용은 프로젝트마다 달라 실측 뒤에야 채택하기로 했는데,
+# 도입을 기본값으로 가정하고 모든 프로젝트에 초기화를 안내하면 그 정책과 어긋난다.
 #
 # 특성: 멱등·빠름·non-blocking(항상 exit 0). 설치/초기화를 강제하지 않으며,
 # 모두 설정돼 있으면 아무것도 출력하지 않는다.
@@ -67,6 +71,35 @@ has_source_files() {
   [[ -n "$found" ]]
 }
 
+# 코드 탐색 도구 채택 목록 — Project Decisions "Code Navigation" 슬롯의 `adopted:` 값
+# (쉼표 목록, 첫 `/` 앞까지, 소문자·공백 제거). 슬롯이 없거나 `미확정`이거나 템플릿
+# placeholder(`[adopted: ...`처럼 `[`로 시작)면 빈 값 = 기본 도구만 쓰는 상태라 점검할 것이 없다.
+# 라벨 바로 뒤에서만 매치하므로 placeholder 안의 `adopted:` 문자열에는 반응하지 않는다.
+nav_adopted() {
+  local f="$CLAUDE_DIR/rules/project-convention.md" line
+  [[ -f "$f" ]] || return 0
+  line="$(grep -m1 -E '^- \*\*Code Navigation:\*\*[[:space:]]+adopted:' "$f" 2>/dev/null)" || return 0
+  line="${line#*adopted:}"
+  line="${line%%/*}"
+  line="${line//[[:space:]]/}"
+  printf '%s' "$line" | tr 'A-Z' 'a-z'
+}
+
+nav_has() { [[ ",${_nav}," == *",$1,"* ]]; }
+
+# 도구 실행 가능 여부 — 바이너리가 있어도 요구 Node 버전이 PATH 기본 node보다 높으면
+# `--version`에서 실패한다(Claude 프로세스 PATH 기준이라 이 훅에서 보는 값이 곧 실제 값이다).
+# 서버가 `--version`에도 매달릴 수 있어 2초 안에 안 끝나면 정상으로 본다(판정 불가 ≠ 고장).
+runs_ok() {
+  "$1" --version </dev/null >/dev/null 2>&1 &
+  local pid=$! i=0
+  while kill -0 "$pid" 2>/dev/null; do
+    if (( i++ >= 20 )); then kill "$pid" 2>/dev/null; return 0; fi
+    sleep 0.1
+  done
+  wait "$pid"
+}
+
 base_rules_ready() {
   is_project_dir || return 0
   [[ -f "$CLAUDE_DIR/rules/agent-principles.md" && -f "$CLAUDE_DIR/rules/memory-policy.md" ]]
@@ -86,11 +119,15 @@ project_convention_ready() {
   [[ -f "$CLAUDE_DIR/rules/project-convention.md" && -f "$CLAUDE_DIR/project-convention.json" ]]
 }
 
-# devoks-core base 파일 7종(rules 2 + refs 5) — setup-project-convention이 복사하는 집합.
+# devoks-core base 파일 8종(rules 2 + refs 6) — setup-project-convention이 복사하는 집합.
+# refs_ready()는 "설치 완료" 최소 집합(refs 5)만 본다 — 이후 추가된 base(code-navigation.md)를
+# 거기에 넣으면 이미 setup한 모든 프로젝트가 "setup 필요"로 오탐된다. 신규 base는 여기 목록과
+# base_files_differ()(사본 없음 = 다름)의 "base 갱신 권장" 경로가 맡는다.
 BASE_FILES=(
   rules/agent-principles.md
   rules/memory-policy.md
   refs/code-review.md
+  refs/code-navigation.md
   refs/engineering-principles.md
   refs/git-convention.md
   refs/interaction-integrity.md
@@ -203,9 +240,9 @@ add_setup_step() { setup_steps="${setup_steps}${setup_steps:+\n}$1"; }
 add_stale_setup() { stale_setup="${stale_setup}${stale_setup:+\n}$1"; }
 
 have "context7"   || add_missing_mcp '- context7 (문서조회, 선택): 미설정 시 WebSearch 폴백. 설치: claude mcp add context7 --scope user -- npx -y @upstash/context7-mcp@latest'
-have "serena"     || add_missing_mcp '- serena (코드 심볼탐색·리팩토링, 권장): 설치: /plugin install serena@claude-plugins-official (claude mcp add 금지 — PyPI serena 패키지명 충돌, 상세: /devoks-core:setup-mcp)'
-have "codegraph"  || add_missing_mcp '- codegraph (코드그래프, 선택): 설치: npm install -g colbymchenry/codegraph && claude mcp add codegraph --scope user -- codegraph serve --mcp (상세: /devoks-core:setup-mcp)'
-have "figma"      || add_missing_mcp '- figma (UI 구현·visual-diff 필수): 공식 Figma 플러그인 설치 → mcp__plugin_figma_figma__* 도구 제공'
+# serena·codegraph 는 여기서 미설치를 경고하지 않는다 — 코드 탐색 슬롯에 채택된 프로젝트에서만
+# 필요하므로 아래 "코드 탐색 도구" 블록이 채택 시에 한해 점검한다.
+have "figma"     || add_missing_mcp '- figma (UI 구현·visual-diff 필수): 공식 Figma 플러그인 설치 → mcp__plugin_figma_figma__* 도구 제공'
 have "playwright" || add_missing_mcp '- playwright (visual-diff 폴백 캡처, 선택): Playwright 플러그인 설치 → mcp__plugin_playwright_playwright__* 도구 제공'
 # chrome-devtools-attach 는 user scope 에 직접 등록한다(devoks-browser 2.0.0 부터 플러그인 번들 없음).
 # 예전엔 "devoks-browser" 문자열도 있음으로 봤지만, 번들이 사라진 뒤로는 플러그인 활성화가 서버 존재를
@@ -226,18 +263,45 @@ if $_rn_detected; then
   have "metro-devtools" || add_missing_mcp '- metro-devtools (RN JS 콘솔·상태 조회, devoks-rn 스킬 필요): /devoks-core:setup-mcp Step 5 실행 — devoks-rn 플러그인의 metro-mcp.js를 ~/.devoks/mcp/에 복사 후 user scope 등록 (Metro URL 자동 조회, 재시작 불필요)'
 fi
 
-# 두 경고가 같은 가드를 쓰므로 find 를 한 번만 돌린다.
-_has_source=false
-if have "serena" || have "codegraph"; then
-  has_source_files && _has_source=true
-fi
+# 코드 탐색 도구 — 슬롯에 채택된 것만 점검한다(opt-in, 헤더 주석 참고). 정상이면 침묵.
+_nav="$(nav_adopted)"
+if [[ -n "$_nav" ]]; then
+  nav_has rg && ! command -v rg >/dev/null 2>&1 &&
+    add_missing_project '- rg: 코드 탐색 슬롯에 채택됐지만 PATH에 없습니다. 설치: brew install ripgrep'
+  nav_has ast-grep && ! command -v ast-grep >/dev/null 2>&1 && ! command -v sg >/dev/null 2>&1 &&
+    add_missing_project '- ast-grep: 코드 탐색 슬롯에 채택됐지만 PATH에 없습니다. 설치: brew install ast-grep'
 
-if have "serena" && $_has_source && ! serena_project_ready; then
-  add_missing_project '- serena project: 현재 프로젝트에 .serena/project.yml 이 없습니다. 필요 시 Serena activate_project 또는 onboarding 흐름으로 프로젝트를 초기화하세요.'
-fi
+  # LSP 토큰은 `lsp:<서버 바이너리>` 형식 — 언어마다 바이너리가 달라 슬롯이 이름을 들고 있어야 한다.
+  IFS=',' read -r -a _nav_items <<< "$_nav"
+  for _t in "${_nav_items[@]}"; do
+    [[ "$_t" == lsp:* ]] || continue
+    _bin="${_t#lsp:}"
+    if ! command -v "$_bin" >/dev/null 2>&1; then
+      add_missing_project "- LSP 서버 ${_bin}: 코드 탐색 슬롯에 채택됐지만 PATH에 없습니다. Claude 프로세스 PATH에 있어야 합니다 (상세: .claude/refs/code-navigation.md §6)."
+    elif ! runs_ok "$_bin"; then
+      add_missing_project "- LSP 서버 ${_bin}: 실행에 실패합니다(\`${_bin} --version\`). 요구 Node 버전과 PATH의 node를 확인하세요 (상세: .claude/refs/code-navigation.md §6)."
+    fi
+  done
 
-if have "codegraph" && $_has_source && ! codegraph_project_ready; then
-  add_missing_project '- codegraph index: 현재 프로젝트에 유효한 .codegraph 인덱스가 없습니다. 초기화: codegraph init <프로젝트_절대경로>'
+  # 두 도구가 같은 가드를 쓰므로 find 를 한 번만 돌린다.
+  _has_source=false
+  if nav_has serena || nav_has codegraph; then
+    has_source_files && _has_source=true
+  fi
+
+  if nav_has serena; then
+    have "serena" || add_missing_mcp '- serena (코드 탐색 슬롯에 채택): 설치: /plugin install serena@claude-plugins-official (claude mcp add 금지 — PyPI serena 패키지명 충돌, 상세: /devoks-core:setup-mcp)'
+    if $_has_source && ! serena_project_ready; then
+      add_missing_project '- serena project: 코드 탐색 슬롯에 채택됐지만 .serena/project.yml 이 없습니다. Serena activate_project 또는 onboarding 흐름으로 프로젝트를 초기화하세요.'
+    fi
+  fi
+
+  if nav_has codegraph; then
+    have "codegraph" || add_missing_mcp '- codegraph (코드 탐색 슬롯에 채택): 설치: npm install -g colbymchenry/codegraph && claude mcp add codegraph --scope user -- codegraph serve --mcp (상세: /devoks-core:setup-mcp)'
+    if $_has_source && ! codegraph_project_ready; then
+      add_missing_project '- codegraph index: 코드 탐색 슬롯에 채택됐지만 유효한 .codegraph 인덱스가 없습니다. 초기화: codegraph init <프로젝트_절대경로>'
+    fi
+  fi
 fi
 
 if ! base_rules_ready || ! refs_ready || ! project_convention_ready; then

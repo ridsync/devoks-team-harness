@@ -3,7 +3,7 @@
 플러그인 업데이트 시 **무엇이 왜 바뀌었는지**를 버전별로 기록한다. 특히 **복사 산출물**은 설치된 프로젝트·사용자 홈에 사본으로 남아 자동 갱신되지 않으므로, `devoks-core:setup-preset-manage`가 이 파일을 근거로 "upstream 변경분"과 "로컬 커스터마이징"을 구분한다.
 
 - **복사 산출물** — 플러그인 밖으로 복사되는 파일. 항목 형식: `파일 › 섹션: 추가/변경/삭제 — 사유`
-  - base: `rules/agent-principles.md`, `rules/memory-policy.md`, `refs/{code-review,engineering-principles,git-convention,interaction-integrity,workflow}.md`
+  - base: `rules/agent-principles.md`, `rules/memory-policy.md`, `refs/{code-review,code-navigation,engineering-principles,git-convention,interaction-integrity,workflow}.md`
   - preset: `conventions/<preset>/project-convention.md`
   - 스택 한정 refs: `refs/*.md` 중 frontmatter `scope`(쉼표로 구분한 preset id 목록)가 있는 파일(active preset이 목록에 있을 때만 복사) — `refs/web-security.md`(`react-web`, `nextjs`)
   - 스크립트: `assets/chrome-debug.sh` (→ `~/.devoks/bin/`)
@@ -12,6 +12,22 @@
 변경이 없는 구역은 생략한다. 1.1.4 이전 기록은 없다.
 
 ---
+
+## 2.18.0 — 2026-12-02
+
+### 복사 산출물
+- `refs/code-navigation.md`: **추가(신규 base)** — 코드 탐색 가이드. 문체는 규칙이 아니라 **가이드**다(환경에서 쓸 수 있는 도구를 에이전트가 판단, 도구 설명과 충돌하면 도구 설명, 실패·지연 시 fallback). 권장 기본 세트(rg·ast-grep·Read), 쓸 수 있는 상태일 때 고려할 도구(LSP·CodeGraph·Serena)와 주의, 쓰기 전 확인(설치·초기화·빈 결과 교차 확인), 프로젝트 판정 단서, 도입 전 실측 절차(같은 질문 3~5개를 rg 대 후보 도구로 비교), 설치·환경 함정(서버 PATH와 Node 버전, `/reload-plugins`, tsconfig 없으면 빈 결과, 프로젝트별 초기화), 기록 위치. 탐색 도구 기준이 대상 프로젝트에 전달되는 경로가 없었다(저장소 `shared/templates`는 설치본에 도달하지 않는다). 프로젝트에 영향 없는 문서라 거부해도 된다.
+- `conventions/*/project-convention.md`(6종) › Project Decisions: 추가 — **Code Navigation** 슬롯. 첫 줄은 `adopted: <쉼표 목록> / measured: <날짜> / 근거: <한 줄>`이고(템플릿을 고치지 않았으면 `미확정` = rg·ast-grep만), 하위에 **가이드 줄**을 둔다 — 기본 두 줄(rg·ast-grep 먼저 고려, 쓸 수 있는 도구 고려·초기화 안 된 도구는 쓰지 않음·빈 결과는 rg로 교차 확인, 다른 도구를 판단해 쓰는 것은 막지 않음)과 채택 도구별 "이득이 확인된 작업" 줄. 항상 로드되는 `project-convention.md`에 있어야 도구를 고르는 시점에 닿는다(ref는 필요할 때만 읽힌다). 6개 preset이 같은 문구다(ast-grep 절과 같은 동기화 선례). SessionStart 훅은 첫 줄 `adopted:`만 읽으므로 형식을 지킨다. LSP는 `lsp:<서버 바이너리>`로 적는다.
+- `conventions/README.md`는 플러그인 내부 문서라 복사 산출물이 아니다(공통 골격에 슬롯 추가 명시).
+
+### 동작 변경 (자동 갱신)
+- `hooks/check-setup-state.sh`: **serena·codegraph를 opt-in으로 전환** — 미설치·미초기화 경고를 슬롯 `adopted:`에 채택된 프로젝트에서만 낸다(이전에는 소스가 있는 모든 프로젝트에 매 세션 초기화를 안내했다). 채택 도구에 한해 헬스 체크를 추가했다: rg·ast-grep 바이너리, `lsp:<바이너리>`의 PATH·`--version` 실행 가능 여부(요구 Node 버전이 PATH 기본 node보다 높은 경우를 잡는다). 미채택·미확정이면 침묵한다. `BASE_FILES`에 `refs/code-navigation.md`를 추가했다(`refs_ready()`는 "설치 완료" 최소 집합이라 그대로 — 넣으면 이미 setup한 모든 프로젝트가 "setup 필요"로 오탐된다. 신규 base는 "base 갱신 권장" 경로가 맡는다).
+- `commands/setup-project-convention.md`: **8단계 "코드 탐색 도구 확정"** 추가(기본 rg·ast-grep, 후보마다 지금 실측/나중에/미도입, serena·codegraph는 실측 뒤에만 채택, 슬롯 가이드 줄 작성). 판정 단서·실측 절차·환경 함정은 ref를 가리킨다. 기존 8단계 후속 안내는 9단계가 됐다. base 7종 표기를 8종으로 바꿨다.
+- `commands/setup-mcp.md`: serena·codegraph를 "권장/선택"에서 **채택 시에만**으로 낮췄다(user scope 설치는 미채택 프로젝트에도 도구를 노출한다). ast-grep 단계 설명에 rg 기본과 탐색 기준 참조를 추가했다.
+- `skills/setup-preset-manage`: base 7종 표기를 8종으로, 목록에 `code-navigation.md`를 추가했다.
+
+### 적용 방법
+- 이미 setup한 프로젝트는 SessionStart 훅이 "base 갱신 권장"을 안내한다 — `devoks-core:setup-preset-manage`의 "base 갱신"으로 `refs/code-navigation.md`(신규)를 받고, preset diff에서 Code Navigation 슬롯을 선택 적용한다. 슬롯을 채우지 않으면 `미확정`이라 serena·codegraph 안내는 더 이상 나오지 않는다. 지금까지 쓰던 serena·codegraph를 계속 쓰려면 슬롯 `adopted:`에 적어야 훅이 점검한다.
 
 ## 2.17.0 — 2026-12-01
 

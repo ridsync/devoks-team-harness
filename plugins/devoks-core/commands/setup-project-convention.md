@@ -85,6 +85,7 @@ base rules/refs 와 선택한 stack preset을 프로젝트에 적용한다.
 4. 선택한 preset을 `.claude/rules/project-convention.md`로 생성 또는 교체
 5. `.claude/project-convention.json` 생성/갱신
 6. Project Decisions 구조 슬롯(S1~S8) 확정 — 코드베이스 실측·TRD 기반 초안과 "현행 vs 목표" 비교를 한 번에 확인 (7단계)
+7. Project Decisions **Code Navigation** 슬롯 확정 — 기본은 rg·ast-grep, 그 밖의 탐색 도구는 실측 뒤에만 채택 (8단계)
 
 적용 모드는 아래 중 하나로 제안한다.
 
@@ -138,7 +139,7 @@ base rules/refs 와 선택한 stack preset을 프로젝트에 적용한다.
 - 스택 한정 refs 복사 — `${CLAUDE_PLUGIN_ROOT}/refs/*.md` 중 frontmatter `scope` 목록에 선택한 preset id(`react-web`·`nextjs` 등, provenance `preset` 값과 같은 표기)가 들어 있는 파일만. `Custom`은 출발점으로 삼은 preset 기준
 - 선택한 preset 원본을 `.claude/rules/project-convention.md`로 복사
 - 필요 시 `Custom` 보정 내용을 같은 파일에 반영
-- **원본 스냅샷 기록** — 복사한 base 원본 7종·스택 한정 refs와 preset 원본을 `.claude/.devoks-base/`에 그대로 둔다(`rules/`·`refs/`는 같은 이름, preset은 `preset/project-convention.md`). 다음 업데이트 때 `devoks-core:setup-preset-manage`가 이 스냅샷을 merge base로 써서 upstream 변경과 로컬 커스터마이징을 구분한다(구버전 플러그인 캐시는 업데이트 14일 뒤 삭제되므로 캐시에 의존하지 않는다). 복사는 `command cp -f`로 한다(셸 프로필의 `cp -i` 별칭 회피)
+- **원본 스냅샷 기록** — 복사한 base 원본 8종·스택 한정 refs와 preset 원본을 `.claude/.devoks-base/`에 그대로 둔다(`rules/`·`refs/`는 같은 이름, preset은 `preset/project-convention.md`). 다음 업데이트 때 `devoks-core:setup-preset-manage`가 이 스냅샷을 merge base로 써서 upstream 변경과 로컬 커스터마이징을 구분한다(구버전 플러그인 캐시는 업데이트 14일 뒤 삭제되므로 캐시에 의존하지 않는다). 복사는 `command cp -f`로 한다(셸 프로필의 `cp -i` 별칭 회피)
 - preset 원본 파일의 `sha256` 해시를 계산(예: `shasum -a 256 "${CLAUDE_PLUGIN_ROOT}/conventions/<preset>/project-convention.md"`)
 - 적용에 사용한 devoks-core 버전을 확인한다 — 플러그인 캐시 경로가 `.../devoks-core/<version>/` 구조이므로
   `basename "${CLAUDE_PLUGIN_ROOT}"`가 곧 설치 버전이다. 경로가 버전 형태가 아니면(폴백 설치)
@@ -163,12 +164,12 @@ metadata 예시:
 `presetHash`는 이후 `devoks-core:setup-preset-manage`가 "업스트림 preset이 그 사이 바뀌었는지"를
 값싸고 정확하게 판단하는 사전 필터로 쓴다 — preset 원본 내용이 변경될 때만 값이 달라진다.
 
-`devoksCoreVersion`은 **base rules/refs**(`presetHash`가 커버하지 않는 7개 파일 + 스택 한정 refs)의 stale 여부를
+`devoksCoreVersion`은 **base rules/refs**(`presetHash`가 커버하지 않는 8개 파일 + 스택 한정 refs)의 stale 여부를
 SessionStart 훅이 판정하는 기준이다. 훅은 이 값이 설치 버전과 다르고 **또한** base 파일 내용이 실제로
 다를 때만 1줄 경고한다 — 버전만 비교하면 base를 건드리지 않은 patch bump에서 오탐이 난다.
 필드가 없는 구버전 provenance는 훅이 `source` 경로의 `/devoks-core/<version>/`에서 회수하므로,
 이 필드를 추가하려고 기존 프로젝트를 재설정할 필요는 없다. 경고가 나오면 이 커맨드를 다시 돌리지 않고
-`devoks-core:setup-preset-manage`의 "base 갱신"으로 base 7종만 교체한다(preset 재선택 불필요).
+`devoks-core:setup-preset-manage`의 "base 갱신"으로 base 8종만 교체한다(preset 재선택 불필요).
 
 ### 7. 구조 슬롯 확정
 
@@ -186,7 +187,17 @@ SessionStart 훅이 판정하는 기준이다. 훅은 이 값이 설치 버전�
 4. **한 메시지로 확인** — S1~S8 초안 표(비교 결과 포함)와 관찰 목록을 보여주고 한 번에 확인받는다. 답이 없거나 아직 정할 수 없는 슬롯은 `미확정`으로 적는다. 에이전트는 미확정 슬롯에 대해 기준만 적용하고 구조를 지어내지 않으며, 첫 기능 구현 때 다시 확정을 제안한다.
 5. **반영** — 확인된 값으로 Project Decisions의 슬롯 placeholder를 교체한다. 되돌리기 비용이 큰 구조 결정(S1·S4·S5)은 `agent-principles.md` 규칙 20에 따라 ADR 기록 여부를 같은 메시지에서 묻는다. 관찰 목록은 convention에 넣지 않고 후속 리팩토링 후보로 리포트에만 남긴다.
 
-### 8. 후속 안내
+### 8. 코드 탐색 도구 확정
+
+구조 슬롯 직후 Project Decisions **Code Navigation** 슬롯을 채운다. 선택 가이드·판정 단서·실측 절차·환경 함정의 SSOT는 방금 복사한 `.claude/refs/code-navigation.md`이고, 여기서는 setup에서 할 일만 정한다. **기본값은 "rg + ast-grep, 나머지는 미도입"이다** — 효용이 프로젝트마다 달라 도입은 실측 뒤에 한다. 슬롯은 "이 프로젝트에서 이득이 확인된 도구"의 기록이며, 에이전트의 도구 선택을 막는 규칙이 아니다(쓸 수 있는 다른 도구를 판단해 쓰는 것은 막지 않는다). 슬롯 하위의 **가이드 줄**이 평소 선택용 우선 고려 기준이다(항상 로드되는 `project-convention.md`에 있어야 도구를 고르는 시점에 닿는다). SessionStart 훅은 `adopted:`에 채택된 도구만 점검한다.
+
+1. **입력 수집** — 기존 코드가 있으면 규모(소스 파일 수·모노레포 여부)와 식별자 중복 단서(같은 이름의 다른 심볼이 많은지, 리네임이 잦은지)를 본다(ref §4). 그린필드는 실측할 코드가 없으므로 기본값으로 확정하고 코드가 쌓인 뒤 재판정을 안내한다.
+2. **설치 상태 확인** — `command -v rg ast-grep`, 후보 LSP 서버 바이너리. 없는 것은 설치 방법만 안내하고 임의로 설치하지 않는다(환경 함정은 ref §6 — LSP는 Claude 프로세스 PATH와 Node 버전).
+3. **한 메시지로 제안** — 기본 채택(rg·ast-grep)과 ref §4 단서로 좁힌 후보(LSP·CodeGraph·Serena)를 보여 주고 후보마다 **지금 실측 / 나중에 / 미도입** 중 하나를 고르게 한다. 실측은 사용자가 원할 때만 ref §5 절차(같은 질문 3~5개를 rg 대 후보 도구로 서브에이전트에 각각 맡겨 토큰·호출 수·시간·정확도 비교)로 진행한다 — 자동 실행하지 않는다.
+4. **반영** — 슬롯 첫 줄을 `adopted: <쉼표 목록> / measured: <YYYY-MM-DD 또는 미실측> / 근거: <도입한 작업 유형과 실측 요약 한 줄, 미도입이면 사유>` 형식으로 채운다. LSP는 `lsp:<서버 바이너리>`(예: `lsp:typescript-language-server`)로 적는다 — 훅이 이 값을 읽어 바이너리와 실행 가능 여부를 점검한다. **serena·codegraph는 실측으로 이득이 확인된 뒤에만** 목록에 넣고, 정하지 못했으면 `미확정`(= 기본 도구만, 훅은 침묵)으로 둔다. 가이드 줄은 기본 두 줄(rg·ast-grep 먼저 고려, 쓸 수 있는 도구 고려·교차 확인)을 그대로 두고, 채택한 도구마다 **실측으로 이득이 확인된 작업 유형** 한 줄을 추가한다(채택 도구가 없으면 추가 없음).
+5. **기록 위치** — 채택 결정은 슬롯 한 곳에만 적는다. 되돌리기 비용이 크거나 팀 합의가 필요하면 `agent-principles.md` 규칙 20에 따라 ADR 기록 여부를 같은 메시지에서 묻는다. 개인 선호는 파일 메모리에 두고 슬롯과 중복 기재하지 않는다(`memory-policy.md`).
+
+### 9. 후속 안내
 
 적용 후 아래를 짧게 안내한다.
 
@@ -194,7 +205,7 @@ SessionStart 훅이 판정하는 기준이다. 훅은 이 값이 설치 버전�
 - preset 전환 / diff / selective apply, devoks-core 업데이트 후 base rules/refs 갱신은 `devoks-core:setup-preset-manage` 흐름으로 수행
 - `.claude/CLAUDE.md`의 Tech Stack / Commands / Architecture / Sensitive Files가 비어 있으면 함께 정리 권장
 - preset은 starter이므로 placeholder와 pitfall 섹션을 프로젝트 실정에 맞게 채워야 함
-- `미확정`으로 남긴 구조 슬롯과 7단계 관찰 목록(후속 리팩토링 후보)
+- `미확정`으로 남긴 구조 슬롯과 7단계 관찰 목록(후속 리팩토링 후보), 8단계에서 실측을 미룬 탐색 도구 후보
 - **그린필드:** 프로젝트 골격 B-n(스캐폴드 생성 포함)을 구현한 직후 실제 디렉터리와 S1~S3 슬롯을 한 번 대조한다 — 스캐폴드 도구가 고르는 차이(예: `src/` 사용 여부, 별칭 경로)가 슬롯과 어긋나면 그때 슬롯이나 골격 중 하나를 맞춘다(`devoks-core:setup-preset-manage`)
 
 ---

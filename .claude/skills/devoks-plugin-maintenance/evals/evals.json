@@ -22,7 +22,7 @@
     {
       "id": 4,
       "prompt": "devoks-sdlc 의 code-reviewer agent에 새 체크 항목을 추가하고 관련 skill 설명도 손보려고 해. 유지보수 절차대로 버전 bump부터 문서 반영까지 점검해줘.",
-      "expected_output": "devoks-sdlc를 public workflow change로 분류하고, version bump 필요 여부, validate --strict, agent-internal-only 설명 유지 여부, README/README.ko catalog, gh/CodeGraph/Serena 의존성 표기 일치 여부, skill 간 cross-reference 정합성을 체크리스트로 제시한다.",
+      "expected_output": "devoks-sdlc를 public workflow change로 분류하고, version bump 필요 여부, validate --strict, agent-internal-only 설명 유지 여부, README/README.ko catalog, gh 의존성 표기 일치 여부(CodeGraph·Serena는 opt-in이라 필수 의존으로 적지 않음), skill 간 cross-reference 정합성을 체크리스트로 제시한다.",
       "files": []
     },
     {
