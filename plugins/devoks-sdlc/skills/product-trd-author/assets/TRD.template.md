@@ -26,7 +26,7 @@ mode: greenfield     # greenfield | brownfield
 |---|---|---|---|---|
 | <클라이언트 / 서버 / 데이터 저장소 / 인증 / 인프라 / 계측> | | | | |
 
-- **stack preset:** <react-web / nextjs / react-native / android / ios / python-fastapi / 해당 없음> → `/devoks-core:setup-project-convention`으로 적용
+- **stack preset:** <react-web / nextjs / react-native / android / ios / python-fastapi / 해당 없음> → `/devoks-core:setup-project-harness`로 적용
 
 ### 2.1 UI 기반 (디자인 시스템 방식)
 > 사용자 화면이 있는 제품만. 없으면 "해당 없음" 한 줄. 여기서는 **방식**만 정한다 — 실제 화면·컴포넌트 목록은 `WIREFRAMES.md`(`product-design-author`), 토큰 값·컴포넌트 계약은 디자인 시스템 B-n이 만드는 `DESIGN.md`가 소유한다.
@@ -63,7 +63,7 @@ flowchart LR
 | | | | |
 
 ### 3.1 앱 내부 아키텍처
-> 프레임워크가 정해진 앱(배포 단위)마다 한 번. 여러 기능이 같은 경로로 데이터를 읽고 바꾸도록 **목표 구조**를 고정한다 — 기능 하나 안의 파일 구성은 FRD §4. 경로·폴더 이름은 이 프로젝트가 고른 값이며, 결과는 project convention 구조 슬롯(S1~S5)의 1차 근거가 된다(`/devoks-core:setup-project-convention` 7단계).
+> 프레임워크가 정해진 앱(배포 단위)마다 한 번. 여러 기능이 같은 경로로 데이터를 읽고 바꾸도록 **목표 구조**를 고정한다 — 기능 하나 안의 파일 구성은 FRD §4. 경로·폴더 이름은 이 프로젝트가 고른 값이며, 결과는 project convention 구조 슬롯(S1~S5)의 1차 근거가 된다(`/devoks-core:setup-project-harness` 7단계).
 
 - **근거 문서:** <프레임워크 공식 권장 문서 — 예: 프로젝트 구조·데이터 보안·인증 가이드 (확인일)>
 - **현행과의 관계:** <greenfield: 해당 없음 / brownfield: 현행 = 목표 · 아래 "현행 vs 목표" 표 참조>

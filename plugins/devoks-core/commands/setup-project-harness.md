@@ -1,8 +1,8 @@
 ---
-description: 기술스택 preset을 선택해 프로젝트 규칙·참조 문서와 active project convention을 명시적으로 구성한다.
+description: 프로젝트 하네스(base rules/refs, 스택 preset 기반 project convention, 코드 탐색 도구, CLAUDE.md)를 명시적으로 구성한다.
 ---
 
-# Project Convention Setup
+# Project Harness Setup
 
 ## Overview
 
@@ -140,7 +140,7 @@ base rules/refs 와 선택한 stack preset을 프로젝트에 적용한다.
 - 스택 한정 refs 복사 — `${CLAUDE_PLUGIN_ROOT}/refs/*.md` 중 frontmatter `scope` 목록에 선택한 preset id(`react-web`·`nextjs` 등, provenance `preset` 값과 같은 표기)가 들어 있는 파일만. `Custom`은 출발점으로 삼은 preset 기준
 - 선택한 preset 원본을 `.claude/rules/project-convention.md`로 복사
 - 필요 시 `Custom` 보정 내용을 같은 파일에 반영
-- **원본 스냅샷 기록** — 복사한 base 원본 8종·스택 한정 refs와 preset 원본을 `.claude/.devoks-base/`에 그대로 둔다(`rules/`·`refs/`는 같은 이름, preset은 `preset/project-convention.md`). 다음 업데이트 때 `devoks-core:setup-preset-manage`가 이 스냅샷을 merge base로 써서 upstream 변경과 로컬 커스터마이징을 구분한다(구버전 플러그인 캐시는 업데이트 14일 뒤 삭제되므로 캐시에 의존하지 않는다). 복사는 `command cp -f`로 한다(셸 프로필의 `cp -i` 별칭 회피)
+- **원본 스냅샷 기록** — 복사한 base 원본 8종·스택 한정 refs와 preset 원본을 `.claude/.devoks-base/`에 그대로 둔다(`rules/`·`refs/`는 같은 이름, preset은 `preset/project-convention.md`). 다음 업데이트 때 `devoks-core:maintain-project-harness`가 이 스냅샷을 merge base로 써서 upstream 변경과 로컬 커스터마이징을 구분한다(구버전 플러그인 캐시는 업데이트 14일 뒤 삭제되므로 캐시에 의존하지 않는다). 복사는 `command cp -f`로 한다(셸 프로필의 `cp -i` 별칭 회피)
 - preset 원본 파일의 `sha256` 해시를 계산(예: `shasum -a 256 "${CLAUDE_PLUGIN_ROOT}/conventions/<preset>/project-convention.md"`)
 - 적용에 사용한 devoks-core 버전을 확인한다 — 플러그인 캐시 경로가 `.../devoks-core/<version>/` 구조이므로
   `basename "${CLAUDE_PLUGIN_ROOT}"`가 곧 설치 버전이다. 경로가 버전 형태가 아니면(폴백 설치)
@@ -157,12 +157,12 @@ metadata 예시:
   "source": "${CLAUDE_PLUGIN_ROOT}/conventions/react-web/project-convention.md",
   "presetHash": "<sha256>",
   "devoksCoreVersion": "<설치된 devoks-core 버전, 예: 1.6.0>",
-  "managedBy": "devoks-core:setup-project-convention",
+  "managedBy": "devoks-core:setup-project-harness",
   "mode": "fresh-apply"
 }
 ```
 
-`presetHash`는 이후 `devoks-core:setup-preset-manage`가 "업스트림 preset이 그 사이 바뀌었는지"를
+`presetHash`는 이후 `devoks-core:maintain-project-harness`가 "업스트림 preset이 그 사이 바뀌었는지"를
 값싸고 정확하게 판단하는 사전 필터로 쓴다 — preset 원본 내용이 변경될 때만 값이 달라진다.
 
 `devoksCoreVersion`은 **base rules/refs**(`presetHash`가 커버하지 않는 8개 파일 + 스택 한정 refs)의 stale 여부를
@@ -170,7 +170,7 @@ SessionStart 훅이 판정하는 기준이다. 훅은 이 값이 설치 버전�
 다를 때만 1줄 경고한다 — 버전만 비교하면 base를 건드리지 않은 patch bump에서 오탐이 난다.
 필드가 없는 구버전 provenance는 훅이 `source` 경로의 `/devoks-core/<version>/`에서 회수하므로,
 이 필드를 추가하려고 기존 프로젝트를 재설정할 필요는 없다. 경고가 나오면 이 커맨드를 다시 돌리지 않고
-`devoks-core:setup-preset-manage`의 "base 갱신"으로 base 8종만 교체한다(preset 재선택 불필요).
+`devoks-core:maintain-project-harness`의 "base 갱신"으로 base 8종만 교체한다(preset 재선택 불필요).
 
 ### 7. 구조 슬롯 확정
 
@@ -200,19 +200,19 @@ SessionStart 훅이 판정하는 기준이다. 훅은 이 값이 설치 버전�
 
 ### 9. 프로젝트 CLAUDE.md 확인·구성
 
-하네스 소비자가 읽는 프로젝트 사실(실행 명령, 민감 파일 등)은 `CLAUDE.md`에 있어야 하는데, 이 단계 전에는 일반 설치 경로에 그 파일을 만드는 절차가 없었다. **파일 생성은 Claude Code 내장 `/init`에 위임**하고, 이 단계는 위치·계약·그린필드만 다룬다. CLAUDE.md는 **프로젝트 소유 파일**이다 — 덮어쓰지 않고, 수정은 항상 사용자 확인 뒤에 한다. 같은 절차를 `devoks-core:setup-preset-manage`가 재진입 때 참조하므로 이 단계가 SSOT다.
+하네스 소비자가 읽는 프로젝트 사실(실행 명령, 민감 파일 등)은 `CLAUDE.md`에 있어야 하는데, 이 단계 전에는 일반 설치 경로에 그 파일을 만드는 절차가 없었다. **파일 생성은 Claude Code 내장 `/init`에 위임**하고, 이 단계는 위치·계약·그린필드만 다룬다. CLAUDE.md는 **프로젝트 소유 파일**이다 — 덮어쓰지 않고, 수정은 항상 사용자 확인 뒤에 한다. 같은 절차를 `devoks-core:maintain-project-harness`가 재진입 때 참조하므로 이 단계가 SSOT다.
 
 1. **위치 확인** — `.claude/CLAUDE.md`와 루트 `CLAUDE.md`를 **둘 다** 본다(공식 문서상 둘 다 세션 시작 때 로드된다). 있는 쪽을 대상으로 삼고, 둘 다 있으면 둘 다 점검하되 중복 가능성을 알린다. 둘 다 없으면 2단계로 간다.
 2. **생성 (없을 때)**
    - **코드가 있음(브라운필드):** 내장 `init` 스킬 실행을 제안하고, 사용자가 동의하면 실행한다. `/init`은 기존 CLAUDE.md를 덮어쓰지 않고, 코드베이스에서 빌드·테스트 명령과 컨벤션을 뽑아 만든다. **신규 생성 위치는 공식 문서에 명시돼 있지 않으므로 가정하지 않는다** — 실행 뒤 두 위치를 다시 확인해 만들어진 파일을 대상으로 삼는다. 대화형 흐름(`CLAUDE_CODE_NEW_INIT=1`)은 사용자가 원할 때만 안내한다.
-   - **코드가 없음(그린필드):** TRD(`docs/product/TRD.md`, 없으면 저장소의 `TRD.md`)가 있으면 §2 기술스택·§8 개발 기반으로 사실 칸(스택·실행 명령·구조 요약) 초안을 만들어 한 번에 확인받는다. 없으면 **건너뛴다** — 추측으로 채우지 않는다. 코드가 생긴 뒤에는 `devoks-core:setup-preset-manage`의 "CLAUDE.md 점검·구성"에서 다시 다룬다.
+   - **코드가 없음(그린필드):** TRD(`docs/product/TRD.md`, 없으면 저장소의 `TRD.md`)가 있으면 §2 기술스택·§8 개발 기반으로 사실 칸(스택·실행 명령·구조 요약) 초안을 만들어 한 번에 확인받는다. 없으면 **건너뛴다** — 추측으로 채우지 않는다. 코드가 생긴 뒤에는 `devoks-core:maintain-project-harness`의 "CLAUDE.md 점검·구성"에서 다시 다룬다.
 3. **계약 점검 (있을 때, 생성 직후 포함)** — 하네스가 읽는 항목이 **내용 있게** 있는지 본다. 제목은 달라도 된다(`/init`이 만든 제목을 바꾸지 않는다).
 
    | 항목 | 읽는 곳 |
    |---|---|
    | 실행 명령 — 개발·빌드·린트·테스트 명령과 실행 디렉터리 | `refs/workflow.md`, `devoks-sdlc-orchestration` 파이프라인, `devoks-browser` Web Vitals 진단 |
    | 민감 파일 — 수정·커밋 금지 대상 | `refs/web-security.md`, 보안 리뷰 |
-   | (참고) 스택·구조 요약 | `devoks-core:setup-preset-manage` stack drift 점검, `devoks-sdlc:verify-requirements` |
+   | (참고) 스택·구조 요약 | `devoks-core:maintain-project-harness` stack drift 점검, `devoks-sdlc:verify-requirements` |
 
    없거나 placeholder·빈 값이면 **누락 항목만 섹션 단위로 추가 제안**한다(기존 내용은 수정·삭제하지 않는다). 실행 명령은 `package.json` scripts·Makefile 등 실제 정의에서 뽑고, 실행으로 확인하지 못한 값은 그렇게 표시한다.
 4. **충돌 점검** — CLAUDE.md의 스택·민감 파일이 project-convention(Stack·Sensitive Files 슬롯)과 다르면 알린다. 두 곳에 같은 내용을 두는 현행은 유지하고, 어느 쪽이 맞는지는 사용자가 정한다(자동으로 한쪽을 고치지 않는다).
@@ -223,11 +223,11 @@ SessionStart 훅이 판정하는 기준이다. 훅은 이 값이 설치 버전�
 적용 후 아래를 짧게 안내한다.
 
 - `.claude/rules/project-convention.md`는 이제 **프로젝트 active convention**이며 자동 overwrite 되지 않음
-- preset 전환 / diff / selective apply, devoks-core 업데이트 후 base rules/refs 갱신은 `devoks-core:setup-preset-manage` 흐름으로 수행
-- 9단계에서 건너뛴 CLAUDE.md(그린필드·TRD 없음)는 코드가 생긴 뒤 `devoks-core:setup-preset-manage`의 "CLAUDE.md 점검·구성"으로 다시 다룬다
+- preset 전환 / diff / selective apply, devoks-core 업데이트 후 base rules/refs 갱신은 `devoks-core:maintain-project-harness` 흐름으로 수행
+- 9단계에서 건너뛴 CLAUDE.md(그린필드·TRD 없음)는 코드가 생긴 뒤 `devoks-core:maintain-project-harness`의 "CLAUDE.md 점검·구성"으로 다시 다룬다
 - preset은 starter이므로 placeholder와 pitfall 섹션을 프로젝트 실정에 맞게 채워야 함
 - `미확정`으로 남긴 구조 슬롯과 7단계 관찰 목록(후속 리팩토링 후보), 8단계에서 실측을 미룬 탐색 도구 후보
-- **그린필드:** 프로젝트 골격 B-n(스캐폴드 생성 포함)을 구현한 직후 실제 디렉터리와 S1~S3 슬롯을 한 번 대조한다 — 스캐폴드 도구가 고르는 차이(예: `src/` 사용 여부, 별칭 경로)가 슬롯과 어긋나면 그때 슬롯이나 골격 중 하나를 맞춘다(`devoks-core:setup-preset-manage`)
+- **그린필드:** 프로젝트 골격 B-n(스캐폴드 생성 포함)을 구현한 직후 실제 디렉터리와 S1~S3 슬롯을 한 번 대조한다 — 스캐폴드 도구가 고르는 차이(예: `src/` 사용 여부, 별칭 경로)가 슬롯과 어긋나면 그때 슬롯이나 골격 중 하나를 맞춘다(`devoks-core:maintain-project-harness`)
 
 ---
 

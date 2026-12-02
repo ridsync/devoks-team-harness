@@ -390,14 +390,14 @@ echo "[4/4] CLAUDE.md 확인..."
 
 if [[ ! -f "$CLAUDE_DIR/CLAUDE.md" ]]; then
   echo "  ⚠  $CLAUDE_DIR/CLAUDE.md 가 없습니다."
-  echo "     Claude에서 /setup-project-convention 을 실행하면 9단계에서 내장 /init으로 만들 수 있습니다."
+  echo "     Claude에서 /setup-project-harness 을 실행하면 9단계에서 내장 /init으로 만들 수 있습니다."
   echo "     (루트 CLAUDE.md가 있으면 그것도 유효합니다.)"
 else
   echo "  ✓  CLAUDE.md 존재 확인"
 fi
 
 echo "  ⚠  project-convention preset은 자동 주입하지 않았습니다."
-  echo "     설치 후 Claude에서 /setup-project-convention 을 실행해 스택 preset을 선택하세요."
+  echo "     설치 후 Claude에서 /setup-project-harness 을 실행해 스택 preset을 선택하세요."
 
 echo ""
 echo "✅ 완료!"

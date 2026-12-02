@@ -1,9 +1,9 @@
 ---
-name: setup-preset-manage
-description: devoks setup(setup-project-convention·setup-mcp)이 플러그인 밖에 남긴 산출물을 점검·갱신한다 — active convention의 preset provenance 확인·diff·selective apply·재적용·스택 전환, devoks 플러그인 업데이트 후 base rules/refs와 ~/.devoks 스크립트(chrome-debug.sh·metro-mcp.js) 갱신. "devoks 업데이트 후 갱신", "base 갱신", "convention 점검", "preset 전환" 요청에서 사용한다.
+name: maintain-project-harness
+description: devoks setup(setup-project-harness·setup-mcp)이 플러그인 밖에 남긴 산출물을 점검·갱신한다 — active convention의 preset provenance 확인·diff·selective apply·재적용·스택 전환, devoks 플러그인 업데이트 후 base rules/refs와 ~/.devoks 스크립트(chrome-debug.sh·metro-mcp.js) 갱신, 프로젝트 CLAUDE.md의 실행 명령·민감 파일 점검. "devoks 업데이트 후 갱신", "base 갱신", "convention 점검", "preset 전환", "CLAUDE.md 점검" 요청에서 사용한다.
 ---
 
-# Setup Preset Manage
+# Maintain Project Harness
 
 ## Overview
 
@@ -57,7 +57,7 @@ SessionStart 훅(`hooks/check-setup-state.sh`)은 위 산출물이 원본과 달
 
 ### 1. 현황 파악
 
-**대상 루트 확정** — `devoks-core:setup-project-convention` 0단계와 같은 기준이다. 루트는 `${CLAUDE_PROJECT_DIR:-$PWD}`이고, 이 문서의 `.claude/...`는 모두 `<루트>/.claude/...`다. 루트가 `$HOME`이거나 프로젝트 시그널(`.git`, 코드베이스 파일)이 없으면 중단하고 대상 경로를 확인받는다. 홈의 `~/.claude/rules·refs/`는 user scope이고, 거기 남은 사본(레거시 자동 동기화 잔재)은 갱신 대상이 아니라 정리 대상이다.
+**대상 루트 확정** — `devoks-core:setup-project-harness` 0단계와 같은 기준이다. 루트는 `${CLAUDE_PROJECT_DIR:-$PWD}`이고, 이 문서의 `.claude/...`는 모두 `<루트>/.claude/...`다. 루트가 `$HOME`이거나 프로젝트 시그널(`.git`, 코드베이스 파일)이 없으면 중단하고 대상 경로를 확인받는다. 홈의 `~/.claude/rules·refs/`는 user scope이고, 거기 남은 사본(레거시 자동 동기화 잔재)은 갱신 대상이 아니라 정리 대상이다.
 
 먼저 아래를 읽는다.
 
@@ -150,7 +150,7 @@ setup 산출물은 아니지만, 플러그인 업데이트로 새로 생긴 제�
 - **react-web → nextjs 전환**: Next.js 프로젝트가 react-web preset(SSR Variant)으로 설정돼 있으면 전환을 제안한다. 구조 슬롯(S1~S8)과 로컬 SSR 커스터마이징은 nextjs preset의 같은 절과 대조해 유지·이관할 항목을 먼저 보여 주고, 슬롯 값은 그대로 옮긴다(preset 예시로 덮어쓰지 않는다)
 - preset 전환 후에는 `.claude/CLAUDE.md`의 Tech Stack / Commands / Architecture / Sensitive Files도 drift 여부를 점검
 - `Custom` 흐름은 가장 가까운 preset + 사용자 보정값으로 처리
-- 반영 결과 Project Decisions에 구조 슬롯(S1~S8)이 새로 생기거나 placeholder로 남아 있으면, `${CLAUDE_PLUGIN_ROOT}/commands/setup-project-convention.md` 7단계(구조 슬롯 확정)를 같은 절차로 이어서 수행한다 — 기존 프로젝트이므로 코드베이스 실측이 1차 입력이지만 그대로 확정하지 않고 같은 단계의 "현행 vs 목표" 비교(TRD §3.1 또는 preset 구조 고려사항 대비)를 거치며, 이미 convention 다른 절(Directory Policy·SSOT 경로 등)에 적힌 프로젝트 결정은 슬롯으로 옮겨 적되 중복으로 남기지 않는다
+- 반영 결과 Project Decisions에 구조 슬롯(S1~S8)이 새로 생기거나 placeholder로 남아 있으면, `${CLAUDE_PLUGIN_ROOT}/commands/setup-project-harness.md` 7단계(구조 슬롯 확정)를 같은 절차로 이어서 수행한다 — 기존 프로젝트이므로 코드베이스 실측이 1차 입력이지만 그대로 확정하지 않고 같은 단계의 "현행 vs 목표" 비교(TRD §3.1 또는 preset 구조 고려사항 대비)를 거치며, 이미 convention 다른 절(Directory Policy·SSOT 경로 등)에 적힌 프로젝트 결정은 슬롯으로 옮겨 적되 중복으로 남기지 않는다
 
 ### 6. 마무리 리포트
 
@@ -221,13 +221,13 @@ devoks-core 2.1.0 이전에 setup했거나 provenance(`.claude/project-conventio
 1. **기준 추정** — 플러그인 캐시에 남아 있는 devoks-core 버전들(`ls -d ~/.claude/plugins/cache/*/devoks-core/*/`)의 각 파일과 사본을 `diff`로 비교해, 차이가 가장 작은 버전을 그 파일의 기준 후보로 삼는다. 구버전 캐시는 업데이트 14일 뒤 정리되므로 남아 있는 버전으로만 판단할 수 있다.
 2. **CHANGELOG 대조** — 사본과 새 원본의 차이 줄을 CHANGELOG의 과거 항목과 대조해 "upstream 원본의 잔재"와 "로컬 커스터마이징"을 구분한다. 예: 1.1.4에서 삭제된 `workflow.md` APK 섹션이나 `agent-principles.md`의 `(auth, brew, sensor-ingest)` 예시가 사본에 남아 있다면 로컬 커스터마이징이 아니라 upstream 잔재다. 어느 쪽인지 판정할 수 없는 줄은 그렇다고 표시한다(추측으로 분류하지 않는다).
 3. **추정 기준을 스냅샷으로 써서** 위 1~5단계를 그대로 진행한다. 캐시에 쓸 만한 버전이 없으면 2단계 판정만 근거로 파일별 반영 여부를 확인받는다.
-4. provenance가 없었으면 preset을 사용자에게 확인받아 `.claude/project-convention.json`을 생성한다(`managedBy`: `devoks-core:setup-preset-manage`, `mode`: `base-merge`). preset 원본 스냅샷도 함께 기록한다 — `project-convention.md` 자체는 이 절에서 바꾸지 않는다.
+4. provenance가 없었으면 preset을 사용자에게 확인받아 `.claude/project-convention.json`을 생성한다(`managedBy`: `devoks-core:maintain-project-harness`, `mode`: `base-merge`). preset 원본 스냅샷도 함께 기록한다 — `project-convention.md` 자체는 이 절에서 바꾸지 않는다.
 
 ---
 
 ## CLAUDE.md 점검·구성
 
-프로젝트 `CLAUDE.md`는 원본 사본이 아니라 **프로젝트 소유 파일**이라 3-way 병합 대상이 아니다. 절차는 `${CLAUDE_PLUGIN_ROOT}/commands/setup-project-convention.md` **9단계(프로젝트 CLAUDE.md 확인·구성)가 SSOT**이므로 그 단계를 읽고 같은 방식으로 수행한다 — 위치 확인(두 곳), 내장 `/init` 위임 또는 그린필드 TRD 초안, 계약 항목 점검, convention과의 충돌 점검. 여기서는 **다시 들어오는 경우**만 정한다.
+프로젝트 `CLAUDE.md`는 원본 사본이 아니라 **프로젝트 소유 파일**이라 3-way 병합 대상이 아니다. 절차는 `${CLAUDE_PLUGIN_ROOT}/commands/setup-project-harness.md` **9단계(프로젝트 CLAUDE.md 확인·구성)가 SSOT**이므로 그 단계를 읽고 같은 방식으로 수행한다 — 위치 확인(두 곳), 내장 `/init` 위임 또는 그린필드 TRD 초안, 계약 항목 점검, convention과의 충돌 점검. 여기서는 **다시 들어오는 경우**만 정한다.
 
 - **그린필드에서 건너뛰었다가 코드가 생긴 경우** — 사실 칸(스택·실행 명령·구조 요약)이 없거나 placeholder로 남아 있으면 9단계 2번을 브라운필드 기준으로 다시 제안한다(`init` 위임). 이미 내용이 있는 파일은 덮어쓰지 않는다.
 - **스택 전환 뒤** — 위 stack drift 점검(Steps 4·5)과 같은 시점에 계약 항목의 실행 명령이 새 스택과 맞는지 함께 본다.

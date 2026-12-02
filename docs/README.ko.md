@@ -50,12 +50,12 @@ claude
 /devoks-core:setup-mcp
 
 # 4. base rules/refs 적용 + stack preset 선택
-/devoks-core:setup-project-convention
+/devoks-core:setup-project-harness
 ```
 
 > **플러그인 설치 직후에는 아래 2개 setup을 순서대로 실행하세요:**
 > 1. `/devoks-core:setup-mcp`
-> 2. `/devoks-core:setup-project-convention`
+> 2. `/devoks-core:setup-project-harness`
 >
 > 전체 의존성·MCP 설치 → [`mcp-setup-guide.md`](mcp-setup-guide.md)
 >
@@ -76,7 +76,7 @@ cd /path/to/your-project
 /path/to/devoks-team-harness/setup.sh --update
 ```
 
-> **참고:** `setup.sh`는 base rules/refs 와 commands/skills 를 부트스트랩하지만, stack-specific `project-convention.md`는 자동 주입하지 않습니다. 설치 후 프로젝트에서 `/setup-project-convention`으로 preset을 선택하세요.
+> **참고:** `setup.sh`는 base rules/refs 와 commands/skills 를 부트스트랩하지만, stack-specific `project-convention.md`는 자동 주입하지 않습니다. 설치 후 프로젝트에서 `/setup-project-harness`로 preset을 선택하세요.
 
 ---
 
@@ -86,7 +86,7 @@ cd /path/to/your-project
 대신 **명시적 setup/apply 모델**로 동작합니다.
 
 1. `/devoks-core:setup-mcp`로 공유 MCP/의존성을 정리
-2. `/devoks-core:setup-project-convention`으로 base rules/refs 와 stack preset 적용
+2. `/devoks-core:setup-project-harness`로 base rules/refs 와 stack preset 적용
 3. 선택한 preset을 `.claude/rules/project-convention.md`에 주입
 4. 이후 갱신은 setup/management 흐름으로만 수행 (자동 overwrite 금지)
 
@@ -107,7 +107,7 @@ SessionStart 훅은 이제 MCP/프로젝트 초기화 상태만 점검합니다.
 
 ```mermaid
 flowchart TD
-    S["0 · 준비<br/>devoks-core:setup-mcp (최초 1회)<br/>devoks-core:setup-project-convention<br/>(기존 코드: 지금 · 그린필드: TRD 직후, FRD 전)"]
+    S["0 · 준비<br/>devoks-core:setup-mcp (최초 1회)<br/>devoks-core:setup-project-harness<br/>(기존 코드: 지금 · 그린필드: TRD 직후, FRD 전)"]
 
     PRD["1 · 제품 정의 (선택, 장기 프로젝트)<br/>product-interview → product-prd-author<br/>→ PRD.md + FEATURES.md (FRD 시드)"]
 
@@ -188,7 +188,7 @@ flowchart TD
 | `new-smoke-test-draft` | `/devoks-sdlc:new-smoke-test-draft` | devoks-sdlc |
 | `browser-devtools` | `/devoks-browser:browser-devtools` | devoks-browser |
 | `browser-visual-diff` | `/devoks-browser:browser-visual-diff` | devoks-browser |
-| `setup-preset-manage` | `/devoks-core:setup-preset-manage` | devoks-core |
+| `maintain-project-harness` | `/devoks-core:maintain-project-harness` | devoks-core |
 | `metro-devtools-attach` | `/devoks-rn:metro-devtools-attach` | devoks-rn |
 
 ## 사용 가능한 에이전트
@@ -214,7 +214,7 @@ flowchart TD
 | 커맨드 | 설명 |
 |--------|------|
 | `/devoks-core:setup-mcp` | 권장 MCP 서버·의존성 설치/점검 |
-| `/devoks-core:setup-project-convention` | base rules/refs 적용 후 stack preset 기반 `project-convention.md` 구성 + 프로젝트 구조 슬롯(디렉터리·세그먼트·공용 위치) 확정 — 기존 코드는 목표 구조(TRD §3.1 또는 preset 고려사항)와 비교해 현행이 그대로 규칙으로 굳지 않게 한다. 실측 뒤 채택한 코드 탐색 도구를 기록하고, 프로젝트 `CLAUDE.md`가 있는지 확인한다(생성은 내장 `/init`에 위임, 하네스가 읽는 실행 명령·민감 파일 항목 점검) |
+| `/devoks-core:setup-project-harness` | base rules/refs 적용 후 stack preset 기반 `project-convention.md` 구성 + 프로젝트 구조 슬롯(디렉터리·세그먼트·공용 위치) 확정 — 기존 코드는 목표 구조(TRD §3.1 또는 preset 고려사항)와 비교해 현행이 그대로 규칙으로 굳지 않게 한다. 실측 뒤 채택한 코드 탐색 도구를 기록하고, 프로젝트 `CLAUDE.md`가 있는지 확인한다(생성은 내장 `/init`에 위임, 하네스가 읽는 실행 명령·민감 파일 항목 점검) |
 
 ### devoks-git
 
@@ -252,7 +252,7 @@ devoks-team-harness/
 ├── plugins/
 │   ├── devoks-core/
 │   │   ├── hooks/                     # SessionStart → MCP/프로젝트 상태 점검 (자동 overwrite 없음)
-│   │   ├── commands/                  # setup-mcp, setup-project-convention
+│   │   ├── commands/                  # setup-mcp, setup-project-harness
 │   │   ├── skills/                    # project convention 관리
 │   │   ├── rules/                     # base rules: agent-principles, memory-policy (+ 운영 계약)
 │   │   ├── refs/                      # setup 시 주입하는 reference docs

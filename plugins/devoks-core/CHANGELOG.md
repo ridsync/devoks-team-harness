@@ -13,6 +13,22 @@
 
 ---
 
+## 3.0.0 — 2026-12-02
+
+### 호환성 깨짐 — 커맨드·스킬 이름 변경 (alias 없음)
+- 커맨드 `setup-project-convention` → **`setup-project-harness`**, 스킬 `setup-preset-manage` → **`maintain-project-harness`**. 호출 이름이 바뀌므로 옛 이름으로 호출하던 지침·문서는 새 이름으로 바꾼다. 이유: 앞의 것은 base rules/refs·preset·구조 슬롯·코드 탐색 도구·CLAUDE.md까지 다루는 "프로젝트 하네스 세팅"이 됐고, 뒤의 것은 preset이 5개 산출물 중 1개인 "업데이트 뒤 산출물 점검·갱신"이라 옛 이름이 범위를 담지 못했다. `init-*`는 내장 `/init`과, `setup-update`는 `/plugin update`와 혼동돼 배제했고, `sync`는 "자동 덮어쓰기"로 읽혀 중립적인 `maintain`을 택했다(원칙은 diff → 확인 → 적용 그대로).
+- `.claude/rules/project-convention.md`·`.claude/project-convention.json` 파일명과 구조는 **변하지 않는다.** provenance `managedBy`의 신규 값은 새 이름이지만 기존 값은 그대로 두며, 이 값을 읽는 코드는 없다(정보성).
+
+### 복사 산출물
+- `assets/chrome-debug.sh` › 헤더 주석: 변경 — 참조하는 스킬 이름만 `devoks-core:maintain-project-harness`로 바꿨다(동작 불변). 바이트가 달라지므로 SessionStart 훅이 `~/.devoks/bin/chrome-debug.sh` 갱신을 안내한다 — 주석만 바뀐 것이라 거부해도 된다.
+- `conventions/react-web/project-convention.md` › 서문(Next.js 전환 안내): 변경 — 참조하는 스킬 이름만 바꿨다(동작·슬롯 불변). react-web preset을 쓰는 프로젝트만 해당하며 거부해도 된다.
+
+### 동작 변경 (자동 갱신)
+- 훅 안내문, setup·maintain 본문의 상호 참조, description 트리거(`CLAUDE.md 점검` 추가), 커맨드 description을 새 이름·범위에 맞췄다. 기능 변경은 없다.
+
+### 적용 방법
+- 이미 setup한 프로젝트는 provenance 재설정이 필요 없다. 옛 이름을 적어 둔 팀 문서·메모가 있으면 새 이름으로 바꾼다. 위 복사 산출물 두 건은 `/devoks-core:maintain-project-harness`의 "base 갱신"·스크립트 갱신에서 반영한다.
+
 ## 2.19.0 — 2026-12-02
 
 ### 복사 산출물

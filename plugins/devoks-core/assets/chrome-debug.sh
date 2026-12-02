@@ -5,7 +5,7 @@
 # 전용 user-data-dir을 쓰는 이유: 평소 프로필로 디버그 포트를 열면 이미 떠 있는
 # Chrome 인스턴스에 흡수돼 포트가 열리지 않는다.
 # 기본 시작 URL은 이 파일이 아니라 ~/.devoks/chrome-debug.url 에 둔다 — 스크립트를 번들 원본과
-# 바이트 동일하게 유지해야 devoks-core:setup-preset-manage가 업데이트 여부를 cmp로 판정할 수 있다.
+# 바이트 동일하게 유지해야 devoks-core:maintain-project-harness가 업데이트 여부를 cmp로 판정할 수 있다.
 set -euo pipefail
 
 PORT=9269

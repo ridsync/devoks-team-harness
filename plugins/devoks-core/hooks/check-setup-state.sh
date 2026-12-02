@@ -119,7 +119,7 @@ project_convention_ready() {
   [[ -f "$CLAUDE_DIR/rules/project-convention.md" && -f "$CLAUDE_DIR/project-convention.json" ]]
 }
 
-# devoks-core base 파일 8종(rules 2 + refs 6) — setup-project-convention이 복사하는 집합.
+# devoks-core base 파일 8종(rules 2 + refs 6) — setup-project-harness가 복사하는 집합.
 # refs_ready()는 "설치 완료" 최소 집합(refs 5)만 본다 — 이후 추가된 base(code-navigation.md)를
 # 거기에 넣으면 이미 setup한 모든 프로젝트가 "setup 필요"로 오탐된다. 신규 base는 여기 목록과
 # base_files_differ()(사본 없음 = 다름)의 "base 갱신 권장" 경로가 맡는다.
@@ -308,12 +308,12 @@ fi
 # 자리다. setup을 거친 프로젝트에 소스가 있는데 파일이 없을 때만 알린다. 코드가 없는 그린필드는 채울 사실이
 # 없어 오탐이 되므로 has_source_files 가드를 쓴다(코드가 생기면 다음 세션에 자가치유). 위치는 두 곳 모두 유효하다.
 if project_convention_ready && [[ ! -f "$CLAUDE_DIR/CLAUDE.md" && ! -f "$PROJECT_DIR/CLAUDE.md" ]] && has_source_files; then
-  add_missing_project '- CLAUDE.md: .claude/CLAUDE.md(또는 루트 CLAUDE.md)가 없어 하네스가 읽을 실행 명령·민감 파일이 없습니다. /devoks-core:setup-project-convention 9단계(내장 /init 위임)로 만드세요.'
+  add_missing_project '- CLAUDE.md: .claude/CLAUDE.md(또는 루트 CLAUDE.md)가 없어 하네스가 읽을 실행 명령·민감 파일이 없습니다. /devoks-core:setup-project-harness 9단계(내장 /init 위임)로 만드세요.'
 fi
 
 if ! base_rules_ready || ! refs_ready || ! project_convention_ready; then
   add_setup_step '1. /devoks-core:setup-mcp — 권장 MCP 서버·의존성 설치/초기화'
-  add_setup_step '2. /devoks-core:setup-project-convention — base rules/refs 적용 + stack preset 선택'
+  add_setup_step '2. /devoks-core:setup-project-harness — base rules/refs 적용 + stack preset 선택'
 fi
 
 # setup을 이미 거친 프로젝트만 대상 — 미완료면 위 setup_steps 안내가 이미 나간다.
@@ -322,7 +322,7 @@ if project_convention_ready; then
   _core_ver="$(installed_core_version)" || _core_ver=""
   _prov_ver="$(provenance_core_version)" || _prov_ver=""
   if [[ -n "$_core_ver" && "$_prov_ver" != "$_core_ver" ]] && base_files_differ; then
-    add_stale_setup "- base rules/refs가 devoks-core ${_prov_ver:-미기록} 기준입니다 (현재 ${_core_ver}). /devoks-core:setup-preset-manage 로 base 갱신 권장 (preset 재선택 불필요, project-convention.md는 건드리지 않음)."
+    add_stale_setup "- base rules/refs가 devoks-core ${_prov_ver:-미기록} 기준입니다 (현재 ${_core_ver}). /devoks-core:maintain-project-harness 로 base 갱신 권장 (preset 재선택 불필요, project-convention.md는 건드리지 않음)."
   fi
 fi
 
@@ -332,7 +332,7 @@ script_stale() { [[ -f "$1" && -f "$2" ]] && ! cmp -s "$1" "$2"; }
 _root="$(bundle_root)" || _root=""
 if [[ -n "$_root" ]]; then
   script_stale "$_root/assets/chrome-debug.sh" "$HOME/.devoks/bin/chrome-debug.sh" &&
-    add_stale_setup "- ~/.devoks/bin/chrome-debug.sh 가 devoks-core 번들 런처와 다릅니다. /devoks-core:setup-preset-manage 로 갱신 권장."
+    add_stale_setup "- ~/.devoks/bin/chrome-debug.sh 가 devoks-core 번들 런처와 다릅니다. /devoks-core:maintain-project-harness 로 갱신 권장."
 
   # devoks-rn은 다른 플러그인이라 CLAUDE_PLUGIN_ROOT로 닿지 않는다. 캐시 구조
   # (cache/<marketplace>/<plugin>/<version>/)상 같은 marketplace 아래 형제이고,
@@ -340,7 +340,7 @@ if [[ -n "$_root" ]]; then
   if [[ -f "$HOME/.devoks/mcp/metro-mcp.js" ]]; then
     _rn_src="$(ls -d "$_root"/../../devoks-rn/*/scripts/metro-mcp.js "$_root"/../devoks-rn/scripts/metro-mcp.js 2>/dev/null | sort -V | tail -1)"
     [[ -n "$_rn_src" ]] && script_stale "$_rn_src" "$HOME/.devoks/mcp/metro-mcp.js" &&
-      add_stale_setup "- ~/.devoks/mcp/metro-mcp.js 가 설치된 devoks-rn 원본과 다릅니다. /devoks-core:setup-preset-manage 로 갱신 권장 (갱신 후 Claude Code 재시작)."
+      add_stale_setup "- ~/.devoks/mcp/metro-mcp.js 가 설치된 devoks-rn 원본과 다릅니다. /devoks-core:maintain-project-harness 로 갱신 권장 (갱신 후 Claude Code 재시작)."
   fi
 fi
 

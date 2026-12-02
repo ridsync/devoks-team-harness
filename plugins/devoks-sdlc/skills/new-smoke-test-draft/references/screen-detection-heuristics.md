@@ -5,7 +5,7 @@
 
 ## 1. 스택 계열 시그널 감지
 
-`devoks-core:setup-project-convention` Step 1과 같은 방식 — `package.json`/설정 파일을 grep해 계열을
+`devoks-core:setup-project-harness` Step 1과 같은 방식 — `package.json`/설정 파일을 grep해 계열을
 추천하되, **감지 결과를 SSOT로 단정하지 않는다.**
 
 | 계열 | 시그널 |

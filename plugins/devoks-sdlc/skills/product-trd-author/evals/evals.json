@@ -19,7 +19,7 @@
           "text": "§2 모든 선택에 대안과 NFR-n·제약 연결 이유가 있다"
         },
         {
-          "text": "stack preset이 매핑되고 setup-project-convention 안내가 있다"
+          "text": "stack preset이 매핑되고 setup-project-harness 안내가 있다"
         },
         {
           "text": "NFR-1·NFR-2가 §6에서 DB 제약 또는 서버 트랜잭션으로 보장되고 검증 레벨이 있다"

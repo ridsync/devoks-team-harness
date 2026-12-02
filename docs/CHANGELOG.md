@@ -9,6 +9,13 @@
 
 ---
 
+## **setup 커맨드·스킬 개명 — `setup-project-harness`·`maintain-project-harness`** (2026-12-02, `devoks-core` `2.19.0 → 3.0.0`, `devoks-sdlc` `3.34.1 → 3.34.2`)
+- 배경: `setup-project-convention`이 base rules/refs·preset·구조 슬롯·코드 탐색 도구·CLAUDE.md까지 다루는 "프로젝트 하네스 세팅"이 됐고, `setup-preset-manage`는 preset이 5개 산출물 중 1개인 "업데이트 뒤 점검·갱신"이라 옛 이름이 범위를 담지 못했다. `setup-mcp`와도 짝을 이루지 못했다.
+- 반영: 커맨드를 `setup-project-harness`, 스킬을 `maintain-project-harness`로 변경(사용자 선택 — 후보 비교에서 `init-*`는 내장 `/init`과, `setup-update`는 `/plugin update`와 혼동돼 배제, `sync`는 자동 덮어쓰기 오해로 `maintain` 선택). 파일·디렉터리를 `git mv`하고 23개 파일의 참조를 치환했다 — 훅 메시지, README 양본, `setup.sh`, `setup-mcp.md`, `conventions/README.md`, `mcp-setup-guide`, ROADMAP, `devoks-sdlc` 스킬 7곳(`product-trd-author`·`workflow-map`·`new-smoke-test-draft`·`feature-plan-author`·`feature-workflow-runner`)과 `product-trd-author` evals·`TRD.template.md`, `/.claude/rules/project-convention.md`, `workflow-checklist.md`. 제목·description을 새 범위에 맞췄고(스킬 트리거에 `CLAUDE.md 점검` 추가), 받침이 바뀐 이름 뒤의 한국어 조사를 교정했다(`convention으로` → `harness로`). 상세는 `plugins/devoks-core/CHANGELOG.md` 3.0.0.
+- 영향: 호출 이름이 바뀌어 **major(3.0.0)**, alias는 두지 않았다(팀 내부 사용, 스킬 스텁은 트리거 문구와 겹칠 위험). 복사 산출물은 `chrome-debug.sh` 주석 1줄과 react-web preset 서문 1줄뿐이다(참조 이름만 변경). `managedBy` 값은 소비 코드가 없는 정보성 값이라 기존 프로젝트의 값은 그대로 둔다. devoks-sdlc는 스킬 본문의 참조 이름만 바뀌어 patch.
+- 검증: `claude plugin validate --strict`(전 플러그인), 변경 frontmatter YAML 파싱·`name`=디렉터리명 일치, evals.json 파싱, 훅 구문·스모크, 옛 이름 잔존 grep(CHANGELOG 제외 0건). 동적 eval과 설치본 실동작은 실행하지 않았다(재설치 전까지 미반영).
+- 의도적 미반영: ① **CHANGELOG의 옛 이름은 소급 수정하지 않았다** — 당시 이름의 이력이며 `maintain-project-harness`가 core CHANGELOG를 근거로 변경 사유를 읽는다(2.18.0·2.19.0 절은 옛 이름 그대로) ② `project-convention.md`·`.json` 파일명과 `managedBy` 기존 값 ③ 두 기능 PR(`feat/code-navigation-opt-in`·`feat/claude-md-setup-step`)이 병합되기 전에 같은 브랜치 위에서 별도 커밋으로 진행했다 — 개명 커밋을 분리해 두었으므로 필요하면 떼어낼 수 있다.
+
 ## **프로젝트 CLAUDE.md 구성 단계 신설 — `setup-project-convention` 9단계(내장 `/init` 위임)** (2026-12-02, `devoks-core` `2.18.0 → 2.19.0`)
 - 배경: 코드 탐색 가이드를 CLAUDE.md에 둘 수 없었던 이유를 추적하다 일반 설치 경로에 `.claude/CLAUDE.md`를 만드는 절차가 없음을 확인했다. 템플릿(`shared/templates`)은 폴백 `setup.sh`가 `cp` 명령을 출력만 했고 설치된 프로젝트에서는 접근도 안 된다. 반면 `refs/workflow`·`devoks-sdlc-orchestration` 파이프라인·`browser-devtools` Web Vitals 진단이 `CLAUDE.md > Commands`를, `refs/web-security`가 민감 파일을 읽는다 — 생산 경로 없이 소비만 있었다. careerstack 세션도 같은 공백을 독립적으로 보고했다(셋업 때 에이전트가 직접 작성, 이후 기능 커밋마다 덧붙이기만 함).
 - 반영(devoks-core 2.19.0): 9단계 신설 — 위치 두 곳 확인, 내장 `/init` 위임(그린필드는 TRD 초안, 없으면 건너뜀), 계약 항목(실행 명령·민감 파일) 점검과 누락분 섹션 단위 추가 제안, convention과의 충돌 점검. `setup-preset-manage`에 재진입 절(그린필드 후속·스택 전환·점검), SessionStart 훅에 CLAUDE.md 부재 안내(소스가 있을 때만), `setup.sh` 안내를 setup 커맨드로 교체. 상세는 `plugins/devoks-core/CHANGELOG.md` 2.19.0.

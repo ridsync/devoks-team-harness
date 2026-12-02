@@ -290,7 +290,7 @@ ast-grep --version
 ```
 
 `sgconfig.yml` 스캐폴드는 이 문서도 `setup-mcp.md`도 만들지 않습니다 — 규칙 디렉토리 경로와
-언어 id가 스택·레이아웃에 따라 달라서, 스택을 확정하는 `setup-project-convention`이 적용한
+언어 id가 스택·레이아웃에 따라 달라서, 스택을 확정하는 `setup-project-harness`가 적용한
 preset의 "구조 패턴 일괄 치환(ast-grep)" 절이 SSOT입니다(각 preset에 실측 함정 표 포함).
 
 SSOT: `plugins/devoks-core/commands/setup-mcp.md` Step 7 +

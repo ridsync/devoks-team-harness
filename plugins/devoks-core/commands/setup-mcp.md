@@ -17,7 +17,7 @@ DevOKs 플러그인은 공유 MCP(context7·figma·serena·codegraph·playwright
 중복·충돌을 일으키기 때문이다. 이 커맨드는 누락된 권장 MCP만 골라 **user scope에 1회 설치**한다.
 
 **serena·codegraph는 "권장"이 아니라 opt-in이다.** 코드 탐색 효용이 프로젝트마다 달라, 프로젝트가 실측으로
-채택을 확정한 뒤에만 설치한다(채택 기준·실측 절차: `/devoks-core:setup-project-convention` 8단계, 대상 프로젝트의 `.claude/refs/code-navigation.md`). user scope에 설치하면 채택하지 않은 프로젝트에도 도구가 노출되므로, 이 단계에서
+채택을 확정한 뒤에만 설치한다(채택 기준·실측 절차: `/devoks-core:setup-project-harness` 8단계, 대상 프로젝트의 `.claude/refs/code-navigation.md`). user scope에 설치하면 채택하지 않은 프로젝트에도 도구가 노출되므로, 이 단계에서
 먼저 채택 의사를 묻고 아니면 건너뛴다. 설치한 뒤의 초기화 점검은 SessionStart 훅이 슬롯에 채택된 도구에 한해 맡는다.
 
 **핵심 제약 — 설치 방식이 도구 prefix를 결정한다:**
@@ -106,7 +106,7 @@ DevOKs 플러그인은 공유 MCP(context7·figma·serena·codegraph·playwright
 
    4. Claude Code를 재시작하면 `mcp__metro-devtools__*` 도구가 활성화된다.
 
-   ⚠ `devoks-rn` 플러그인 업데이트 후에는 `/devoks-core:setup-preset-manage`로 스크립트를 갱신한다(SessionStart 훅이 차이를 감지하면 안내한다). MCP 등록(3단계)은 경로가 같으므로 다시 할 필요가 없다.
+   ⚠ `devoks-rn` 플러그인 업데이트 후에는 `/devoks-core:maintain-project-harness`로 스크립트를 갱신한다(SessionStart 훅이 차이를 감지하면 안내한다). MCP 등록(3단계)은 경로가 같으므로 다시 할 필요가 없다.
 
 6. **chrome-devtools-attach (visual-diff·data-verify 필수 — `claude mcp add`로 user scope 등록)**
    - `:9269` attach 고유 설정이다. **`devoks-browser`는 이 서버를 번들하지 않는다**(2.0.0부터) — 정의가 한 곳
@@ -136,7 +136,7 @@ DevOKs 플러그인은 공유 MCP(context7·figma·serena·codegraph·playwright
 
    2. 번들 런처를 devoks 관리 경로에 복사하고 실행 권한을 준다. 기존 `~/.devoks/bin/chrome-debug.sh`가
       있고 번들과 다르면 덮어쓰기 전에 확인받는다(로컬에서 손봤을 수 있다). 런처 본문에는 URL을 넣지 않는다 —
-      번들 원본과 바이트 동일해야 `devoks-core:setup-preset-manage`가 업데이트 여부를 판정할 수 있다.
+      번들 원본과 바이트 동일해야 `devoks-core:maintain-project-harness`가 업데이트 여부를 판정할 수 있다.
       ```bash
       mkdir -p ~/.devoks/bin
       command cp -f "${CLAUDE_PLUGIN_ROOT}/assets/chrome-debug.sh" ~/.devoks/bin/chrome-debug.sh
@@ -162,7 +162,7 @@ DevOKs 플러그인은 공유 MCP(context7·figma·serena·codegraph·playwright
      ```
    - 설치 확인: `ast-grep --version`
    - **`sgconfig.yml` 스캐폴드는 이 커맨드가 만들지 않는다.** 규칙 디렉토리 경로와 언어 목록이
-     스택·레이아웃에 따라 달라지므로, 스택을 확정하는 `/devoks-core:setup-project-convention`이
+     스택·레이아웃에 따라 달라지므로, 스택을 확정하는 `/devoks-core:setup-project-harness`가
      적용한 preset의 "구조 패턴 일괄 치환(ast-grep)" 절을 따른다.
    - monorepo면 `sgconfig.yml`을 저장소 루트가 아니라 **실제 소스 패키지 루트**에 둬야 한다
      (예: `packages/<app>/sgconfig.yml`) — `ruleDirs`가 설정 파일 기준 상대경로로 해석된다.
@@ -209,7 +209,7 @@ DevOKs 플러그인은 공유 MCP(context7·figma·serena·codegraph·playwright
 9. **결과 보고**
    - 설치가 끝나면 `claude mcp list`를 다시 실행해 최종 상태를 요약한다.
    - 변경 사항이 도구로 반영되려면 **세션 재시작이 필요할 수 있음**을 안내한다.
-   - 프로젝트 규칙/refs 는 SessionStart 자동 동기화가 아니므로, 신규 설치 후에는 **별도로** `/devoks-core:setup-project-convention`을 실행해 stack preset 기반 `project-convention.md`를 구성하도록 안내한다.
+   - 프로젝트 규칙/refs 는 SessionStart 자동 동기화가 아니므로, 신규 설치 후에는 **별도로** `/devoks-core:setup-project-harness`를 실행해 stack preset 기반 `project-convention.md`를 구성하도록 안내한다.
 
 ## 주의
 

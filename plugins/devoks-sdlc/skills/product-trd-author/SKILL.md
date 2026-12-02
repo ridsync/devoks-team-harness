@@ -15,7 +15,7 @@ PRD가 "무엇을 왜"를 고정했다면 TRD는 **여러 기능이 함께 쓰�
 
 ```
 PRD.md + FEATURES.md ─▶ [이 스킬] TRD.md + FEATURES.md 기반 구역(B-n) ─▶ (B-n → F-n 순) feature-frd-author
-                                       ├─▶ /devoks-core:setup-project-convention (stack preset·§3.1 → convention·구조 슬롯, FRD 전)
+                                       ├─▶ /devoks-core:setup-project-harness (stack preset·§3.1 → convention·구조 슬롯, FRD 전)
                                        └─▶ product-design-author (UI 제품 — 와이어프레임 → 디자인 시스템 B-n)
 ```
 
@@ -82,7 +82,7 @@ PRD.md + FEATURES.md ─▶ [이 스킬] TRD.md + FEATURES.md 기반 구역(B-n)
 
 ### 4. 자체 점검 → 보고
 
-`references/trd-guide.md` §7 체크리스트를 돌려 고친 뒤 보고한다: 산출물 경로, 모드, 섹션별 확정/제안/미확정, 확인 목록(착수를 막는 것 먼저), 다음 단계 — stack preset이 정해졌으면 **첫 FRD 착수 전에** `/devoks-core:setup-project-convention` 안내(§2 preset이 추천 근거, §3.1이 구조 슬롯 S1~S5의 근거 — PLAN `file:`과 구현이 슬롯을 읽는다. §2.2가 `Test/E2E` 슬롯의 근거 — 게이트는 그 슬롯에서 확정한다. 이미 적용한 프로젝트면 `/devoks-core:setup-preset-manage`로 슬롯 갱신), 사용자 화면이 있으면 `/devoks-sdlc:product-design-author`(와이어프레임 → 강조 화면 비주얼 — 그린필드 첫 프로젝트는 구현 착수 전 **권장**으로 강조, 화면과 무관한 B-n과 병렬 가능), 그다음 B-n(디자인 시스템 B-n은 와이어프레임 뒤) → MVP F-n 순으로 `/devoks-sdlc:feature-frd-author frd=<시드>`.
+`references/trd-guide.md` §7 체크리스트를 돌려 고친 뒤 보고한다: 산출물 경로, 모드, 섹션별 확정/제안/미확정, 확인 목록(착수를 막는 것 먼저), 다음 단계 — stack preset이 정해졌으면 **첫 FRD 착수 전에** `/devoks-core:setup-project-harness` 안내(§2 preset이 추천 근거, §3.1이 구조 슬롯 S1~S5의 근거 — PLAN `file:`과 구현이 슬롯을 읽는다. §2.2가 `Test/E2E` 슬롯의 근거 — 게이트는 그 슬롯에서 확정한다. 이미 적용한 프로젝트면 `/devoks-core:maintain-project-harness`로 슬롯 갱신), 사용자 화면이 있으면 `/devoks-sdlc:product-design-author`(와이어프레임 → 강조 화면 비주얼 — 그린필드 첫 프로젝트는 구현 착수 전 **권장**으로 강조, 화면과 무관한 B-n과 병렬 가능), 그다음 B-n(디자인 시스템 B-n은 와이어프레임 뒤) → MVP F-n 순으로 `/devoks-sdlc:feature-frd-author frd=<시드>`.
 `TRD.md`는 `version: 0.1.0`, `status: draft`로 시작한다.
 
 ## 갱신 모드

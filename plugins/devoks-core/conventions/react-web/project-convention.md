@@ -21,7 +21,7 @@
 
 ### Next.js 프로젝트
 
-Next.js App Router 프로젝트는 이 preset이 아니라 **`nextjs` preset**을 쓴다 — 서버 진입점(Server Component·Server Action·Route Handler)·DAL·실행 환경 경계 같은 구조 결정이 SPA와 크게 달라 한 문서에 두 갈래로 두지 않는다. 예전에 이 preset의 "SSR Variant"로 설정한 프로젝트는 `devoks-core:setup-preset-manage`로 `nextjs`로 전환한다.
+Next.js App Router 프로젝트는 이 preset이 아니라 **`nextjs` preset**을 쓴다 — 서버 진입점(Server Component·Server Action·Route Handler)·DAL·실행 환경 경계 같은 구조 결정이 SPA와 크게 달라 한 문서에 두 갈래로 두지 않는다. 예전에 이 preset의 "SSR Variant"로 설정한 프로젝트는 `devoks-core:maintain-project-harness`로 `nextjs`로 전환한다.
 
 ### Lint/Format 선택 (Biome / ESLint)
 

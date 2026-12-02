@@ -50,12 +50,12 @@ claude
 /devoks-core:setup-mcp
 
 # 4. Apply base rules/refs + choose a stack preset
-/devoks-core:setup-project-convention
+/devoks-core:setup-project-harness
 ```
 
 > **After plugin install, always run these two setup commands in order:**
 > 1. `/devoks-core:setup-mcp`
-> 2. `/devoks-core:setup-project-convention`
+> 2. `/devoks-core:setup-project-harness`
 >
 > Full dependency & MCP setup → [`docs/mcp-setup-guide.md`](docs/mcp-setup-guide.md)
 >
@@ -76,7 +76,7 @@ cd /path/to/your-project
 /path/to/devoks-team-harness/setup.sh --update
 ```
 
-> **Note:** `setup.sh` bootstraps base rules/refs and commands/skills, but it does **not** auto-apply a stack-specific `project-convention.md`. After setup, run `/setup-project-convention` in the project to choose a preset.
+> **Note:** `setup.sh` bootstraps base rules/refs and commands/skills, but it does **not** auto-apply a stack-specific `project-convention.md`. After setup, run `/setup-project-harness` in the project to choose a preset.
 
 ---
 
@@ -86,7 +86,7 @@ cd /path/to/your-project
 Instead, it uses an **explicit setup/apply model**:
 
 1. `/devoks-core:setup-mcp` installs shared MCP servers and dependencies
-2. `/devoks-core:setup-project-convention` copies base rules/refs and asks the user to choose a stack preset
+2. `/devoks-core:setup-project-harness` copies base rules/refs and asks the user to choose a stack preset
 3. The chosen preset is applied to `.claude/rules/project-convention.md`
 4. Later changes are handled by explicit convention management flows — **not** by automatic overwrite
 
@@ -107,7 +107,7 @@ The HITL flow, from setup to PR. Run `/devoks-sdlc:workflow-map` in any session 
 
 ```mermaid
 flowchart TD
-    S["0 · Setup<br/>devoks-core:setup-mcp (once)<br/>devoks-core:setup-project-convention<br/>(existing code: now · greenfield: after TRD, before FRD)"]
+    S["0 · Setup<br/>devoks-core:setup-mcp (once)<br/>devoks-core:setup-project-harness<br/>(existing code: now · greenfield: after TRD, before FRD)"]
 
     PRD["1 · Product definition (optional, long-term)<br/>product-interview → product-prd-author<br/>→ PRD.md + FEATURES.md (FRD seeds)"]
 
@@ -188,7 +188,7 @@ flowchart TD
 | `new-smoke-test-draft` | `/devoks-sdlc:new-smoke-test-draft` | devoks-sdlc |
 | `browser-devtools` | `/devoks-browser:browser-devtools` | devoks-browser |
 | `browser-visual-diff` | `/devoks-browser:browser-visual-diff` | devoks-browser |
-| `setup-preset-manage` | `/devoks-core:setup-preset-manage` | devoks-core |
+| `maintain-project-harness` | `/devoks-core:maintain-project-harness` | devoks-core |
 | `metro-devtools-attach` | `/devoks-rn:metro-devtools-attach` | devoks-rn |
 
 ## Available Agents
@@ -214,7 +214,7 @@ flowchart TD
 | Command | Description |
 |---------|-------------|
 | `/devoks-core:setup-mcp` | Install/check recommended MCP servers and dependencies |
-| `/devoks-core:setup-project-convention` | Apply base rules/refs, choose a stack preset for `project-convention.md`, and confirm the project structure slots (directories, segments, shared placement) — existing code is compared against the target structure (TRD §3.1 or preset guidance) instead of being frozen as-is. Also records the code-navigation tools adopted after measurement and ensures a project `CLAUDE.md` exists (delegates creation to the built-in `/init`; checks the run-commands and sensitive-files sections the harness reads) |
+| `/devoks-core:setup-project-harness` | Apply base rules/refs, choose a stack preset for `project-convention.md`, and confirm the project structure slots (directories, segments, shared placement) — existing code is compared against the target structure (TRD §3.1 or preset guidance) instead of being frozen as-is. Also records the code-navigation tools adopted after measurement and ensures a project `CLAUDE.md` exists (delegates creation to the built-in `/init`; checks the run-commands and sensitive-files sections the harness reads) |
 
 ### devoks-git
 
@@ -252,7 +252,7 @@ devoks-team-harness/
 ├── plugins/
 │   ├── devoks-core/
 │   │   ├── hooks/                     # SessionStart → MCP/project state check (no auto overwrite)
-│   │   ├── commands/                  # setup-mcp, setup-project-convention
+│   │   ├── commands/                  # setup-mcp, setup-project-harness
 │   │   ├── skills/                    # project convention management
 │   │   ├── rules/                     # base rules: agent-principles, memory-policy (+ management contract)
 │   │   ├── refs/                      # setup 시 주입하는 reference docs
