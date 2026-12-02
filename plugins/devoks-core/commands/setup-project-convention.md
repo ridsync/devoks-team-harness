@@ -18,7 +18,7 @@ base rules/refs 와 선택한 stack preset을 프로젝트에 적용한다.
 - 참조 문서: `${CLAUDE_PLUGIN_ROOT}/refs/*.md` — frontmatter에 `scope`가 **없는** 파일은 base refs(항상 복사, 목록 SSOT는 `hooks/check-setup-state.sh`의 `BASE_FILES`), `scope`가 있는 파일은 **스택 한정 refs**(`scope`는 쉼표로 구분한 preset id 목록 — 선택한 preset이 들어 있을 때만 복사, 예: `web-security.md` → `react-web`·`nextjs`)
 - 프로젝트 active convention: `.claude/rules/project-convention.md`
 - provenance metadata: `.claude/project-convention.json`
-- 프로젝트 사실 SSOT: `.claude/CLAUDE.md`
+- 프로젝트 사실 SSOT: `.claude/CLAUDE.md` 또는 루트 `CLAUDE.md`(공식 문서상 둘 다 로드된다 — 있는 쪽을 따른다)
 
 ---
 
@@ -36,7 +36,7 @@ base rules/refs 와 선택한 stack preset을 프로젝트에 적용한다.
 
 다음을 먼저 확인한다.
 
-- `.claude/CLAUDE.md` 존재 여부
+- 프로젝트 `CLAUDE.md` 존재 여부 (`.claude/CLAUDE.md`와 루트 `CLAUDE.md` 둘 다)
 - `.claude/rules/project-convention.md` 존재 여부
 - `.claude/project-convention.json` 존재 여부
 - 코드베이스 시그널
@@ -86,6 +86,7 @@ base rules/refs 와 선택한 stack preset을 프로젝트에 적용한다.
 5. `.claude/project-convention.json` 생성/갱신
 6. Project Decisions 구조 슬롯(S1~S8) 확정 — 코드베이스 실측·TRD 기반 초안과 "현행 vs 목표" 비교를 한 번에 확인 (7단계)
 7. Project Decisions **Code Navigation** 슬롯 확정 — 기본은 rg·ast-grep, 그 밖의 탐색 도구는 실측 뒤에만 채택 (8단계)
+8. 프로젝트 `CLAUDE.md` 확인·구성 — 없으면 내장 `/init`에 위임(그린필드는 TRD 초안), 하네스가 읽는 실행 명령·민감 파일이 있는지 점검 (9단계)
 
 적용 모드는 아래 중 하나로 제안한다.
 
@@ -197,13 +198,33 @@ SessionStart 훅이 판정하는 기준이다. 훅은 이 값이 설치 버전�
 4. **반영** — 슬롯 첫 줄을 `adopted: <쉼표 목록> / measured: <YYYY-MM-DD 또는 미실측> / 근거: <도입한 작업 유형과 실측 요약 한 줄, 미도입이면 사유>` 형식으로 채운다. LSP는 `lsp:<서버 바이너리>`(예: `lsp:typescript-language-server`)로 적는다 — 훅이 이 값을 읽어 바이너리와 실행 가능 여부를 점검한다. **serena·codegraph는 실측으로 이득이 확인된 뒤에만** 목록에 넣고, 정하지 못했으면 `미확정`(= 기본 도구만, 훅은 침묵)으로 둔다. 가이드 줄은 기본 두 줄(rg·ast-grep 먼저 고려, 쓸 수 있는 도구 고려·교차 확인)을 그대로 두고, 채택한 도구마다 **실측으로 이득이 확인된 작업 유형** 한 줄을 추가한다(채택 도구가 없으면 추가 없음).
 5. **기록 위치** — 채택 결정은 슬롯 한 곳에만 적는다. 되돌리기 비용이 크거나 팀 합의가 필요하면 `agent-principles.md` 규칙 20에 따라 ADR 기록 여부를 같은 메시지에서 묻는다. 개인 선호는 파일 메모리에 두고 슬롯과 중복 기재하지 않는다(`memory-policy.md`).
 
-### 9. 후속 안내
+### 9. 프로젝트 CLAUDE.md 확인·구성
+
+하네스 소비자가 읽는 프로젝트 사실(실행 명령, 민감 파일 등)은 `CLAUDE.md`에 있어야 하는데, 이 단계 전에는 일반 설치 경로에 그 파일을 만드는 절차가 없었다. **파일 생성은 Claude Code 내장 `/init`에 위임**하고, 이 단계는 위치·계약·그린필드만 다룬다. CLAUDE.md는 **프로젝트 소유 파일**이다 — 덮어쓰지 않고, 수정은 항상 사용자 확인 뒤에 한다. 같은 절차를 `devoks-core:setup-preset-manage`가 재진입 때 참조하므로 이 단계가 SSOT다.
+
+1. **위치 확인** — `.claude/CLAUDE.md`와 루트 `CLAUDE.md`를 **둘 다** 본다(공식 문서상 둘 다 세션 시작 때 로드된다). 있는 쪽을 대상으로 삼고, 둘 다 있으면 둘 다 점검하되 중복 가능성을 알린다. 둘 다 없으면 2단계로 간다.
+2. **생성 (없을 때)**
+   - **코드가 있음(브라운필드):** 내장 `init` 스킬 실행을 제안하고, 사용자가 동의하면 실행한다. `/init`은 기존 CLAUDE.md를 덮어쓰지 않고, 코드베이스에서 빌드·테스트 명령과 컨벤션을 뽑아 만든다. **신규 생성 위치는 공식 문서에 명시돼 있지 않으므로 가정하지 않는다** — 실행 뒤 두 위치를 다시 확인해 만들어진 파일을 대상으로 삼는다. 대화형 흐름(`CLAUDE_CODE_NEW_INIT=1`)은 사용자가 원할 때만 안내한다.
+   - **코드가 없음(그린필드):** TRD(`docs/product/TRD.md`, 없으면 저장소의 `TRD.md`)가 있으면 §2 기술스택·§8 개발 기반으로 사실 칸(스택·실행 명령·구조 요약) 초안을 만들어 한 번에 확인받는다. 없으면 **건너뛴다** — 추측으로 채우지 않는다. 코드가 생긴 뒤에는 `devoks-core:setup-preset-manage`의 "CLAUDE.md 점검·구성"에서 다시 다룬다.
+3. **계약 점검 (있을 때, 생성 직후 포함)** — 하네스가 읽는 항목이 **내용 있게** 있는지 본다. 제목은 달라도 된다(`/init`이 만든 제목을 바꾸지 않는다).
+
+   | 항목 | 읽는 곳 |
+   |---|---|
+   | 실행 명령 — 개발·빌드·린트·테스트 명령과 실행 디렉터리 | `refs/workflow.md`, `devoks-sdlc-orchestration` 파이프라인, `devoks-browser` Web Vitals 진단 |
+   | 민감 파일 — 수정·커밋 금지 대상 | `refs/web-security.md`, 보안 리뷰 |
+   | (참고) 스택·구조 요약 | `devoks-core:setup-preset-manage` stack drift 점검, `devoks-sdlc:verify-requirements` |
+
+   없거나 placeholder·빈 값이면 **누락 항목만 섹션 단위로 추가 제안**한다(기존 내용은 수정·삭제하지 않는다). 실행 명령은 `package.json` scripts·Makefile 등 실제 정의에서 뽑고, 실행으로 확인하지 못한 값은 그렇게 표시한다.
+4. **충돌 점검** — CLAUDE.md의 스택·민감 파일이 project-convention(Stack·Sensitive Files 슬롯)과 다르면 알린다. 두 곳에 같은 내용을 두는 현행은 유지하고, 어느 쪽이 맞는지는 사용자가 정한다(자동으로 한쪽을 고치지 않는다).
+5. **반영** — 확인된 변경만 적용한다. 건너뛴 항목(그린필드, 사용자 거부)은 10단계 후속 안내에 남긴다.
+
+### 10. 후속 안내
 
 적용 후 아래를 짧게 안내한다.
 
 - `.claude/rules/project-convention.md`는 이제 **프로젝트 active convention**이며 자동 overwrite 되지 않음
 - preset 전환 / diff / selective apply, devoks-core 업데이트 후 base rules/refs 갱신은 `devoks-core:setup-preset-manage` 흐름으로 수행
-- `.claude/CLAUDE.md`의 Tech Stack / Commands / Architecture / Sensitive Files가 비어 있으면 함께 정리 권장
+- 9단계에서 건너뛴 CLAUDE.md(그린필드·TRD 없음)는 코드가 생긴 뒤 `devoks-core:setup-preset-manage`의 "CLAUDE.md 점검·구성"으로 다시 다룬다
 - preset은 starter이므로 placeholder와 pitfall 섹션을 프로젝트 실정에 맞게 채워야 함
 - `미확정`으로 남긴 구조 슬롯과 7단계 관찰 목록(후속 리팩토링 후보), 8단계에서 실측을 미룬 탐색 도구 후보
 - **그린필드:** 프로젝트 골격 B-n(스캐폴드 생성 포함)을 구현한 직후 실제 디렉터리와 S1~S3 슬롯을 한 번 대조한다 — 스캐폴드 도구가 고르는 차이(예: `src/` 사용 여부, 별칭 경로)가 슬롯과 어긋나면 그때 슬롯이나 골격 중 하나를 맞춘다(`devoks-core:setup-preset-manage`)

@@ -13,7 +13,7 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
 | 우선순위   | 항목                                                                                                                                          |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | **높음** | UI 작업 분리 검토 · `devoks-sdlc-orchestration`(비-HITL SDLC — 단계 1·2 저작 완료, 단계 3 트리거·4 운영 남음) |
-| **중**  | 프로젝트 CLAUDE.md 구성 단계(다음 작업) · Android·iOS 네이티브 확장(`devoks-android`·`devoks-ios`) · 테스트 레벨 분리 후속 · 성능 지침 후속 · 제품 문서 체인 후속 · 코드 탐색 도구 효용 재점검 · `metro-devtools-attach` |
+| **중**  | setup 커맨드·스킬 개명(병합 직후) · CLAUDE.md 유지 계기·기준 · 상시 로드 지침 크기(convention 분할 검토) · Android·iOS 네이티브 확장(`devoks-android`·`devoks-ios`) · 테스트 레벨 분리 후속 · 성능 지침 후속 · 제품 문서 체인 후속 · 코드 탐색 도구 효용 재점검 · `metro-devtools-attach` |
 | **낮음** | 컨벤션 preset 확장(신규 stack) · `devoks-release` 신설 · Operate/Maintain 단계 · `code-security-review` 시크릿 패턴 카탈로그 |
 
 
@@ -21,20 +21,30 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
 
 ## 마이그레이션 / 구조
 
-- [ ] **프로젝트 CLAUDE.md 구성 단계 — `setup-project-convention`에 편입·확장**
-  - **배경(2026-12-02 점검)**: 일반 설치 경로(마켓플레이스 + `setup-*` 커맨드)에는 `.claude/CLAUDE.md`를 만드는 절차가 없다. 템플릿(`shared/templates/CLAUDE.md.project.template`, 초기 구성부터 존재)을 가리키는 곳은 폴백 `setup.sh`의 4/4 단계뿐이고 그마저 `cp` 명령을 **출력만** 한다. `setup-project-convention`은 존재 여부만 확인하고 9단계(후속 안내)에서 "비어 있으면 정리 권장" 한 줄이 전부다. 반면 소비자는 많고 **섹션 이름에 의존**한다 — `refs/workflow.md`·`devoks-sdlc-orchestration` 파이프라인·`browser-devtools/web-vitals.md`가 `CLAUDE.md > Commands`를, `refs/web-security.md`가 Sensitive Files를, `setup-*`가 "프로젝트 사실 SSOT" drift 점검을 쓴다. 생산 경로 없이 소비만 있는 상태다. 코드 탐색 가이드를 CLAUDE.md에 둘 수 없었던 근본 원인이기도 하다(이번 반영은 preset 슬롯으로 확정 — CHANGELOG 2026-12-02 ⑥).
-  - **확정 결정(2026-12-02)**: 별도 커맨드를 만들지 않고 **`setup-project-convention`에 편입·확장**한다.
-  - **논의해 확정할 것**:
-    1. 템플릿 위치 — 지금은 플러그인 루트 밖(`shared/templates`)이라 설치본에서 접근할 수 없다. `plugins/devoks-core/` 안으로 옮기고 `${CLAUDE_PLUGIN_ROOT}/...`로 참조한다(preset 이전 때와 같은 Pitfall).
-    2. 생성 방식 — 템플릿 그대로 복사 vs 코드베이스 실측으로 사실 칸(Tech Stack·Directory Structure·Commands) 초안을 만들어 확인받기. Claude Code 내장 `/init`과의 관계(연계·대체·무관)도 정한다.
-    3. 그린필드 — 템플릿 안내대로 사실 칸은 placeholder로 두고, 코드가 생긴 뒤 다시 채우는 시점과 재진입 경로(`setup-preset-manage`가 맡을지).
-    4. 기존 CLAUDE.md가 있을 때 — 덮어쓰기 금지, 섹션 단위로 diff·추가(기존 convention 처리 절차와 같은 패턴).
-    5. 사실 SSOT 경계 — CLAUDE.md(프로젝트 사실)와 project-convention(규칙·결정)에 같은 내용이 이중 기재되지 않게 선을 긋는다.
-    6. 섹션 이름 계약 — 어떤 섹션이 하네스가 의존하는 계약인지(`Commands`·`Sensitive Files` 등) 명시하고, setup에서 존재를 점검한다.
-    7. SessionStart 훅 — CLAUDE.md 부재·핵심 섹션 미작성을 안내할지(그린필드 오탐 방지에 `has_source_files` 가드 재사용).
-    8. 폴백 `setup.sh` 정합 — `cp` 안내를 setup 커맨드 안내로 바꿀지, 템플릿·`setup.sh` 폴백 자체의 존폐.
-    9. 코드 탐색 가이드 재검토 — 이 단계가 생기면 가이드를 CLAUDE.md로 옮길지(지금은 배포 경로가 없어 기각).
-  - 우선순위: 중 (다음 작업).
+- [ ] **setup 커맨드·스킬 이름 변경 — `setup-project-harness`·`maintain-project-harness`**
+  - **배경(2026-12-02 점검)**: `setup-project-convention`은 이제 base rules/refs·preset·구조 슬롯·코드 탐색 도구·CLAUDE.md까지 다루는 "프로젝트 하네스 세팅"인데 이름은 convention만 가리키고, `setup-preset-manage`는 preset이 5개 산출물 중 1개인 "플러그인 업데이트 뒤 산출물 점검·갱신"인데 이름이 그 업무를 드러내지 못한다. 이름이 `setup-mcp`와 짝을 이루지 못하고, 세션 시작 안내("1. `setup-mcp` → 2. `setup-project-convention`")도 실제 범위와 어긋난다.
+  - **확정 결정(2026-12-02, 사용자)**: 커맨드 `setup-project-convention` → **`setup-project-harness`**, 스킬 `setup-preset-manage` → **`maintain-project-harness`**. 검토 과정: `init-*`는 내장 `/init`과 혼동돼 배제, `setup-update`는 `/plugin update`와 혼동돼 배제, `sync`는 "자동 덮어쓰기"로 읽힐 수 있어 중립적인 `maintain`을 택했다(원칙은 diff → 확인 → 적용). 산출물 `project-convention.md`·`.claude/project-convention.json` 파일명은 그대로 둔다.
+  - **영향 범위(실측)**: 두 이름이 박힌 곳이 약 19개 파일·74곳(CHANGELOG 71곳은 당시 이름의 이력이라 소급 수정하지 않고 새 항목에 개명 사실만 적는다) — 훅 메시지, README 양본, `docs/mcp-setup-guide.md`·`docs/ROADMAP.md`, `setup.sh`, `setup-mcp.md`, `conventions/README.md`, `devoks-sdlc` 스킬 7곳(`product-trd-author`·`workflow-map`·`new-smoke-test-draft`·`feature-plan-author`·`feature-workflow-runner` 등)과 `product-trd-author` evals, `/.claude/rules/project-convention.md`·`workflow-checklist.md`. 설치된 프로젝트의 provenance `managedBy` 값에 옛 이름이 남지만 소비하는 코드가 없는 정보성 값이라 기능 영향은 없다.
+  - **호환·버전**: 호출 이름이 바뀌므로 devoks-core **major bump(3.0.0)** (`docs/plugin-management.md` 기준 호환성 깨짐). alias 스텁은 두지 않는 쪽이 단순하다고 보지만 착수 시 확정한다(스킬 스텁은 트리거 문구와 겹칠 위험).
+  - **시기**: `feat/code-navigation-opt-in`·`feat/claude-md-setup-step` PR이 병합된 직후 **별도 PR**로 한다 — 같은 파일을 많이 건드려 지금 섞으면 rebase 충돌이 커진다.
+  - 우선순위: 중 (두 PR 병합 직후).
+
+- [ ] **CLAUDE.md 유지 계기·기준·drift 점검 (구성 단계 후속)**
+  - **배경**: 생성 단계(`setup-project-convention` 9단계, 내장 `/init` 위임)는 2026-12-02 반영됐다. 남은 것은 **만든 뒤 유지**다. careerstack 보고(2.8.0~2.17.0 사용 관찰): CLAUDE.md가 셋업 때 에이전트가 직접 작성된 뒤 기능 커밋마다 덧붙이기만 했고(78커밋 중 23회, 정리만 한 커밋 0회), 300자 넘는 줄·convention과의 중복·지난 작업 순서가 남았으며, 팀이 알아야 할 함정이 개인 auto memory에만 있었다. 이 관찰은 1개 프로젝트 보고이므로 일반화하지 않는다.
+  - **남은 일**:
+    1. 담을/뺄 기준 — 공식 기준(보고 인용): "코드를 읽으면 알 수 있고 실제로 읽어 볼 것이면 뺀다", 아키텍처·구조는 제외, 두 번 지적받은 실수는 포함. 기준을 상단 HTML 주석으로 두면 토큰 비용이 0이라는 제안이 있다. `/init` 위임 구조에는 템플릿이 없으므로 기준을 어디에 둘지(9단계 계약 점검 안내 vs ref)를 먼저 정한다. 착수 시 공식 문서로 재확인한다.
+    2. 유지 계기 — `feature-plan-executor` 마무리 단계에 CLAUDE.md 정리 단계 추가(`claude-md-management` 플러그인의 `/revise-claude-md` 또는 동등 단계 — 외부 플러그인이므로 외부 도구 채택 게이트 필요), 분기마다 `/doctor prompt-audit`. Stop hook으로 세션을 검토해 수정 제안하는 패턴은 careerstack이 잡음 때문에 채택하지 않았다.
+    3. drift 점검 — CLAUDE.md에 적힌 스크립트·경로가 실제로 있는지 확인하는 스크립트를 preset 자산으로 제공할지. careerstack이 로컬 CI로 선행 중이므로 그 결과를 보고 판단한다. **careerstack 보고(2026-12-02, 하네스 미검증·브랜치 미병합)**: 코드 스팬 안의 `pnpm <script>`·`pnpm --filter <pkg> <script>`를 루트·`apps/*`·`packages/*`의 package.json scripts와 대조하고(pnpm 내장 명령은 제외), `apps/`·`packages/`·`docs/` 등으로 시작하는 경로가 실제로 있는지 본다(자리표시·HTML 주석은 건너뜀). 의존성 0개·약 130줄·테스트 6건이고 의미가 낡은 것은 못 잡고 존재 여부만 본다. CLAUDE.md 정리 결과는 300자 넘는 줄 9개 → 0개, Architecture 절은 convention·ARCHITECTURE.md를 가리키게 줄였고, 담을/뺄 기준은 맨 위 HTML 주석(토큰 비용 0)에 뒀다. 이 스크립트는 pnpm·monorepo 전제라 스택 중립 preset 자산으로 일반화할 수 있는지가 쟁점이다.
+    4. 템플릿(`shared/templates/CLAUDE.md.project.template`) 존폐 — `/init` 위임으로 어떤 하네스도 참조하지 않는다(폴백 `setup.sh`는 setup 커맨드 안내로 교체함). 지울지, 계약 섹션 스니펫으로 줄일지 정한다.
+    5. 탐색 가이드를 CLAUDE.md로 옮길지 재검토(지금은 preset 슬롯 — CHANGELOG 2026-12-02 ⑥).
+  - 우선순위: 중.
+
+- [ ] **상시 로드 지침 크기 — `project-convention.md`를 paths 한정 rule로 분할할지 검토**
+  - **배경(careerstack 보고, 하네스 미검증)**: 매 세션 자동 로드되는 지침이 약 97KB — `.claude/rules/project-convention.md` 647줄·72KB, `agent-principles.md` 12KB, CLAUDE.md 10KB, `memory-policy.md` 2.5KB. 보고가 인용한 공식 가이드(code.claude.com/docs/en/memory): CLAUDE.md는 파일당 200줄 이하 목표, 일부 영역에만 쓰는 규칙은 `.claude/rules/*.md`의 `paths` frontmatter로 옮기면 매칭 파일을 읽거나 편집할 때만 로드, `@import`로 나눠도 컨텍스트 비용은 줄지 않는다. **착수 시 공식 문서로 재확인한다**(보고 내용을 그대로 근거로 쓰지 않는다).
+  - **후보**: Testing(`**/*.test.*`·`e2e/**`), Payload, UI/Animation, AI 호출, ast-grep 같은 절. 이번 Code Navigation 슬롯 가이드 줄처럼 항상 로드분은 계속 늘 압력이 있다.
+  - **충돌 지점**: `setup-preset-manage`가 단일 `project-convention.md`를 기준으로 diff·selective apply·3-way 스냅샷을 하고, `project-convention.json`의 `presetHash`도 단일 파일 해시다. 분할하면 이 흐름과 훅의 provenance 점검을 다시 설계해야 한다. 구조 슬롯(S1~S8)·Project Decisions처럼 항상 읽혀야 하는 절은 분할 대상이 아니다. paths 한정 rule은 **매칭 파일을 읽은 뒤에야** 로드되므로 첫 탐색·계획 단계에는 닿지 않는 점도 같이 본다.
+  - **판정 기준(착수 전에 고정)**: 분할 이득은 "로드 바이트 감소"가 아니라 "지시 준수가 나빠지지 않으면서 상시 로드가 줄어드는가"다. 바이트 수는 대리지표이므로 careerstack 같은 실프로젝트에서 분할 전후 같은 작업의 준수 여부를 본다.
+  - 우선순위: 중.
 
 - [ ] **컨벤션 preset 확장 (신규 stack)**
   - management 고도화(provenance hash 기반 stale 감지, 플러그인 번들링 버그 수정)는 2026-07-14 완료 — 완료 섹션 참고.

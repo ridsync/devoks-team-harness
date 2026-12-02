@@ -15,6 +15,7 @@ description: devoks setup(setup-project-convention·setup-mcp)이 플러그인 �
 | active convention | `.claude/rules/project-convention.md` | `${CLAUDE_PLUGIN_ROOT}/conventions/<preset>/` | preset에서 출발해 **프로젝트가 커스터마이징** | Steps 1~6 (섹션 단위) |
 | base rules/refs 8종 | `.claude/rules/`·`.claude/refs/` | `${CLAUDE_PLUGIN_ROOT}/rules·refs/` | 원본 사본 | "base 갱신" (파일 단위) |
 | 스택 한정 refs | `.claude/refs/` | `${CLAUDE_PLUGIN_ROOT}/refs/` 중 frontmatter `scope`(쉼표 구분 preset id 목록)에 active preset이 들어 있는 파일(예: `react-web`·`nextjs` → `web-security.md`) | 원본 사본 | "base 갱신" (파일 단위), 전환 시 추가·제거는 5단계 |
+| 프로젝트 `CLAUDE.md` | `.claude/CLAUDE.md` 또는 루트 `CLAUDE.md` | 원본 없음(내장 `/init`·TRD 초안) | **프로젝트 소유** — 계약 항목(실행 명령·민감 파일)만 점검·보강 | "CLAUDE.md 점검·구성" |
 | `chrome-debug.sh` | `~/.devoks/bin/` | `${CLAUDE_PLUGIN_ROOT}/assets/chrome-debug.sh` | 원본 사본 (기본 URL은 `~/.devoks/chrome-debug.url`에 별도) | "~/.devoks 스크립트 갱신" |
 | `metro-mcp.js` | `~/.devoks/mcp/` | devoks-rn 플러그인 `scripts/metro-mcp.js` | 원본 사본 | "~/.devoks 스크립트 갱신" |
 
@@ -32,7 +33,7 @@ SessionStart 훅(`hooks/check-setup-state.sh`)은 위 산출물이 원본과 달
 - 스택 한정 refs 원본: `${CLAUDE_PLUGIN_ROOT}/refs/*.md` 중 frontmatter `scope`(쉼표로 구분한 preset id 목록, 예: `scope: react-web, nextjs`)에 provenance의 `preset`이 들어 있는 파일 → 프로젝트 `.claude/refs/` 같은 이름. `scope`가 없는 refs가 base다. 대상 목록은 매번 **새 원본의 frontmatter에서** 다시 구한다(업데이트로 새로 생긴 스택 한정 ref도 `신규`로 잡히게)
 - 적용 당시 원본 스냅샷(3-way merge base): `.claude/.devoks-base/` — `rules/`·`refs/`(base 8종 + 스택 한정 refs)와 `preset/project-convention.md`. setup·이 스킬이 원본을 반영할 때마다 함께 갱신한다. `.claude/rules/`와 같은 git 추적 정책을 따른다(팀이 rules를 커밋하면 스냅샷도 커밋)
 - 버전별 변경 사유: `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md`
-- 프로젝트 사실 SSOT: `.claude/CLAUDE.md`
+- 프로젝트 사실 SSOT: `.claude/CLAUDE.md` 또는 루트 `CLAUDE.md`(둘 다 로드되며 있는 쪽을 따른다)
 
 ---
 
@@ -48,6 +49,7 @@ SessionStart 훅(`hooks/check-setup-state.sh`)은 위 산출물이 원본과 달
 - devoks-core 업데이트 후 base rules/refs 8종 + 스택 한정 refs 갱신 (아래 "base 갱신" 절)
 - devoks-core·devoks-rn 업데이트 후 `~/.devoks` 스크립트 갱신 (아래 "~/.devoks 스크립트 갱신" 절)
 - Project Decisions 구조 슬롯(S1~S8)이 없거나 비어 있는 기존 convention의 슬롯 확정 (5단계)
+- 프로젝트 `CLAUDE.md`가 없거나 계약 항목(실행 명령·민감 파일)이 비어 있을 때 생성·보강 (아래 "CLAUDE.md 점검·구성" 절)
 
 ---
 
@@ -220,6 +222,17 @@ devoks-core 2.1.0 이전에 setup했거나 provenance(`.claude/project-conventio
 2. **CHANGELOG 대조** — 사본과 새 원본의 차이 줄을 CHANGELOG의 과거 항목과 대조해 "upstream 원본의 잔재"와 "로컬 커스터마이징"을 구분한다. 예: 1.1.4에서 삭제된 `workflow.md` APK 섹션이나 `agent-principles.md`의 `(auth, brew, sensor-ingest)` 예시가 사본에 남아 있다면 로컬 커스터마이징이 아니라 upstream 잔재다. 어느 쪽인지 판정할 수 없는 줄은 그렇다고 표시한다(추측으로 분류하지 않는다).
 3. **추정 기준을 스냅샷으로 써서** 위 1~5단계를 그대로 진행한다. 캐시에 쓸 만한 버전이 없으면 2단계 판정만 근거로 파일별 반영 여부를 확인받는다.
 4. provenance가 없었으면 preset을 사용자에게 확인받아 `.claude/project-convention.json`을 생성한다(`managedBy`: `devoks-core:setup-preset-manage`, `mode`: `base-merge`). preset 원본 스냅샷도 함께 기록한다 — `project-convention.md` 자체는 이 절에서 바꾸지 않는다.
+
+---
+
+## CLAUDE.md 점검·구성
+
+프로젝트 `CLAUDE.md`는 원본 사본이 아니라 **프로젝트 소유 파일**이라 3-way 병합 대상이 아니다. 절차는 `${CLAUDE_PLUGIN_ROOT}/commands/setup-project-convention.md` **9단계(프로젝트 CLAUDE.md 확인·구성)가 SSOT**이므로 그 단계를 읽고 같은 방식으로 수행한다 — 위치 확인(두 곳), 내장 `/init` 위임 또는 그린필드 TRD 초안, 계약 항목 점검, convention과의 충돌 점검. 여기서는 **다시 들어오는 경우**만 정한다.
+
+- **그린필드에서 건너뛰었다가 코드가 생긴 경우** — 사실 칸(스택·실행 명령·구조 요약)이 없거나 placeholder로 남아 있으면 9단계 2번을 브라운필드 기준으로 다시 제안한다(`init` 위임). 이미 내용이 있는 파일은 덮어쓰지 않는다.
+- **스택 전환 뒤** — 위 stack drift 점검(Steps 4·5)과 같은 시점에 계약 항목의 실행 명령이 새 스택과 맞는지 함께 본다.
+- **"점검" 요청** — 계약 항목 존재 여부와 convention과의 충돌만 보고한다. 수정은 사용자 확인 뒤에 한다.
+- 이 절은 SessionStart 훅이 "CLAUDE.md 없음"을 안내했을 때의 진입점이기도 하다. 훅은 안내만 하고 직접 만들지 않는다.
 
 ---
 

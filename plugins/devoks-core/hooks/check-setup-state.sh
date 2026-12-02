@@ -304,6 +304,13 @@ if [[ -n "$_nav" ]]; then
   fi
 fi
 
+# 프로젝트 CLAUDE.md — 하네스 소비자(refs/workflow·orchestration·Web Vitals 진단 등)가 읽는 실행 명령·민감 파일의
+# 자리다. setup을 거친 프로젝트에 소스가 있는데 파일이 없을 때만 알린다. 코드가 없는 그린필드는 채울 사실이
+# 없어 오탐이 되므로 has_source_files 가드를 쓴다(코드가 생기면 다음 세션에 자가치유). 위치는 두 곳 모두 유효하다.
+if project_convention_ready && [[ ! -f "$CLAUDE_DIR/CLAUDE.md" && ! -f "$PROJECT_DIR/CLAUDE.md" ]] && has_source_files; then
+  add_missing_project '- CLAUDE.md: .claude/CLAUDE.md(또는 루트 CLAUDE.md)가 없어 하네스가 읽을 실행 명령·민감 파일이 없습니다. /devoks-core:setup-project-convention 9단계(내장 /init 위임)로 만드세요.'
+fi
+
 if ! base_rules_ready || ! refs_ready || ! project_convention_ready; then
   add_setup_step '1. /devoks-core:setup-mcp — 권장 MCP 서버·의존성 설치/초기화'
   add_setup_step '2. /devoks-core:setup-project-convention — base rules/refs 적용 + stack preset 선택'

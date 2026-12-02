@@ -390,8 +390,8 @@ echo "[4/4] CLAUDE.md 확인..."
 
 if [[ ! -f "$CLAUDE_DIR/CLAUDE.md" ]]; then
   echo "  ⚠  $CLAUDE_DIR/CLAUDE.md 가 없습니다."
-  echo "     템플릿을 복사해 커스터마이징하세요:"
-  echo "     cp '$SCRIPT_DIR/shared/templates/CLAUDE.md.project.template' '$CLAUDE_DIR/CLAUDE.md'"
+  echo "     Claude에서 /setup-project-convention 을 실행하면 9단계에서 내장 /init으로 만들 수 있습니다."
+  echo "     (루트 CLAUDE.md가 있으면 그것도 유효합니다.)"
 else
   echo "  ✓  CLAUDE.md 존재 확인"
 fi

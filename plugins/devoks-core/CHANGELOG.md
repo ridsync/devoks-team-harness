@@ -13,6 +13,19 @@
 
 ---
 
+## 2.19.0 — 2026-12-02
+
+### 복사 산출물
+- 변경 없음 — base·preset·스크립트는 그대로다.
+
+### 동작 변경 (자동 갱신)
+- `commands/setup-project-convention.md`: **9단계 "프로젝트 CLAUDE.md 확인·구성"** 추가. 위치는 `.claude/CLAUDE.md`와 루트 `CLAUDE.md`를 둘 다 본다(둘 다 로드된다). 파일이 없으면 코드가 있는 프로젝트는 내장 `/init` 실행을 제안(위임)하고, 그린필드는 TRD 초안(없으면 건너뜀)으로 사실 칸을 만든다. 만든 뒤·기존 파일에는 하네스가 읽는 계약 항목(실행 명령·민감 파일)이 내용 있게 있는지 점검해 누락분만 섹션 단위로 추가 제안하고, project-convention과의 충돌을 알린다. 기존 9단계 후속 안내는 10단계가 됐다. 일반 설치 경로에는 CLAUDE.md를 만드는 절차가 없었다(템플릿은 폴백 `setup.sh`가 `cp` 명령을 출력만 했다).
+- `skills/setup-preset-manage`: **"CLAUDE.md 점검·구성" 절**과 Overview 표 행 추가 — 절차는 위 9단계를 SSOT로 참조하고, 그린필드에서 건너뛴 뒤 코드가 생긴 경우·스택 전환 뒤·점검 요청의 재진입만 정한다.
+- `hooks/check-setup-state.sh`: setup을 거친 프로젝트에 소스가 있는데 CLAUDE.md가 두 위치 어디에도 없으면 한 줄 안내한다(코드가 없는 그린필드는 안내하지 않는다).
+
+### 적용 방법
+- 이미 setup한 프로젝트는 CLAUDE.md가 있으면 영향이 없다. 없으면 SessionStart 훅이 안내하므로 `/devoks-core:setup-project-convention` 9단계 또는 `setup-preset-manage`의 "CLAUDE.md 점검·구성"으로 만든다.
+
 ## 2.18.0 — 2026-12-02
 
 ### 복사 산출물

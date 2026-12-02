@@ -9,6 +9,14 @@
 
 ---
 
+## **프로젝트 CLAUDE.md 구성 단계 신설 — `setup-project-convention` 9단계(내장 `/init` 위임)** (2026-12-02, `devoks-core` `2.18.0 → 2.19.0`)
+- 배경: 코드 탐색 가이드를 CLAUDE.md에 둘 수 없었던 이유를 추적하다 일반 설치 경로에 `.claude/CLAUDE.md`를 만드는 절차가 없음을 확인했다. 템플릿(`shared/templates`)은 폴백 `setup.sh`가 `cp` 명령을 출력만 했고 설치된 프로젝트에서는 접근도 안 된다. 반면 `refs/workflow`·`devoks-sdlc-orchestration` 파이프라인·`browser-devtools` Web Vitals 진단이 `CLAUDE.md > Commands`를, `refs/web-security`가 민감 파일을 읽는다 — 생산 경로 없이 소비만 있었다. careerstack 세션도 같은 공백을 독립적으로 보고했다(셋업 때 에이전트가 직접 작성, 이후 기능 커밋마다 덧붙이기만 함).
+- 반영(devoks-core 2.19.0): 9단계 신설 — 위치 두 곳 확인, 내장 `/init` 위임(그린필드는 TRD 초안, 없으면 건너뜀), 계약 항목(실행 명령·민감 파일) 점검과 누락분 섹션 단위 추가 제안, convention과의 충돌 점검. `setup-preset-manage`에 재진입 절(그린필드 후속·스택 전환·점검), SessionStart 훅에 CLAUDE.md 부재 안내(소스가 있을 때만), `setup.sh` 안내를 setup 커맨드로 교체. 상세는 `plugins/devoks-core/CHANGELOG.md` 2.19.0.
+- 사용자 결정(2026-12-02): 사실 칸은 **내장 `/init`에 위임**, SSOT 경계는 **현행 유지 + 충돌 점검**(이중 기재 허용, 어긋남만 알림), 그린필드는 **TRD 초안·없으면 건너뜀·이후 `setup-preset-manage`가 관리**. 브랜치는 직전 PR 위에 스택.
+- 근거(공식 문서, 2026-12-02 확인): `/init`은 기존 CLAUDE.md를 덮어쓰지 않고 개선을 제안하며 코드베이스에서 빌드·테스트 명령과 컨벤션을 뽑아 만든다. `CLAUDE.md`와 `.claude/CLAUDE.md` 둘 다 세션 시작 때 로드된다(code.claude.com/docs/en/memory, /commands). **신규 생성 위치는 문서에 명시돼 있지 않아 가정하지 않고** 실행 뒤 두 위치를 다시 확인하도록 했다.
+- 검증: `claude plugin validate ./plugins/devoks-core --strict`, 훅 스모크 5종(CLAUDE.md 없음 / `.claude/` 안 / 루트 / 소스 없는 그린필드 / setup 미완료) — 없을 때만 안내하고 그린필드·setup 미완료·어느 위치든 있으면 침묵. 동적 eval과 실제 `/init` 연동 실행은 하지 않았다(`init` 스킬 호출은 setup 본문의 지시이고 설치본은 재설치 전까지 미반영).
+- 의도적 미반영: ① **템플릿(`shared/templates/CLAUDE.md.project.template`)은 그대로 둔다** — `/init` 위임으로 어떤 하네스도 참조하지 않게 됐지만 존폐는 별건(ROADMAP 「CLAUDE.md 유지 계기·기준」) ② 유지 계기·담을/뺄 기준·drift 점검 스크립트는 careerstack의 제안을 ROADMAP에 옮기고 구현하지 않았다 ③ convention을 paths 한정 rule로 분할하자는 제안은 별도 ROADMAP 항목으로 올렸다(공식 가이드 재확인과 `setup-preset-manage`·provenance 재설계가 선행) ④ 탐색 가이드를 CLAUDE.md로 옮기는 재검토는 이 단계가 배포·사용된 뒤로 미뤘다.
+
 ## **코드 탐색 도구 opt-in 전환 — 탐색 기준 ref·Code Navigation 슬롯·훅 헬스 체크 + context-mode 잔재 정리** (2026-12-02, `devoks-core` `2.17.0 → 2.18.0`, `devoks-sdlc` `3.34.0 → 3.34.1`)
 - 배경: careerstack 세션이 코드 탐색 도구를 실측해 도입 가이드를 요청했다(TypeScript 모노레포, 샘플 1회). LSP는 rg 대비 토큰이 줄지 않았고(+6%) 문자열·목 참조를 놓쳤으며, ast-grep은 rg가 오탐하는 구조 패턴에서 정확했다. CodeGraph·Serena는 미실측. 하네스 점검에서 세 가지가 드러났다: ① 탐색 도구 사용 가이드가 `shared/templates/CLAUDE.md.project.template`에만 있어 설치된 프로젝트에 도달하지 않고, 내용도 "CodeGraph 우선 고려"로 합의 정책(기본 rg, 나머지는 실측 후)과 반대 ② SessionStart 훅이 소스가 있는 모든 프로젝트에 serena·codegraph 초기화를 안내해 도입을 기본값으로 가정 ③ rg·LSP는 하네스 어디에도 없고, devoks-sdlc가 serena·codegraph를 "필수"로 적었지만 어떤 스킬·에이전트도 그 도구를 호출하지 않았다(`mcp__codegraph`·`mcp__plugin_serena` 참조는 setup-mcp prefix 표뿐).
 - 반영:
