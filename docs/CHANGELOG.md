@@ -9,6 +9,12 @@
 
 ---
 
+## **훅 LSP 실행 점검 제거(오탐) — `/code-review` 지적 반영** (2026-12-02, `devoks-core` 3.0.0에 포함)
+- 배경: 같은 날 코드 탐색 opt-in 작업(`devoks-core` 2.18.0 절)에서 SessionStart 훅이 채택한 LSP 서버를 `<바이너리> --version`으로 실행 점검하도록 넣었다. `/code-review`(medium)가 "`--version`이 없는 서버는 정상인데도 고장으로 오탐한다"고 지적했고(important), 로컬 실측으로 확인했다 — `typescript-language-server`·`clangd`는 exit 0이지만 `sourcekit-lsp`는 `Unknown option '--version'`으로 exit 64. 이 점검이 노린 "요구 Node 버전이 낮아 서버가 실패"하는 경우에 `--version`이 실제로 실패하는지도 검증하지 못한 가정이었다.
+- 반영: LSP 실행 점검(`runs_ok`)을 제거하고 PATH 존재 확인만 남겼다(LSP마다 최대 2초 지연도 해소). 같은 리뷰의 보완 두 건도 함께 처리했다 — 슬롯 첫 줄 인식 완화(들여쓰기·`*` 글머리), `adopted:` 값을 첫 ` / `까지로 잘라 경로형 토큰 보존. preset 6곳의 구분자 설명, `setup-project-harness` 8단계 문구, `refs/code-navigation.md` §6의 `--version` 안내를 맞췄다. 상세는 `plugins/devoks-core/CHANGELOG.md` 3.0.0.
+- 정정 범위: 2026-12-02 「코드 탐색 도구 opt-in 전환」 항목의 검증 문구("실행 실패 LSP 감지")와 core CHANGELOG 2.18.0의 "PATH·`--version`" 표현은 이 항목에서 철회된다. 2.18.0은 미배포 상태라 core CHANGELOG의 해당 줄은 사실대로 고쳤지만, 이 파일의 기존 항목은 이력이므로 고치지 않았다.
+- 검증: `claude plugin validate ./plugins/devoks-core --strict`, 훅 구문, 훅 스모크(슬롯 없음·placeholder·정상 LSP `sourcekit-lsp`·PATH 없는 LSP·경로형 토큰·`*` 글머리·들여쓰기). 리뷰의 나머지 지적 — 미채택 프로젝트 경고 소실(의도된 결정), 신규 base 안내(정상 동작 확인) — 은 수정하지 않았다.
+
 ## **setup 커맨드·스킬 개명 — `setup-project-harness`·`maintain-project-harness`** (2026-12-02, `devoks-core` `2.19.0 → 3.0.0`, `devoks-sdlc` `3.34.1 → 3.34.2`)
 - 배경: `setup-project-convention`이 base rules/refs·preset·구조 슬롯·코드 탐색 도구·CLAUDE.md까지 다루는 "프로젝트 하네스 세팅"이 됐고, `setup-preset-manage`는 preset이 5개 산출물 중 1개인 "업데이트 뒤 점검·갱신"이라 옛 이름이 범위를 담지 못했다. `setup-mcp`와도 짝을 이루지 못했다.
 - 반영: 커맨드를 `setup-project-harness`, 스킬을 `maintain-project-harness`로 변경(사용자 선택 — 후보 비교에서 `init-*`는 내장 `/init`과, `setup-update`는 `/plugin update`와 혼동돼 배제, `sync`는 자동 덮어쓰기 오해로 `maintain` 선택). 파일·디렉터리를 `git mv`하고 23개 파일의 참조를 치환했다 — 훅 메시지, README 양본, `setup.sh`, `setup-mcp.md`, `conventions/README.md`, `mcp-setup-guide`, ROADMAP, `devoks-sdlc` 스킬 7곳(`product-trd-author`·`workflow-map`·`new-smoke-test-draft`·`feature-plan-author`·`feature-workflow-runner`)과 `product-trd-author` evals·`TRD.template.md`, `/.claude/rules/project-convention.md`, `workflow-checklist.md`. 제목·description을 새 범위에 맞췄고(스킬 트리거에 `CLAUDE.md 점검` 추가), 받침이 바뀐 이름 뒤의 한국어 조사를 교정했다(`convention으로` → `harness로`). 상세는 `plugins/devoks-core/CHANGELOG.md` 3.0.0.

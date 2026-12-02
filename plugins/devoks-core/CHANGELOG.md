@@ -19,7 +19,13 @@
 - 커맨드 `setup-project-convention` → **`setup-project-harness`**, 스킬 `setup-preset-manage` → **`maintain-project-harness`**. 호출 이름이 바뀌므로 옛 이름으로 호출하던 지침·문서는 새 이름으로 바꾼다. 이유: 앞의 것은 base rules/refs·preset·구조 슬롯·코드 탐색 도구·CLAUDE.md까지 다루는 "프로젝트 하네스 세팅"이 됐고, 뒤의 것은 preset이 5개 산출물 중 1개인 "업데이트 뒤 산출물 점검·갱신"이라 옛 이름이 범위를 담지 못했다. `init-*`는 내장 `/init`과, `setup-update`는 `/plugin update`와 혼동돼 배제했고, `sync`는 "자동 덮어쓰기"로 읽혀 중립적인 `maintain`을 택했다(원칙은 diff → 확인 → 적용 그대로).
 - `.claude/rules/project-convention.md`·`.claude/project-convention.json` 파일명과 구조는 **변하지 않는다.** provenance `managedBy`의 신규 값은 새 이름이지만 기존 값은 그대로 두며, 이 값을 읽는 코드는 없다(정보성).
 
+### 동작 변경 — 훅 LSP 점검 오탐 수정 (2.18.0 점검의 정정)
+- `hooks/check-setup-state.sh`: **LSP 서버 `--version` 실행 점검을 제거**하고 PATH 존재 확인만 남겼다. `--version`을 지원하지 않는 서버가 있어(`sourcekit-lsp`는 `Unknown option '--version'`, exit 64) 정상 서버를 매 세션 "실행 실패"로 오탐했다. 이 점검이 노린 Node 버전 함정은 `refs/code-navigation.md` §6이 안내한다. 부수 효과로 LSP마다 최대 2초씩 세션 시작을 지연시키던 문제도 사라졌다.
+- 같은 훅: 슬롯 첫 줄 인식을 완화했다(들여쓰기와 `-`·`*` 글머리 허용 — 형식이 조금 달라 점검이 조용히 꺼지는 경우를 줄임). `adopted:` 값은 첫 ` / `(앞뒤 공백 포함)까지로 자른다 — 이전에는 첫 `/`에서 잘라 `lsp:/opt/bin/x` 같은 경로형 토큰이 깨졌다.
+
 ### 복사 산출물
+- `conventions/*/project-convention.md`(6종) › Project Decisions › Code Navigation 슬롯: 변경 — 값 구분자 설명을 "`/`로 구분, 목록 안에서는 `/` 금지"에서 "` / `(앞뒤 공백 포함)로 구분, 경로형 토큰의 `/`는 허용"으로 바꿨다(위 훅 변경과 짝). 슬롯을 `미확정`으로 둔 프로젝트는 영향이 없고, 이미 채운 프로젝트는 값 형식(` / `)이 그대로여서 고칠 필요가 없다.
+- `refs/code-navigation.md` › §6: 변경 — "`--version`을 직접 실행해 본다"를 서버마다 지원이 다르다는 설명으로 바로잡았다.
 - `assets/chrome-debug.sh` › 헤더 주석: 변경 — 참조하는 스킬 이름만 `devoks-core:maintain-project-harness`로 바꿨다(동작 불변). 바이트가 달라지므로 SessionStart 훅이 `~/.devoks/bin/chrome-debug.sh` 갱신을 안내한다 — 주석만 바뀐 것이라 거부해도 된다.
 - `conventions/react-web/project-convention.md` › 서문(Next.js 전환 안내): 변경 — 참조하는 스킬 이름만 바꿨다(동작·슬롯 불변). react-web preset을 쓰는 프로젝트만 해당하며 거부해도 된다.
 
@@ -50,7 +56,7 @@
 - `conventions/README.md`는 플러그인 내부 문서라 복사 산출물이 아니다(공통 골격에 슬롯 추가 명시).
 
 ### 동작 변경 (자동 갱신)
-- `hooks/check-setup-state.sh`: **serena·codegraph를 opt-in으로 전환** — 미설치·미초기화 경고를 슬롯 `adopted:`에 채택된 프로젝트에서만 낸다(이전에는 소스가 있는 모든 프로젝트에 매 세션 초기화를 안내했다). 채택 도구에 한해 헬스 체크를 추가했다: rg·ast-grep 바이너리, `lsp:<바이너리>`의 PATH·`--version` 실행 가능 여부(요구 Node 버전이 PATH 기본 node보다 높은 경우를 잡는다). 미채택·미확정이면 침묵한다. `BASE_FILES`에 `refs/code-navigation.md`를 추가했다(`refs_ready()`는 "설치 완료" 최소 집합이라 그대로 — 넣으면 이미 setup한 모든 프로젝트가 "setup 필요"로 오탐된다. 신규 base는 "base 갱신 권장" 경로가 맡는다).
+- `hooks/check-setup-state.sh`: **serena·codegraph를 opt-in으로 전환** — 미설치·미초기화 경고를 슬롯 `adopted:`에 채택된 프로젝트에서만 낸다(이전에는 소스가 있는 모든 프로젝트에 매 세션 초기화를 안내했다). 채택 도구에 한해 헬스 체크를 추가했다: rg·ast-grep 바이너리와 `lsp:<바이너리>`의 PATH 존재(실행 가능 여부까지 보는 점검은 3.0.0에서 제거 — 아래 참고). 미채택·미확정이면 침묵한다. `BASE_FILES`에 `refs/code-navigation.md`를 추가했다(`refs_ready()`는 "설치 완료" 최소 집합이라 그대로 — 넣으면 이미 setup한 모든 프로젝트가 "setup 필요"로 오탐된다. 신규 base는 "base 갱신 권장" 경로가 맡는다).
 - `commands/setup-project-convention.md`: **8단계 "코드 탐색 도구 확정"** 추가(기본 rg·ast-grep, 후보마다 지금 실측/나중에/미도입, serena·codegraph는 실측 뒤에만 채택, 슬롯 가이드 줄 작성). 판정 단서·실측 절차·환경 함정은 ref를 가리킨다. 기존 8단계 후속 안내는 9단계가 됐다. base 7종 표기를 8종으로 바꿨다.
 - `commands/setup-mcp.md`: serena·codegraph를 "권장/선택"에서 **채택 시에만**으로 낮췄다(user scope 설치는 미채택 프로젝트에도 도구를 노출한다). ast-grep 단계 설명에 rg 기본과 탐색 기준 참조를 추가했다.
 - `skills/setup-preset-manage`: base 7종 표기를 8종으로, 목록에 `code-navigation.md`를 추가했다.

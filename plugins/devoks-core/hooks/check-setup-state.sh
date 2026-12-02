@@ -72,33 +72,20 @@ has_source_files() {
 }
 
 # 코드 탐색 도구 채택 목록 — Project Decisions "Code Navigation" 슬롯의 `adopted:` 값
-# (쉼표 목록, 첫 `/` 앞까지, 소문자·공백 제거). 슬롯이 없거나 `미확정`이거나 템플릿
+# (쉼표 목록, 첫 ` / `(앞뒤 공백 포함) 앞까지, 소문자·공백 제거 — 목록 안의 경로형 토큰 `lsp:/opt/bin/x`는 보존). 슬롯이 없거나 `미확정`이거나 템플릿
 # placeholder(`[adopted: ...`처럼 `[`로 시작)면 빈 값 = 기본 도구만 쓰는 상태라 점검할 것이 없다.
 # 라벨 바로 뒤에서만 매치하므로 placeholder 안의 `adopted:` 문자열에는 반응하지 않는다.
 nav_adopted() {
   local f="$CLAUDE_DIR/rules/project-convention.md" line
   [[ -f "$f" ]] || return 0
-  line="$(grep -m1 -E '^- \*\*Code Navigation:\*\*[[:space:]]+adopted:' "$f" 2>/dev/null)" || return 0
+  line="$(grep -m1 -E '^[[:space:]]*[-*][[:space:]]+\*\*Code Navigation:\*\*[[:space:]]+adopted:' "$f" 2>/dev/null)" || return 0
   line="${line#*adopted:}"
-  line="${line%%/*}"
+  line="${line%% / *}"
   line="${line//[[:space:]]/}"
   printf '%s' "$line" | tr 'A-Z' 'a-z'
 }
 
 nav_has() { [[ ",${_nav}," == *",$1,"* ]]; }
-
-# 도구 실행 가능 여부 — 바이너리가 있어도 요구 Node 버전이 PATH 기본 node보다 높으면
-# `--version`에서 실패한다(Claude 프로세스 PATH 기준이라 이 훅에서 보는 값이 곧 실제 값이다).
-# 서버가 `--version`에도 매달릴 수 있어 2초 안에 안 끝나면 정상으로 본다(판정 불가 ≠ 고장).
-runs_ok() {
-  "$1" --version </dev/null >/dev/null 2>&1 &
-  local pid=$! i=0
-  while kill -0 "$pid" 2>/dev/null; do
-    if (( i++ >= 20 )); then kill "$pid" 2>/dev/null; return 0; fi
-    sleep 0.1
-  done
-  wait "$pid"
-}
 
 base_rules_ready() {
   is_project_dir || return 0
@@ -272,14 +259,14 @@ if [[ -n "$_nav" ]]; then
     add_missing_project '- ast-grep: 코드 탐색 슬롯에 채택됐지만 PATH에 없습니다. 설치: brew install ast-grep'
 
   # LSP 토큰은 `lsp:<서버 바이너리>` 형식 — 언어마다 바이너리가 달라 슬롯이 이름을 들고 있어야 한다.
+  # PATH 존재만 본다: `--version`으로 실행 가능 여부까지 보려 했으나 그 옵션이 없는 서버가 있고
+  # (sourcekit-lsp는 `--version`이 exit 64로 끝난다) 정상 서버를 고장으로 오탐한다. Node 버전 함정은 문서가 맡는다.
   IFS=',' read -r -a _nav_items <<< "$_nav"
   for _t in "${_nav_items[@]}"; do
     [[ "$_t" == lsp:* ]] || continue
     _bin="${_t#lsp:}"
     if ! command -v "$_bin" >/dev/null 2>&1; then
       add_missing_project "- LSP 서버 ${_bin}: 코드 탐색 슬롯에 채택됐지만 PATH에 없습니다. Claude 프로세스 PATH에 있어야 합니다 (상세: .claude/refs/code-navigation.md §6)."
-    elif ! runs_ok "$_bin"; then
-      add_missing_project "- LSP 서버 ${_bin}: 실행에 실패합니다(\`${_bin} --version\`). 요구 Node 버전과 PATH의 node를 확인하세요 (상세: .claude/refs/code-navigation.md §6)."
     fi
   done
 

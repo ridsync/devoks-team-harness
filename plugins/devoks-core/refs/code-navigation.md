@@ -51,7 +51,7 @@ description: "코드 탐색 가이드 — 권장 도구·작업별 고려 기준
 ## 6. 설치·환경 함정
 
 - **LSP는 플러그인 + 서버 바이너리 두 가지가 필요하다.** 언어별 공식 플러그인이 `claude-plugins-official`에 있다(예: `typescript-lsp`, `pyright-lsp`, `kotlin-lsp`, `swift-lsp`). TypeScript라면 `/plugin install typescript-lsp@claude-plugins-official`에 더해 서버를 전역 설치한다(`npm install -g typescript-language-server typescript`, 출처: 플러그인 README). 슬롯에는 `lsp:typescript-language-server`처럼 서버 바이너리 이름으로 적는다.
-- **LSP 서버 바이너리**는 Claude 프로세스의 PATH에 있어야 한다. 서버가 요구하는 Node 버전이 PATH 기본 `node`보다 높으면 실행이 실패한다(`Executable not found` 류). Node를 명시하는 래퍼를 PATH에 두어 해결한다. 확인은 서버의 `--version`을 직접 실행해 본다.
+- **LSP 서버 바이너리**는 Claude 프로세스의 PATH에 있어야 한다. 서버가 요구하는 Node 버전이 PATH 기본 `node`보다 높으면 실행이 실패한다(`Executable not found` 류). Node를 명시하는 래퍼를 PATH에 두어 해결한다. 확인은 서버를 직접 실행해 본다 — `--version`은 서버마다 지원이 달라(예: `sourcekit-lsp`는 `--version`이 오류로 끝나지만 정상이다) 도움말이나 해당 서버의 문서화된 실행 방법으로 본다.
 - 플러그인 설치 뒤에는 `/reload-plugins`가 필요하다.
 - JS/TS는 `tsconfig.json`·`jsconfig.json`이 없으면 참조 추적이 **에러 없이 빈 결과**를 돌려준다(Serena·LSP 공통). monorepo면 실제 소스 패키지 루트에 둔다.
 - CodeGraph는 프로젝트별 `codegraph init`, Serena는 `activate_project`로 초기화해야 한다.
