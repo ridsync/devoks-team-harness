@@ -99,7 +99,7 @@ S4에서 추출한 항목을 카테고리별로 정렬하고 아래 **체크리�
 docs/workspace/checklists/<feature-name>.md
 ```
 
-- `<feature-name>` 은 `$ARGUMENTS`의 요구사항문서를 확인하고 적절한 {feature-name}-{date} 형식으로 작성한다.
+- `<feature-name>` 은 `$ARGUMENTS`의 요구사항문서를 확인하고 적절한 {date}-{feature-name} 형식으로 작성한다.
 - `docs/workspace/checklists/` 디렉토리가 없으면 생성한다.
 - 파일이 이미 존재하면 덮어쓰기 전 사용자에게 한 줄 확인한다.
 

@@ -25,7 +25,7 @@ docs/
 문서·리소스의 기본 저장 위치와 디렉토리 레이아웃(고정):
 
 ```
-docs/workspace/{feature-name}-{date}/
+docs/workspace/{date}-{feature-name}/
 ├─ FRD.draft.md     # 본문으로 받은 초안 원문 보존(있을 때)
 ├─ FRD.md           # 정련 FRD
 ├─ PLAN.md          # 작업 분해
@@ -35,10 +35,10 @@ docs/workspace/{feature-name}-{date}/
 └─ results/         # captures/·verification/에 속하지 않는 최종 생성물
 ```
 
-- **디렉토리명** — 항상 `{feature-name}-{date}` 형식(하이픈 구분). 임의 변형 금지.
+- **디렉토리명** — 항상 `{date}-{feature-name}` 형식(하이픈 구분, **날짜가 앞**). 임의 변형 금지. 날짜를 앞에 두는 이유: `ls`·탐색기의 이름순 정렬이 곧 작업 시간순이라 작업 내역을 순서대로 훑을 수 있다.
 - `{feature-name}` — FRD의 feature-slug(**kebab-case**). 초안에서 정해지지 않았으면 Goal로부터 짧게 만들고 1회 확인한다.
 - `{date}` — 오늘 날짜 **`yyyyMMdd`** (8자리, 예 `20260609`). 실행 시 `date +%Y%m%d` 로 구한다(추측 금지).
-- 예: `docs/workspace/saved-filter-views-20260605/`
+- 예: `docs/workspace/20260605-saved-filter-views/`
 - `out` 인자가 주어지면 그 경로가 이 기본값을 덮어쓴다(이 경우에도 위 파일/`assets/`·`captures/`·`verification/`·`results/` 레이아웃은 동일하게 유지).
 
 ## 워크스페이스에 두는 것 (문서·리소스)
@@ -70,4 +70,5 @@ docs/workspace/{feature-name}-{date}/
 
 - 이미 워크스페이스가 있으면(같은 feature-name) 새로 만들지 말고 그 디렉터리를 이어서 쓴다.
 - executor가 PLAN 경로를 못 받으면, 가장 최근 `docs/workspace/*/PLAN.md` 를 후보로 제시하고 확인한다.
+- **이전 이름 형식 호환** — `docs/workspace/`에 `{feature-name}-{date}`(날짜가 뒤) 형식의 기존 디렉토리가 있으면(이름 형식 변경 전 생성분) 같은 feature-name의 FRD/PLAN 후보로 함께 제시하고, 그대로 이어서 쓸지 `{date}-{feature-name}`으로 이름을 바꿀지 확인한다(자동 이름 변경 금지 — 다른 문서의 경로 참조가 깨질 수 있다).
 - **이전 기본값 호환** — `docs/workspace/`에 후보가 없고 `.claude/workspace/*/`(3.16.0 이전 기본 경로)에 같은 feature-name이나 FRD/PLAN이 있으면, 그 경로를 후보로 함께 제시하고 이어서 쓸지 `docs/workspace/`로 옮길지 확인한다(자동 이동 금지).

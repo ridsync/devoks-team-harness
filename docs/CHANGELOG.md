@@ -9,6 +9,15 @@
 
 ---
 
+## **workspace 디렉토리명을 날짜 앞 형식으로 변경 — `{date}-{feature-name}`** (2026-12-03, `devoks-sdlc` `3.34.2 → 3.35.0`, `devoks-browser` `2.1.0 → 2.1.1`, `devoks-rn` `1.1.4 → 1.1.5`)
+- 배경: 기본 워크스페이스가 `docs/workspace/{feature-name}-{date}/`라 목록에서 기능명 순으로 정렬돼 작업 순서를 읽기 어려웠다. 날짜를 앞에 두면 이름순 정렬이 곧 작업 시간순이 된다(사용자 요청).
+- 반영: SSOT `feature-workflow-runner/references/output-location.md`의 형식·예시를 `{date}-{feature-name}`(예 `20260605-saved-filter-views`)으로 바꾸고 근거를 적었다. 같은 문자열을 쓰던 sdlc 스킬·에이전트(`feature-workflow-runner`·`feature-frd-author`·`feature-plan-author`·`acceptance-test-runner`), browser 3곳+에이전트, rn 스크린샷 경로를 치환하고 evals·예시 경로(`20261021-experiment-list` 등)도 맞췄다. 재진입 절에 **이전 이름 형식 호환** 문구를 추가했다 — 날짜가 뒤인 기존 디렉토리는 후보로 제시하고 이어 쓸지 이름을 바꿀지 확인하며 자동 변경은 하지 않는다(다른 문서의 경로 참조가 깨질 수 있음).
+- 영향: 기본 경로 변경이지만 `out` 인자로 덮어쓸 수 있고 기존 디렉토리는 호환 처리돼 sdlc는 **minor**, 경로 문자열만 바뀐 browser·rn은 patch. devoks-core는 형식 언급이 없어 비대상.
+- 검증: `claude plugin validate --strict`(3개 플러그인), evals.json 파싱, 옛 형식 잔존 grep(CHANGELOG·ROADMAP의 `.claude/workspace/` 이력 제외 0건). 동적 eval은 실행하지 않았다.
+- 의도적 미반영: ① 이 저장소 자신의 `.claude/workspace/tool-usage-audit-20260918/`와 CHANGELOG 과거 항목의 옛 형식은 이력·별개 경로라 유지 ② 대상 프로젝트의 기존 workspace 디렉토리 일괄 이름 변경은 하지 않는다.
+
+---
+
 ## **CLAUDE.md 정본 위치를 `.claude/`로 통일 — `/init` 생성 파일 이동 단계 + 헤드리스 라이브 검증** (2026-12-02, `devoks-core` `3.0.0 → 3.1.0`)
 - 배경: 3.0.0 푸시 뒤 로컬 플러그인으로 헤드리스 라이브 검증을 했다(설치본 갱신 전). 새 이름 등록·옛 이름 소멸, 훅의 실제 주입(CLAUDE.md 안내·base 갱신 안내·opt-in), 상시 로드되는 Code Navigation 슬롯, `setup-project-harness` 9단계, `maintain-project-harness` 자연어 트리거, `/init` 호출(사용자 입력·에이전트의 Skill 호출 모두)이 설계대로 동작함을 확인했다. 그 과정에서 **`/init`이 새 파일을 루트 `CLAUDE.md`에 만든다**는 사실(공식 문서에 없던 부분)이 드러났다. 반면 하네스 문서는 `.claude/CLAUDE.md`를 사실상 유일한 위치처럼 적은 곳이 32곳(루트 병기는 7곳)이었다.
 - 반영(사용자 결정 — 이동 + 기존 루트 파일은 제안만): 정본을 `.claude/CLAUDE.md`로 하고 9단계에 이동 단계를 넣었다. 심볼릭링크는 기각했다. 실측 근거: ① `.claude/CLAUDE.md`만 있는 프로젝트에서 `/init`은 기존 파일로 인식해 새 파일을 만들거나 덮어쓰지 않고 개선안만 제시(T-A) ② 루트→`.claude/` 심볼릭링크는 중복 로드가 없음(T-B, 기준선과 동일 1회) ③ 신규 생성 → 루트 생성 → 이동 시도는 새 지침대로 실행됐으나 `.claude/`가 보호 경로라 비대화형에서는 이동이 거부됐다(G1) — 에이전트는 우회하지 않고 `mv` 명령을 안내했고, 이 제약을 9단계 본문에 명시했다 ④ 루트에만 있는 기존 파일은 이동을 제안만 하고 쓰기·이동 호출 0건(G2). 상세는 `plugins/devoks-core/CHANGELOG.md` 3.1.0. devoks-sdlc 등 다른 플러그인은 참조 경로가 이미 `.claude/CLAUDE.md`라 변경하지 않았다.
