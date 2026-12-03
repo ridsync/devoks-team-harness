@@ -35,7 +35,7 @@
 
 ## 제품 첫 구현 완료 안내 (조건부 — 메뉴 항목 아님)
 
-`docs/product/FEATURES.md`가 있고 이번 기능으로 **MVP 항목이 모두 구현된 것으로 보이면**(상태 열이 전부 `done`이거나 이번 F-n이 마지막 남은 MVP — 판단이 불확실하면 생략) 다음 단계 메뉴 아래에 한 블록으로 다음 방향을 안내한다. 실행하지 않고 안내만 한다 — 이후 작업은 로드맵에 따라 사용자가 고른다.
+`docs/product/FEATURES.md`가 있고 이번 기능으로 **MVP 항목이 모두 구현된 것으로 보이면**(FEATURES.md §3 마일스톤 표의 상태 열이 전부 `done`이거나 이번 F-n이 마지막 남은 MVP — 판단이 불확실하면 생략) 다음 단계 메뉴 아래에 한 블록으로 다음 방향을 안내한다. 실행하지 않고 안내만 한다 — 이후 작업은 로드맵에 따라 사용자가 고른다.
 
 - 버그 수정·테스트 보강: `devoks-sdlc:test-run-triage`(전체 스위트) · `devoks-sdlc:test-author`
 - UI/UX 개선: `devoks-sdlc:product-design-author` 갱신 모드(현행 화면 기준선 → 변경 화면은 FRD 재검토 대상) 또는 시안 기반 `devoks-sdlc:new-ui-draft`
