@@ -35,7 +35,7 @@ DevOKs 플러그인은 범용·공유 MCP 서버(Figma·Playwright·Serena·Code
 | **devoks-core** | — | — |
 | **devoks-git** | `gh` CLI | — |
 | **devoks-sdlc** (feature commands) | `gh` CLI | — |
-| **devoks-sdlc** (`new-ui-draft` skill) | Figma MCP + `figma:figma-design-to-code` 스킬 | — |
+| **devoks-sdlc** (`code-implementer` agent — 디자인 소스가 Figma인 화면 Task) | Figma MCP + `figma:figma-design-to-code` 스킬 | — |
 | **devoks-sdlc** (`product-design-author` skill · `code-implementer` agent) | — (`tool=none`이면 문서만 / 디자인 소스가 `.pen`이 아니면 불필요) | Pencil MCP `mcp__pencil__*` — Pencil 앱/에디터 확장이 등록, `setup-mcp` 비대상. 에디터에 `.pen` 파일이 열려 있어야 동작 |
 | **devoks-sdlc** (feature skills: frd/plan) | — | — |
 | **devoks-sdlc** (feature-workflow-runner) | Figma MCP | — |
@@ -68,7 +68,7 @@ gh api user --jq '.login'
 
 ## 2. Figma MCP
 
-`devoks-sdlc:new-ui-draft`, `devoks-sdlc:feature-workflow-runner`, `devoks-browser:browser-visual-diff` 에 필요합니다.
+`devoks-sdlc:feature-workflow-runner`(`code-implementer` 화면 Task), `devoks-browser:browser-visual-diff` 에 필요합니다.
 
 ### 설치
 
@@ -86,7 +86,7 @@ Claude Code 내에서:
 이 플러그인은 MCP 서버뿐 아니라 공식 Figma 스킬도 함께 번들합니다. devoks 쪽에서는 그중
 **`figma:figma-design-to-code`** 를 사용합니다 — `get_design_context` 호출 전 선행 로드가 필수이며,
 asset(아이콘·이미지) 재현 규칙과 응답 힌트 우선순위(Code Connect > 컴포넌트 문서 > 디자인 어노테이션 > 토큰 > raw hex)를 공급합니다.
-`new-ui-draft`·`code-implementer`·`browser-visual-diff-capture`가 이 게이트를 강제하고, 로드에 실패하면
+`code-implementer`·`browser-visual-diff-capture`가 이 게이트를 강제하고, 로드에 실패하면
 추측 구현 대신 중단하거나 `blocked`를 반환합니다.
 
 ### 인증
@@ -351,7 +351,7 @@ brew install gh && gh auth login
 ```bash
 # 위 최소 구성 +
 /plugin install devoks-sdlc@devoks-plugins
-/plugin install figma@claude-plugins-official    # new-ui-draft 사용 시
+/plugin install figma@claude-plugins-official    # Figma 시안으로 화면 구현 시
 ```
 
 ### 코드 품질 구성

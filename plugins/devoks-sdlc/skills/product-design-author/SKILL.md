@@ -1,6 +1,6 @@
 ---
 name: product-design-author
-description: "제품 PRD(+TRD)를 받아 기능 FRD 착수 전에 화면 설계를 두 단계로 고정한다 — (1) 와이어프레임: 플랫폼 전제·화면 인벤토리·핵심 흐름·화면별 우선순위 블록과 상태·비주얼 비중·컴포넌트 후보를 담은 도구 독립 SSOT WIREFRAMES.md를 쓰고 저해상도로 그린다, (2) 비주얼(선택): 강조 화면(랜딩·전환·공유)을 대상으로 브랜드 모티프·이미지 에셋 출처·인터랙티브 요소(기능/디자인 분류와 채택·보류·기각)·모션 원칙을 정하고 방향 시안 2~3개 비교 → 선택 → 하이파이로 VISUAL.md를 쓴다. 그리기는 디자인 도구(현재 Pencil .pen)로 하고 문서와 1:1 대조한다. 결과는 디자인 시스템 기반 작업(B-n)과 기능 FRD의 입력이 되며, 기능에 해당하는 인터랙티브 요소는 PRD FR 후보로 보고한다. \"와이어프레임 그려줘\", \"화면 설계\", \"화면 목록 정리\", \"화면 흐름 잡아줘\", \"UX 흐름\", \"디자인 시작 전 화면 구성\", \"Pencil로 와이어프레임\", \"비주얼 디자인\", \"하이파이 시안\", \"브랜드 모티프 정하기\", \"랜딩 디자인 고도화\", \"WIREFRAMES 업데이트\", \"기존 디자인으로 WIREFRAMES 만들기\" 요청에서 사용한다. 디자인 파일만 있고 문서가 없으면 기존 프레임을 초안 재료로 읽어 문서를 먼저 만든다 — 이후 SSOT는 문서이고 프레임은 시각 참고다. 디자인 시스템 자체(방식·범위·컴포넌트 층·패키지 경계·멀티플랫폼 공유 전략·토큰 SSOT·테마·도구)를 정하는 일은 이 스킬이 아니라 devoks-sdlc:product-trd-author(TRD §2.1)가 맡는다. 화면 하나의 동작 규칙은 devoks-sdlc:feature-frd-author, Figma 시안을 코드로 옮기는 일은 devoks-sdlc:new-ui-draft 가 맡는다."
+description: "제품 PRD(+TRD)를 받아 기능 FRD 착수 전에 화면 설계를 두 단계로 고정한다 — (1) 와이어프레임: 플랫폼 전제·화면 인벤토리·핵심 흐름·화면별 우선순위 블록과 상태·비주얼 비중·컴포넌트 후보를 담은 도구 독립 SSOT WIREFRAMES.md를 쓰고 저해상도로 그린다, (2) 비주얼(선택): 강조 화면(랜딩·전환·공유)을 대상으로 브랜드 모티프·이미지 에셋 출처·인터랙티브 요소(기능/디자인 분류와 채택·보류·기각)·모션 원칙을 정하고 방향 시안 2~3개 비교 → 선택 → 하이파이로 VISUAL.md를 쓴다. 그리기는 디자인 도구(현재 Pencil .pen)로 하고 문서와 1:1 대조한다. 결과는 디자인 시스템 기반 작업(B-n)과 기능 FRD의 입력이 되며, 기능에 해당하는 인터랙티브 요소는 PRD FR 후보로 보고한다. \"와이어프레임 그려줘\", \"화면 설계\", \"화면 목록 정리\", \"화면 흐름 잡아줘\", \"UX 흐름\", \"디자인 시작 전 화면 구성\", \"Pencil로 와이어프레임\", \"비주얼 디자인\", \"하이파이 시안\", \"브랜드 모티프 정하기\", \"랜딩 디자인 고도화\", \"WIREFRAMES 업데이트\", \"기존 디자인으로 WIREFRAMES 만들기\" 요청에서 사용한다. 디자인 파일만 있고 문서가 없으면 기존 프레임을 초안 재료로 읽어 문서를 먼저 만든다 — 이후 SSOT는 문서이고 프레임은 시각 참고다. 디자인 시스템 자체(방식·범위·컴포넌트 층·패키지 경계·멀티플랫폼 공유 전략·토큰 SSOT·테마·도구)를 정하는 일은 이 스킬이 아니라 devoks-sdlc:product-trd-author(TRD §2.1)가 맡는다. 화면 하나의 동작 규칙은 devoks-sdlc:feature-frd-author, 시안을 코드로 옮기는 일은 devoks-sdlc:feature-workflow-runner(FRD §6에 시안)가 맡는다."
 argument-hint: "[phase=<wireframe|visual> (default: wireframe)] [src=<PRD 경로> (default: <out>/PRD.md)] [out=<디렉터리> (default: docs/product)] [tool=<pencil|none> (default: pencil)]"
 metadata:
   author: ridsync
@@ -32,7 +32,7 @@ PRD + TRD(§2.1) ─▶ phase=wireframe ─▶ WIREFRAMES.md (+ <out>/design/wir
 | 디자인 시스템 방식(컴포넌트 기반·컴포넌트 층·패키지 경계·멀티플랫폼 공유 전략·토큰 SSOT·테마·디자인 도구) | `devoks-sdlc:product-trd-author` §2.1 |
 | 토큰 이름·컴포넌트 계약(`DESIGN.md`) | 디자인 시스템 B-n → `devoks-sdlc:feature-frd-author` |
 | 화면 하나의 동작 규칙·EARS AC | `devoks-sdlc:feature-frd-author` (W-n 상태를 입력으로) |
-| Figma 시안을 코드로 구현 | `devoks-sdlc:new-ui-draft` |
+| 시안(Figma·Pencil)을 코드로 구현 | `devoks-sdlc:feature-workflow-runner`(FRD §6에 시안 — 구현은 `code-implementer`) · 이슈가 있으면 `devoks-sdlc:new-feature-by-github-issue` |
 | PRD가 없음 | `devoks-sdlc:product-interview` → `product-prd-author` 먼저 |
 
 - 하지 않는 것: 토큰 이름·컴포넌트 API, EARS AC, 엔드포인트, 코드·스캐폴딩, PRD·TRD·FEATURES.md 수정(영향만 보고). 와이어프레임 단계에서는 색·폰트·브랜드도 다루지 않는다(비주얼 단계 몫).

@@ -9,6 +9,23 @@
 
 ---
 
+## [폐기] **`new-ui-draft` 스킬 폐기 + "UI 작업 분리 검토" 종결 — 다듬기 단계는 분리하지 않음** (2026-12-04, `devoks-sdlc` `3.37.0 → 4.0.0`)
+- 배경: `aware-react-app`에서 `feature-workflow-runner`로 화면 작업을 하던 중 `new-ui-draft`를 써서 UI 작업을 계획하는 것이 관찰됐다. 이 스킬은 하네스 이전에 만들어 검증되지 않았고, runner의 정해진 화면 경로(FRD "프레임 선행" → Phase 3 `code-implementer`가 디자인 소스를 읽어 구현 → 구현 후 체크리스트 4번 디자인 대조)에는 한 번도 등장하지 않는다. 그런데도 선택된 원인은 ① description 트리거("Figma 디자인 구현해줘"·"design to code")가 화면 Task 설명과 겹치고 runner 진행 중 제외 문구가 없었고 ② `product-design-author` 경계표·구현 후 체크리스트·`new-feature-by-github-issue`가 이 스킬로 라우팅했기 때문으로 본다(aware-react-app 세션 기록에서 실제 호출 로그는 찾지 못함 — 추정). runner 안에서 쓰면 PLAN 추적·size 라우팅·done 근거 밖에서 돌고, 계획 승인을 한 번 더 묻고(이중 승인), Pencil을 못 읽고, `clientFrameworks: react`가 고정이며, Figma 스킬 게이트 규칙이 `code-implementer`와 중복 관리된다.
+- 결정(사용자): A안 — 폐기하고 고유 가치만 이전. ROADMAP "UI 작업 분리 검토"는 **UI 다듬기(polish)를 별도 단계로 두지 않는다**로 종결 — 현행 "프레임 선행 → 디자인 소스와 함께 구현 → 체크리스트 4번 대조·미세조정"이 이미 선행/후행 UI 패스 역할을 한다.
+- 반영:
+  - `skills/new-ui-draft/` 삭제(SKILL.md·evals). 스킬 제거라 major.
+  - `code-implementer`: 「화면 Task 완성도」 절 신설 — 화면 상태(loading/empty/error/권한 — FRD·W-n 우선, 없으면 기존 패턴 차용 후 인계 노트), i18n 관례·Locale 키, 접근성 셀프체크(`.claude/refs/code-review.md` §6). `new-ui-draft`에만 있던 세 가지다.
+  - `new-feature-by-github-issue`: SKILL.md 4단계에 화면 작업이면 `${CLAUDE_PLUGIN_ROOT}/agents/code-implementer.md`의 「화면 Task 완성도」(+ 디자인 소스가 있으면 「디자인 소스가 걸린 태스크」) 절을 읽고 따르며 blocked는 중단·안내로 읽는다는 항목 추가(메인 루프 실행 스킬이라 Figma 게이트가 없던 공백도 메움). `issue-parsing-and-gap-analysis.md`의 "UI 전용 Skill과 조합"은 디자인 소스를 갭 표에 기록하고 4단계를 SSOT로 가리키게 바꿨다 — `${CLAUDE_PLUGIN_ROOT}`는 SKILL.md·agent 본문에서만 치환되고 Read로 여는 reference 파일 안에서는 문자 그대로 남으므로 경로를 SKILL.md로 옮겼다(정합성 점검에서 발견).
+  - `task-delegation.md` 직접 구현 조항: 메인 루프가 화면 Task를 직접 구현할 때(`size: S`·공통 예외·`L` 판단 축)도 `code-implementer`의 두 절을 읽고 따르며 공식 Figma 스킬 단독 구현을 금지 — 정합성 점검에서 발견한 공백(직접 구현 경로에 화면 절차가 없어 Figma MCP 서버 지침대로 공식 스킬로 직행할 수 있었다). reference 파일이라 `${CLAUDE_PLUGIN_ROOT}` 대신 스킬 디렉토리 기준 `../../agents/`(runner·executor 모두 `skills/<x>/` 깊이)로 적었다.
+  - 라우팅 갱신: `product-design-author` description·경계표, `workflow-map` 단발 작업 표 행 제거, `post-implementation-checklist.md`(UI/UX 개선 안내 → runner, 항목 1·4의 ROADMAP 참조와 "결정 전까지" 문구를 종결 결정으로), `trd-guide.md` DESIGN.md 독자, `test-writer` 호출자 예시.
+  - 문서: README·README.ko 카탈로그·단발 작업 목록·agent 표, `mcp-setup-guide.md` Figma 의존 주체, `plugin-management.md` §4·maintenance `workflow-checklist.md`의 위치 인자형 예시(해당 스킬 없음으로 표기)와 이중 질문·AskUserQuestion 적용 예시.
+  - ROADMAP: 항목을 지우고 남은 하위 작업을 독립 항목 2개로 분리 — `browser-visual-diff` Pencil 소스 지원(높음), UI 세부 사양 추적 U 카테고리(중). 네이티브 확장 P0의 iOS `figma-swiftui` 라우팅 대상을 `code-implementer`로 변경.
+- 검증: `claude plugin validate ./plugins/devoks-sdlc --strict`, 저장소 전체 `new-ui-draft` 잔존 참조 grep 0건(CHANGELOG 이력 제외), 에이전트 상대 경로 grep 0건. 빈 디렉토리 + `--plugin-dir` 헤드리스 스모크 — ⑴ `code-implementer`: 플러그인 경로 3종 절대 경로 치환·Read 성공, 「화면 Task 완성도」 절 로드 확인(`.claude/refs/code-review.md` 등 대상 프로젝트 base 파일은 빈 디렉토리라 미존재 — 기존 `agent-principles.md` 참조와 같은 조건) ⑵ `new-feature-by-github-issue` 4단계: 경로 치환·두 헤딩(41·49행) Read 성공.
+- 라우팅 관찰(헤드리스): 단독 요청 "이 피그마로 목록 화면 만들어줘 <노드 URL>"은 devoks 스킬이 아니라 공식 `figma:figma-design-to-code`(Figma MCP 서버 지침 근거)로 간다. runner는 "FRD 초안 없음"으로 고르지 않았다. 사용자 결정: 그대로 둔다 — 보장 범위는 스킬 명시 호출과 FRD·PLAN 워크플로(runner·executor·github-issue) 안의 화면 작업이고, 링크만 준 단독 요청은 공식 Figma 스킬 의도로 본다.
+- 의도적 미반영: 두 하위 작업(Pencil diff·U 카테고리)은 이번에 하지 않는다 — 전자는 devoks-browser 기능 확장이고 Pencil 에디터를 띄운 라이브 검증이 필요하며, 후자는 FRD 템플릿·검증 카테고리 설계 논의가 먼저다. alias(옛 이름 호출 유지)는 두지 않는다(2026-12-02 setup 개명과 같은 원칙). 
+
+---
+
 ## **화면 기능의 프레임 작도 시점 확정 — 정책 확인 → 작도 → AC 리뷰** (2026-12-03, `devoks-sdlc` `3.36.0 → 3.37.0`)
 - 배경(careerstack F-5): W-13이 미작도인 채 FRD를 승인하고 PLAN TASK-001에서 그렸다. 프레임에만 있던 세부(탭 형태·빈 상태 아이콘·모바일 칩 스크롤·시트 계정 행)가 AC에 없어 구현자가 임의로 정했고 DoD 대조에서 4건이 별도 Task가 됐다. 모바일 헤더 계정 위치는 프레임과 기존 EDGE가 충돌했는데 구현 중에야 드러났다. 기존 안내는 "FRD 착수 전 작도"를 전제하면서 차수 밖 W-n을 언제 그릴지는 정하지 않았다.
 - 반영: `feature-frd-author` 절차 7에 **프레임 선행(조건부)** — 프레임 없는 W-n의 화면 기능(F-n 시드가 아닌 기능 변경 포함)은 슬롯·정책 확인 → 해당 W-n(과 없으면 W-0)만 lo-fi 작도 → AC 리뷰. 기본 권장은 작도, 기존 화면 복제 수준이면 생략 권장(§10 사유). 프레임 세부는 AC로 옮기고 기존 AC·EDGE·셸과의 충돌은 AC 리뷰에서 결정받는다. 그릴 수 없으면 막지 않고 §10. `WIREFRAMES.md`는 해당 행 `프레임` 열만 고친다. `feature-plan-author`의 작도 Task는 "FRD에서 작도 불가"였던 경우로 좁혔다. `ac-review.md`·`feature-workflow-runner`·`design-guide.md`에 포인터를 달았다.

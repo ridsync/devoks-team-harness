@@ -105,7 +105,7 @@ claude --plugin-dir <저장소>/plugins/<plugin> -p "<plugin>:<agent> 서브에�
 **스킬 진입 이전 시 체크(누락하면 조용히 깨진다):**
 - 자연어 트리거 문구를 **agent `description` → 진입 skill `description`으로 이관**했는가. 양쪽에 두면 Phase 0 우회, 어디에도 없으면 라우팅 실패.
 - 엔진 절차·리포트 템플릿을 `references/`로 내렸는가(진입 SKILL.md는 트리거마다 메인 루프에 로드된다 — 대용량 템플릿을 본문에 두면 agent 격리 이득이 상쇄된다).
-- 진입 skill의 Phase 0(사용자 질문)과 호출자 측 질문이 **이중 질문**이 되지 않는가. 다른 스킬에서 재사용할 때는 skill 본문이 아니라 **agent에 직접 위임**한다(`new-ui-draft` step 7 참고).
+- 진입 skill의 Phase 0(사용자 질문)과 호출자 측 질문이 **이중 질문**이 되지 않는가. 다른 스킬에서 재사용할 때는 skill 본문이 아니라 **agent에 직접 위임**한다(`new-feature-by-github-issue` 5단계의 `test-writer` 위임 참고).
 - 구 커맨드를 참조하던 지점 전부(카탈로그 양 언어·`workflow-map`·`post-implementation-checklist`·다른 skill의 frontmatter `description`·`evals/evals.json` 기대 문구)를 갱신했는가.
 
 
@@ -251,7 +251,7 @@ done
 - 본문에 `## 호출 방법` 슬롯이 있는데 `argument-hint`가 없으면 **누락**으로 본다.
 - 인자 슬롯이 없는 스킬(대화 맥락만으로 동작)에 힌트가 붙어 있으면 **제거 대상**이다.
 - **예외 — 위치 인자형**: `## 호출 방법` usage 블록 대신 `## 입력 파라미터`로 필수 입력을 선언하는 스킬은
-  힌트도 위치형으로 쓴다(`new-ui-draft` → `"<Figma URL> <구현 추가정보>"`). 위 (2)는 `continue`로 건너뛰므로,
+  힌트도 위치형으로 쓴다(예: `"<URL> <추가정보>"` — 현재 해당 스킬 없음, 2026-12-04 `new-ui-draft` 폐기). 위 (2)는 `continue`로 건너뛰므로,
   이 경우 `## 입력 파라미터` 표의 필수/선택 서술과 힌트를 **눈으로** 대조한다.
 
 #### 필수/선택·기본값 표기 판정 (usage string 관례)
@@ -297,4 +297,4 @@ done
 `devoks-sdlc-orchestration`은 HITL 스킬 본문을 호출하지 않으므로(그 플러그인 `references/pipeline.md`의 불변식) 비-HITL 경로가 애초에 없다.
 그 불변식이 깨지면 그때 억제 플래그를 도입한다.
 
-**현재 적용 스킬(참고):** `devoks-sdlc`의 `new-ui-draft`(테스트 작성 여부)·`code-review`(mode 갈림길)·`feature-plan-executor`/`feature-workflow-runner`(브랜치·이슈 사전체크, PR 그룹핑, 다음 단계). 다음 단계는 사용자가 고른 항목을 메뉴 순서대로 **위임 실행**한다(HITL 선택 실행): 읽기전용 검증/리뷰/테스트는 즉시, 커밋·PR은 git 커맨드 자체 확인 플로를 최종 게이트로 두고 **앞선 검증에서 Critical/High 발견 시 커밋·PR 전 정지** — `post-implementation-checklist.md` 참고. (비-HITL 자동 실행과 구분 — 매 단계가 사용자 선택으로만 시작.)
+**현재 적용 스킬(참고):** `devoks-sdlc`의 `new-feature-by-github-issue`(테스트 작성 여부)·`code-review`(mode 갈림길)·`feature-plan-executor`/`feature-workflow-runner`(브랜치·이슈 사전체크, PR 그룹핑, 다음 단계). 다음 단계는 사용자가 고른 항목을 메뉴 순서대로 **위임 실행**한다(HITL 선택 실행): 읽기전용 검증/리뷰/테스트는 즉시, 커밋·PR은 git 커맨드 자체 확인 플로를 최종 게이트로 두고 **앞선 검증에서 Critical/High 발견 시 커밋·PR 전 정지** — `post-implementation-checklist.md` 참고. (비-HITL 자동 실행과 구분 — 매 단계가 사용자 선택으로만 시작.)

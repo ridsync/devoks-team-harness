@@ -114,7 +114,6 @@ HITL(사용자 주도) 작업 중 **"지금 어디쯤이고 다음에 뭘 부르
 | 범위 지정 코드 리뷰 (파일/폴더)        | `/devoks-sdlc:code-review mode=general` |
 | 보안 검증 (의존성·시크릿·위협)         | `/devoks-sdlc:code-security-review`     |
 | 테스트 작성·보강                  | `/devoks-sdlc:test-author`              |
-| Figma 디자인 → UI 구현          | `/devoks-sdlc:new-ui-draft`             |
 | 프로젝트 전용 스모크 테스트 스킬 초안 생성   | `/devoks-sdlc:new-smoke-test-draft`     |
 | 간이 기능 구현 (FRD/PLAN 산출물 없이) | `/devoks-sdlc:new-feature-by-github-issue` |
 

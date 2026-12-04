@@ -12,8 +12,8 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
 
 | 우선순위   | 항목                                                                                                                                          |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| **높음** | UI 작업 분리 검토 · `devoks-sdlc-orchestration`(비-HITL SDLC — 단계 1·2 저작 완료, 단계 3 트리거·4 운영 남음) |
-| **중**  | CLAUDE.md 유지 계기·기준 · 상시 로드 지침 크기(convention 분할 검토) · Android·iOS 네이티브 확장(`devoks-android`·`devoks-ios`) · 테스트 레벨 분리 후속 · 성능 지침 후속 · 제품 문서 체인 후속 · 코드 탐색 도구 효용 재점검 · `metro-devtools-attach` |
+| **높음** | `browser-visual-diff` Pencil 소스 지원 · `devoks-sdlc-orchestration`(비-HITL SDLC — 단계 1·2 저작 완료, 단계 3 트리거·4 운영 남음) |
+| **중**  | CLAUDE.md 유지 계기·기준 · 상시 로드 지침 크기(convention 분할 검토) · Android·iOS 네이티브 확장(`devoks-android`·`devoks-ios`) · 테스트 레벨 분리 후속 · 성능 지침 후속 · 제품 문서 체인 후속 · 코드 탐색 도구 효용 재점검 · UI 세부 사양 추적(U) · `metro-devtools-attach` |
 | **낮음** | 컨벤션 preset 확장(신규 stack) · `devoks-release` 신설 · Operate/Maintain 단계 · `code-security-review` 시크릿 패턴 카탈로그 |
 
 
@@ -55,7 +55,7 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
     - `test-author`/`test-run-triage`: Gradle(JUnit4·JUnit5, `test/` vs `androidTest/`)·`xcodebuild test`/`swift test` 감지, JUnit XML·`.xcresult` 파싱, 플래키 "기기·에뮬레이터" 범주.
     - `code-security-review`: Gradle·SwiftPM 의존성 audit(도구 실측 후 선정).
     - `new-smoke-test-draft` 휴리스틱: Compose Navigation(`NavHost`·`composable(`)·iOS `NavigationStack`/`navigationDestination` 누락분 추가. `verify-data-flow` 계측 예시에 `Log.d`/Timber·`os.Logger` + `adb logcat`/`simctl … log stream` 수집.
-    - `new-ui-draft`: iOS는 Figma 플러그인의 `figma:figma-swiftui` 라우팅, `DESIGN.md` 토큰 → Material3 Theme/Asset Catalog 매핑.
+    - `code-implementer` Figma 절: iOS는 Figma 플러그인의 `figma:figma-swiftui` 라우팅, `DESIGN.md` 토큰 → Material3 Theme/Asset Catalog 매핑.
     - `devoks-git`: 민감파일 점검에 `local.properties`·`*.keystore`/`*.jks`·`GoogleService-Info.plist`·`xcuserdata/`.
   - **P1 — 플러그인 신설**: `devoks-android`(`android-device-debug`·`android-build-triage`), `devoks-ios`(`ios-simulator-debug`·`ios-build-triage`). build-triage는 대용량 빌드 로그 격리를 위해 skill→agent 승격 구조. `setup-mcp`에 mobile-mcp 선택 단계, 공식 `kotlin-lsp`/`swift-lsp` 플러그인 안내.
   - **P2 — 실동작 검증**: `verify-acceptance-test` Phase 0에 **검증 드라이버 슬롯**(browser | mobile) 추가 + 모바일 runner agent 신설(agent `tools` frontmatter가 정적이라 `acceptance-test-runner`와 분리, `model: sonnet`). 영속 상태 대조는 `adb shell run-as … sqlite3`·`simctl get_app_container`. 현재 description의 `"실기기/에뮬레이터 확인"` 트리거는 Chrome 전용 동작과 어긋나는 오트리거였다 — 2026-10-23 `devoks-sdlc` 3.9.0에서 트리거를 제거하고 "웹앱 전용"을 명시해 정리함(아래 완료 항목 참고). `devoks-sdlc-orchestration` 실동작 allowlist(`localhost`+`9269`)에 기기 감지 프로브 추가.
@@ -67,15 +67,15 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
 
 ## SDLC 커버리지 확장
 
-- [ ] **UI 작업 분리 검토 (기능 구현 전/후 집중 처리)**
-  - 현재 기능 구현 흐름 안에서 UI까지 함께 처리하면 화면 충실도가 낮아지는 경향이 있음.
-  - 검토 방향: 기능 구현 전 UI 요구사항/상태/빈 화면을 별도 정리하고, 기능 구현 후 시각 품질·반응형·접근성·visual diff를 별도 패스로 검증.
-    - 피그마 리소스의 체계화 사전 작업이 필수, 태스크 요청시 피그마 UI시안의 링크정보의 정확도,구조등 UI작업시 필요한 리소스 정련 중요
-  - 결정 필요: UI컴포넌트, 구조설계 및 기능구현작업 이후 UI CSS스타일링과 다듬기(polish)를 별도 단계로 추가할지, 아니면 기능구현시 병행 구현이 가능하도록 스킬을 고도화 할지. / 이외 추가적으로 `new-ui-draft`를 선행/후행 UI 패스로 분리할지, `feature-workflow-runner` Phase 안에 UI 다듬기(polish)를 명시할지.
-  - 근거 보강(2026-07-22): `FRD.template.md` §4 Design Spec은 컴포넌트/아키텍처 구조 중심이라 i18n 키·색상 인디케이터·버튼 활성 조건 같은 UI 세부 사양을 ID로 강제 추적하지 않음(`verify-requirements`의 F/B/E/D 카테고리는 FRD §3/§5/§8에 대응되지만 U는 대응 섹션이 약함) — `post-implementation-checklist.md` 항목 1이 U를 범위 밖으로 명시하며 이 항목을 참조.
-  - 부분 반영(2026-11-20, careerstack F-4 회고): `code-implementer`가 Pencil `.pen`을 읽고(위임 입력 `design`), 구현 후 체크리스트 4번이 W-n 화면 기능에 디자인 대조를 권장 기본값으로 제시하며, 미루면 PLAN §1에 사유·담당 Task를 남긴다. Polish 단계 분리 결정 자체는 미결.
-  - 남은 하위 작업: `devoks-browser:browser-visual-diff`의 Pencil(`.pen`) 소스 지원 — 지금은 Figma 전용이라 Pencil 소스는 스크린샷을 나란히 놓고 육안으로 대조한다. Pencil MCP `execute`의 스크린샷·내보내기로 캡처하고, Pencil이 에디터에 파일이 열려 있어야 동작하는 제약(HITL 한정)을 Phase 0 사전 조건에 반영해야 한다.
-  - 우선순위: 높음(UI 품질 안정화).
+- [ ] **`browser-visual-diff` Pencil(`.pen`) 소스 지원** (2026-12-04 "UI 작업 분리 검토" 종결 시 분리 — 결정 기록은 CHANGELOG)
+  - 지금은 Figma 전용이라 Pencil 소스는 구현 후 체크리스트 4번에서 프레임 스크린샷과 라이브 렌더를 나란히 놓고 육안으로 대조한다.
+  - 방향: Pencil MCP `execute`의 스크린샷·내보내기로 캡처 단계를 추가하고, 에디터에 파일이 열려 있어야 동작하는 제약(HITL 한정)을 Phase 0 사전 조건에 반영한다. 라이브 검증에 Pencil 에디터가 필요하다.
+  - 우선순위: 높음(UI 품질 — 다듬기를 별도 단계로 두지 않기로 해서 체크리스트 4번이 유일한 디자인 대조 지점이다).
+
+- [ ] **UI 세부 사양 추적(U 카테고리)** (2026-12-04 "UI 작업 분리 검토"에서 분리)
+  - `FRD.template.md` §4 Design Spec은 컴포넌트/아키텍처 구조 중심이라 i18n 키·색상 인디케이터·버튼 활성 조건 같은 UI 세부 사양을 ID로 강제 추적하지 않는다(2026-07-22 근거). `verify-requirements`의 F/B/E/D는 FRD §3/§5/§8에 대응되지만 U는 대응 섹션이 약해, `post-implementation-checklist.md` 항목 1이 U를 범위 밖으로 둔다.
+  - 결정 필요: FRD에 UI 세부 ID(예: §4.1 UI 사양 표)를 둘지, W-n 상태·프레임 대조(체크리스트 4번)로 충분한지. 화면 상태·i18n·접근성은 2026-12-04 `code-implementer` 「화면 Task 완성도」로 구현 측에서는 강제된다.
+  - 우선순위: 중.
 
 - [ ] `**devoks-sdlc-orchestration` 신설 — 비-HITL(전체 위임) SDLC 오케스트레이션 플러그인**
   - **배경**: 현재 `devoks-sdlc`(`feature-workflow-runner` 중심)는 HITL(Human-in-the-Loop) 전제다. FRD 누락 슬롯·설계 스펙·브랜치/이슈 사전체크마다 사용자 확인이 필요하고, Phase 경계 중간 리포트·단계적 구현/리팩토링을 사람이 리뷰하며 진행한다. 커밋/PR도 사용자 명시 요청 시에만(`feature-workflow-runner` 범위 밖).

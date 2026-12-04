@@ -174,7 +174,7 @@ legend는 **표기법만** 정의하고, 생략 시 동작은 각 스킬 본문(
   `> 표기: \`key=값\` 필수 · \`[key=값]\` 선택 · \`(default: X)\` 미지정 시 X로 진행.`
 - 슬롯표의 "입력 방법" 열처럼 **usage string이 아닌 산문**에서는 한국어 `기본`을 그대로 쓴다 —
   `default:`는 usage 표기 전용이다(`argument-hint` · 본문 usage 라인 · legend).
-- `key=value` 슬롯 대신 위치 인자를 받는 스킬(`new-ui-draft`)은 힌트도 위치형(`<Figma URL> <구현 추가정보>`)으로 쓴다.
+- `key=value` 슬롯 대신 위치 인자를 받는 스킬은 힌트도 위치형(예: `<URL> <추가정보>`)으로 쓴다(현재 해당 스킬 없음 — 2026-12-04 `new-ui-draft` 폐기).
 
 **반드시 쌍따옴표로 감싼다.** 값이 `[`로 시작하면 YAML이 flow sequence로, `default: `(콜론+공백)가 들어가면 mapping으로 해석한다.
 
