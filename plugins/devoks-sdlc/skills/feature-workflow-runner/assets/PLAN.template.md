@@ -56,5 +56,5 @@ flowchart TD
 - [ ] 모든 Task 완료
 - [ ] 모든 `REQ`/`AC`/`CTR`/`EDGE` 가 Task `traces`로 커버됨 (누락 0)
 - [ ] 핵심 비즈니스 로직 테스트 통과(정상/경계/실패, 안티패턴 없음 — 기준: `skills/test-author/references/test-quality-bar.md`)
-- [ ] FRD §9 `테스트 코드` AC가 테스트에 AC ID로 연결됨(미연결 0 또는 사유 기록 — `references/traceability.md`)
+- [ ] FRD §9 `단위·통합`·`E2E` AC가 테스트에 AC ID로 연결됨(미연결 0 또는 사유 기록 — `references/traceability.md`)
 - [ ] Edge case 처리 확인

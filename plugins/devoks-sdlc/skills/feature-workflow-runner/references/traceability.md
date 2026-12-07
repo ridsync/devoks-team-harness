@@ -42,16 +42,16 @@ comm -23 /tmp/frd_ids.txt /tmp/plan_ids.txt
 
 마지막 명령 출력이 비어 있어야 "누락 0"이다. 출력이 있으면 그 ID들을 담당할 Task를 추가한다.
 
-## `테스트 코드` AC ↔ 테스트 연결 점검 (구현 완료 시)
+## `단위·통합`·`E2E` AC ↔ 테스트 연결 점검 (구현 완료 시)
 
-`traces` 커버리지는 "배정됐는가"만 본다. FRD §9에서 검증 방법이 `테스트 코드`인 AC는 실제 테스트에 AC ID가 박혀 있는지까지 본다(테스트 설명에 AC ID를 박는 계약 — `ears-acceptance-criteria.md`).
+`traces` 커버리지는 "배정됐는가"만 본다. FRD §9에서 검증 방법이 `단위·통합`·`E2E`인 AC(구형식 `테스트 코드`·`테스트 코드(E2E)` 포함 — `ac-review.md` 「구형식 읽기」)는 실제 테스트에 AC ID가 박혀 있는지까지 본다(테스트 설명에 AC ID를 박는 계약 — `ears-acceptance-criteria.md`).
 
 ```bash
-# §9 표에서 검증 방법이 `테스트 코드`인 AC
-grep -E '^\| *AC-[0-9]+-[0-9]+ *\| *테스트 코드' FRD.md | grep -oE 'AC-[0-9]+-[0-9]+' | sort -u > /tmp/tc_ids.txt
+# §9 표에서 검증 방법이 `단위·통합`·`E2E`(구형식 `테스트 코드`)인 AC
+grep -E '^\| *AC-[0-9]+-[0-9]+ *\| *(단위·통합|E2E|테스트 코드)' FRD.md | grep -oE 'AC-[0-9]+-[0-9]+' | sort -u > /tmp/tc_ids.txt
 # 테스트 파일이 참조하는 AC ID — <테스트 파일 패턴>은 프로젝트에서 감지한 값(예: '\.(test|spec)\.[jt]sx?$')
 git ls-files | grep -E '<테스트 파일 패턴>' | xargs grep -ohE 'AC-[0-9]+-[0-9]+' | sort -u > /tmp/test_ids.txt
-# 테스트에 연결되지 않은 `테스트 코드` AC
+# 테스트에 연결되지 않은 `단위·통합`·`E2E` AC
 comm -23 /tmp/tc_ids.txt /tmp/test_ids.txt
 ```
 

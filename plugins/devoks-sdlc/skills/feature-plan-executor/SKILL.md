@@ -39,7 +39,7 @@ PLAN.md를 SSOT로 태스크를 의존성 순서대로 실행하고 진행을 �
 
 ## 마무리
 
-- DoD 각 항목 점검 후 `[x]`: 커버리지 누락 0 재점검(`../feature-workflow-runner/references/traceability.md`), §9 `테스트 코드` AC ↔ 테스트 연결 점검(같은 문서 — 미연결은 보고), 핵심 테스트 통과 확인, Edge case 확인.
+- DoD 각 항목 점검 후 `[x]`: 커버리지 누락 0 재점검(`../feature-workflow-runner/references/traceability.md`), §9 `단위·통합`·`E2E` AC ↔ 테스트 연결 점검(같은 문서 — 미연결은 보고), 핵심 테스트 통과 확인, Edge case 확인.
 - 모든 Task `[x]` + DoD 충족 시 `status: done`.
 - PLAN의 FRD frontmatter에 `feature:`가 있으면 FEATURES.md 행을 첫 착수 시 `🚧 in-progress`, PLAN `done` 시 `✅ done`으로 바꾼다. 규칙: `../feature-workflow-runner/references/progress-tracking.md` "제품 백로그 상태 동기화".
 - 미완 Task·임시 코드·추후 작업(커밋/PR 포함)을 명시적으로 보고(은폐 금지). 각 done 리포트의 **미확인·리스크** 항목("없음" 제외)도 Task별로 모아 함께 보고한다(`../feature-workflow-runner/references/task-delegation.md`).

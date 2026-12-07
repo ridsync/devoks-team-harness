@@ -59,7 +59,7 @@ gates: { static: -, requirements: -, code-review: -, security: -, data-flow: -, 
 
 FRD/PLAN **저작 스킬은 HITL이라 재사용 불가** → 오케스트레이터가 그 **규약만** 적용해 직접 산출한다(파일 복사 없음):
 1. 요구사항을 **EARS 5패턴** AC로 정형화(`WHEN…SHALL`/`WHILE`/`IF…THEN`/`WHERE`/보편). 각 AC는 테스트와 1:1.
-2. 작업을 단일·검증가능·증분 Task로 분해하고 `TASK-ID`·`[P]`(병렬 가능)·`size`(S/M/L)·`test`(required/skip)·`traces`(REQ/AC/CTR/EDGE) 부여. `test: e2e` Task 라우팅은 아직 없다(`docs/ROADMAP.md` 추적) — E2E가 필요한 AC(`ac-review.md`가 `테스트 코드`(E2E)로 승격 제안한 것 포함)는 Task를 만들지 않고 검증 방법을 **`사람 확인`으로 낮춰** RUN에 기록하며, Stage 5 체크리스트로 넘긴다. 낮춘 사실과 사유(`test: e2e` 라우팅 없음)도 RUN에 남긴다. 각 AC에는 **검증 방법**(`테스트 코드`/`에이전트 확인`/`사람 확인`/`출시 후 계측`)을 붙여 RUN에 기록한다 — 기준은 `devoks-sdlc`의 `feature-workflow-runner/references/ac-review.md`. 이 값이 아래 Stage 4 게이트와 Stage 5 사람 확인 목록의 입력이다.
+2. 작업을 단일·검증가능·증분 Task로 분해하고 `TASK-ID`·`[P]`(병렬 가능)·`size`(S/M/L)·`test`(required/skip)·`traces`(REQ/AC/CTR/EDGE) 부여. `test: e2e` Task 라우팅은 아직 없다(`docs/ROADMAP.md` 추적) — E2E가 필요한 AC(§9 검증 방법 `E2E` — 구형식 `테스트 코드(E2E)` 포함)는 Task를 만들지 않고 검증 방법을 **`사람 확인`으로 낮춰** RUN에 기록하며, Stage 5 체크리스트로 넘긴다. 낮춘 사실과 사유(`test: e2e` 라우팅 없음)도 RUN에 남긴다. 각 AC에는 **검증 방법**(`단위·통합`/`에이전트 확인`/`사람 확인`/`출시 후 계측` — `E2E`는 위처럼 `사람 확인`으로 낮춘다)을 붙여 RUN에 기록한다 — 기준은 `devoks-sdlc`의 `feature-workflow-runner/references/ac-review.md`. 이 값이 아래 Stage 4 게이트와 Stage 5 사람 확인 목록의 입력이다.
 3. PR 단위 그룹핑(경계 모호 시 **정책 기본값**으로 결정 — 사용자 질문 없음, D1).
 4. **traces 커버리지 0 누락** 자기검증(모든 REQ/AC/CTR/EDGE가 Task로 커버). 누락이면 에스컬레이션.
 5. `RUN.md`에 Task 목록·의존성 그래프 기록, `status: planning → implementing`.
@@ -82,7 +82,7 @@ FRD/PLAN **저작 스킬은 HITL이라 재사용 불가** → 오케스트레이
    - **커버리지:** convention **Coverage** 슬롯에 하한이 있으면 그 값으로 판정하고, `미확정`이면 수치 게이트 없이 "커버리지 하한 미정"을 플래그로 남긴다(없는 기준을 만들어 판정하지 않는다).
 1. **요구사항 (`gates.requirements`)** — B등급 스킬 본문은 호출하지 않으므로 아래 대체 경로를 쓴다. **구현한 에이전트와 다른 에이전트**가 판정한다(같은 맥락이 쓴 코드를 같은 맥락이 확인하면 같은 오해를 공유한다).
    - (a) `traces` 커버리지 누락 0 — `traceability.md` 점검 스크립트.
-   - (b) 검증 방법이 `테스트 코드`이고 `test: required` Task가 배정된 AC는 실제 테스트에 AC ID가 박혀 있는지 확인한다(미연결은 `fail`). E2E 때문에 `사람 확인`으로 낮춘 AC는 대상이 아니다.
+   - (b) 검증 방법이 `단위·통합`(구형식 `테스트 코드`)이고 `test: required` Task가 배정된 AC는 실제 테스트에 AC ID가 박혀 있는지 확인한다(미연결은 `fail`). E2E 때문에 `사람 확인`으로 낮춘 AC는 대상이 아니다.
    - (c) AC별 구현 충실도를 ✅/⚠️/❌로 판정하는 독립 검토를 `code-reviewer`에 위임한다. **코드리뷰 게이트(2)와 별개의 새 호출**로, 입력은 FRD와 diff뿐이며 구현·이전 게이트 맥락을 넘기지 않는다. ❌가 하나라도 있으면 `fail`, ⚠️는 PR 본문 리스크에 남긴다. (c)의 위임 방식은 크로스-플러그인 호출이라 post-publish 스모크 전까지 미검증이다.
 2. **코드리뷰 (`gates.code-review`)** — `code-reviewer` 위임. **Critical/High 발견 시 게이트 실패**(정책 §4) → draft 유지·머지 차단.
 3. **보안 (`gates.security`)** — `code-security-reviewer` 위임. 심각도 임계 동일 적용.

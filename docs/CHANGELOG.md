@@ -9,6 +9,19 @@
 
 ---
 
+## **FRD §9 검증 방법 값 분리 — `테스트 코드` → `단위·통합` / `E2E`** (2026-12-07, `devoks-sdlc` `4.0.0 → 4.1.0`, `devoks-sdlc-orchestration` `0.3.0 → 0.3.1`, `devoks-browser` `2.1.1 → 2.1.2`)
+- 배경: careerstack F-7 FRD §9 표 43행이 `테스트 코드` 35개·`테스트 코드(E2E)` 8개로만 나뉘어 레벨 구분이 직관적이지 않았다. `ac-review.md`·`FRD.template.md` 예시가 `테스트 코드` 한 값뿐이라 모델이 나머지 값을 예시로 본 적이 없었고, `테스트 코드(E2E)`는 E2E 승격 규칙 문구에서 생긴 비공식 표기였다.
+- 결정(사용자): 값을 5종 `단위·통합` / `E2E` / `에이전트 확인` / `사람 확인` / `출시 후 계측`으로 바꾼다. 공통 접두어를 빼고 레벨 이름을 값으로 쓴다(`단위`만은 DB를 거치는 통합 테스트와 어긋나 기각).
+- 반영:
+  - SSOT `ac-review.md`: 5종 정의·제안 기준·E2E 승격 규칙(`에이전트 확인` 대신 `E2E`)·소비처(`단위·통합` → 구현 Task `required`, `E2E` → `test: e2e` Task traces + 구현 Task도 `required`), 예시를 5종 모두 노출(REQ 2개·AC 6개), 「구형식 읽기」(`테스트 코드` → `단위·통합`, `테스트 코드(E2E)` → `E2E`, 구분 없는 구형식은 E2E Task 판정 때만 사용자 흐름을 E2E 후보로 — 기존 FRD는 일부러 고치지 않음).
+  - `FRD.template.md` §9 설명·예시 표, `feature-frd-author` 절차 7("5종(값별 제안 기준 포함)").
+  - `task-pr-splitting.md`: `test: required` 우선 규칙을 `단위·통합`·`E2E` AC로(E2E AC 추적 구현 Task도 `required` — E2E 도구가 없으면 `e2e` Task가 안 생겨 무테스트가 되는 회귀 방지), E2E Task 대상 = §9 `E2E` AC(재선별 안 함), 구형식 폴백 유지.
+  - 소비처(코드 리뷰 발견): `traceability.md` AC ↔ 테스트 연결 grep을 `(단위·통합|E2E|테스트 코드)`로 확장하고 절 이름 변경(옛 정규식은 새 FRD에서 빈 결과로 "미연결 0" 오판) + 호출처 runner·executor·PLAN 템플릿, `feature-plan-author` E2E 자기점검, `verify-acceptance-test` `ac=` 예시·evals, `feature-frd-author` evals(5종), `trd-guide.md` lab 예산 행, orchestration `pipeline.md`(E2E 강등 대상·Stage 4 (b) 게이트 대상), browser `web-vitals.md`.
+- 검증: 세 플러그인 `claude plugin validate --strict` 통과, evals JSON 파싱, 연결 점검 grep 스모크(새 값 2종·구형식 2종 추출, `에이전트 확인` 제외 확인), 저장소 `테스트 코드` 잔존 grep — 남은 3건은 AC 값이 아닌 일반어(`verify-acceptance-test` §9 부재 설명, core `code-review.md`·`git-convention.md`). `code-reviewer` 리뷰(High 3·Medium 2·Low 3) 전량 반영.
+- 의도적 미반영: careerstack 등 진행 중 FRD는 고치지 않는다(구형식 읽기로 호환). evals 동적 재실행은 하지 않았다(기대 문구 값 치환만).
+
+---
+
 ## [폐기] **`new-ui-draft` 스킬 폐기 + "UI 작업 분리 검토" 종결 — 다듬기 단계는 분리하지 않음** (2026-12-04, `devoks-sdlc` `3.37.0 → 4.0.0`)
 - 배경: `aware-react-app`에서 `feature-workflow-runner`로 화면 작업을 하던 중 `new-ui-draft`를 써서 UI 작업을 계획하는 것이 관찰됐다. 이 스킬은 하네스 이전에 만들어 검증되지 않았고, runner의 정해진 화면 경로(FRD "프레임 선행" → Phase 3 `code-implementer`가 디자인 소스를 읽어 구현 → 구현 후 체크리스트 4번 디자인 대조)에는 한 번도 등장하지 않는다. 그런데도 선택된 원인은 ① description 트리거("Figma 디자인 구현해줘"·"design to code")가 화면 Task 설명과 겹치고 runner 진행 중 제외 문구가 없었고 ② `product-design-author` 경계표·구현 후 체크리스트·`new-feature-by-github-issue`가 이 스킬로 라우팅했기 때문으로 본다(aware-react-app 세션 기록에서 실제 호출 로그는 찾지 못함 — 추정). runner 안에서 쓰면 PLAN 추적·size 라우팅·done 근거 밖에서 돌고, 계획 승인을 한 번 더 묻고(이중 승인), Pencil을 못 읽고, `clientFrameworks: react`가 고정이며, Figma 스킬 게이트 규칙이 `code-implementer`와 중복 관리된다.
 - 결정(사용자): A안 — 폐기하고 고유 가치만 이전. ROADMAP "UI 작업 분리 검토"는 **UI 다듬기(polish)를 별도 단계로 두지 않는다**로 종결 — 현행 "프레임 선행 → 디자인 소스와 함께 구현 → 체크리스트 4번 대조·미세조정"이 이미 선행/후행 UI 패스 역할을 한다.

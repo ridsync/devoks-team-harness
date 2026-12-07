@@ -2,7 +2,7 @@
 
 > **진단 전용이다.** 이 절차는 "왜 느린가"의 원인 후보를 찾는다. 합격·불합격 판정이나 회귀 방지는 하지 않는다 —
 > 공식 판정은 실사용자(field) 75백분위이고(web.dev "Web Vitals"), 1회성 확인은 다음 변경에서 다시 깨져도 잡지 못한다.
-> 회귀를 지키려면 FRD 검증 방법 `테스트 코드`(lab 예산 E2E)나 `출시 후 계측`(field)으로 잡는다 — 기준은 대상 프로젝트
+> 회귀를 지키려면 FRD 검증 방법 `E2E`(lab 예산)나 `출시 후 계측`(field)으로 잡는다 — 기준은 대상 프로젝트
 > convention Performance "Web Vitals"와 Project Decisions **Performance**.
 
 ## 0. 전제 — 프로덕션 빌드
