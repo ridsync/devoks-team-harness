@@ -62,7 +62,8 @@ FRD/PLAN **저작 스킬은 HITL이라 재사용 불가** → 오케스트레이
 2. 작업을 단일·검증가능·증분 Task로 분해하고 `TASK-ID`·`[P]`(병렬 가능)·`size`(S/M/L)·`test`(required/skip)·`traces`(REQ/AC/CTR/EDGE) 부여. `test: e2e` Task 라우팅은 아직 없다(`docs/ROADMAP.md` 추적) — E2E가 필요한 AC(§9 검증 방법 `E2E` — 구형식 `테스트 코드(E2E)` 포함)는 Task를 만들지 않고 검증 방법을 **`사람 확인`으로 낮춰** RUN에 기록하며, Stage 5 체크리스트로 넘긴다. 낮춘 사실과 사유(`test: e2e` 라우팅 없음)도 RUN에 남긴다. 각 AC에는 **검증 방법**(`단위·통합`/`에이전트 확인`/`사람 확인`/`출시 후 계측` — `E2E`는 위처럼 `사람 확인`으로 낮춘다)을 붙여 RUN에 기록한다 — 기준은 `devoks-sdlc`의 `feature-workflow-runner/references/ac-review.md`. 이 값이 아래 Stage 4 게이트와 Stage 5 사람 확인 목록의 입력이다.
 3. PR 단위 그룹핑(경계 모호 시 **정책 기본값**으로 결정 — 사용자 질문 없음, D1).
 4. **traces 커버리지 0 누락** 자기검증(모든 REQ/AC/CTR/EDGE가 Task로 커버). 누락이면 에스컬레이션.
-5. `RUN.md`에 Task 목록·의존성 그래프 기록, `status: planning → implementing`.
+5. 1~4의 결과를 `RUN.md`와 같은 워크스페이스에 `FRD.md`·`PLAN.md`로 쓴다 — 형식은 `devoks-sdlc` `feature-workflow-runner`의 `assets/FRD.template.md`·`assets/PLAN.template.md`(헤더 구조 유지 — 특히 FRD §9 "AC별 검증 방법"·§10 "Assumptions & Open Questions" 표), FRD frontmatter `status: review`(AC 사용자 미검토). 이 두 파일이 `code-implementer`의 `frd`·`plan` 입력, Stage 4 요구사항 게이트 (c)의 FRD 입력, Stage 3·5의 §10 `미확인 결정` 기록·수집 위치다 — 따로 두면 위임 입력과 기록 위치가 갈라진다.
+6. `RUN.md`에 Task 목록·의존성 그래프 기록, `status: planning → implementing`.
 
 ## Stage 3 — Implement (worktree 병렬)
 

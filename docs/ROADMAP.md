@@ -13,7 +13,7 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
 | 우선순위   | 항목                                                                                                                                          |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | **높음** | `browser-visual-diff` Pencil 소스 지원 · `devoks-sdlc-orchestration`(비-HITL SDLC — 단계 1·2 저작 완료, 단계 3 트리거·4 운영 남음) |
-| **중**  | CLAUDE.md 유지 계기·기준 · 상시 로드 지침 크기(convention 분할 검토) · Android·iOS 네이티브 확장(`devoks-android`·`devoks-ios`) · 테스트 레벨 분리 후속 · 성능 지침 후속 · 제품 문서 체인 후속 · 코드 탐색 도구 효용 재점검 · UI 세부 사양 추적(U) · `metro-devtools-attach` |
+| **중**  | CLAUDE.md 유지 계기·기준 · 상시 로드 지침 크기(convention 분할 검토) · Android·iOS 네이티브 확장(`devoks-android`·`devoks-ios`) · 테스트 레벨 분리 후속 · 결정 공백 장치 후속 · 성능 지침 후속 · 제품 문서 체인 후속 · 코드 탐색 도구 효용 재점검 · UI 세부 사양 추적(U) · `metro-devtools-attach` |
 | **낮음** | 컨벤션 preset 확장(신규 stack) · `devoks-release` 신설 · Operate/Maintain 단계 · `code-security-review` 시크릿 패턴 카탈로그 |
 
 
@@ -174,6 +174,12 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
   - `devoks-sdlc-orchestration` pipeline에 `test: e2e` 라우팅이 없음 — 지금은 모든 Task를 `code-implementer`에 위임하므로, E2E Task가 들어오면 `test-writer` 위임과 E2E 실행 환경(allowlist·서버 기동)을 정책에 추가해야 한다. 기준은 `task-delegation.md` 「E2E Task 위임」.
   - `feature-plan-author`의 E2E Task 생성(조건·위치·자기점검)을 실제 FRD·convention 입력으로 라이브 검증(동적 eval 미실행).
   - 우선순위: 중(orchestration 실사용 시 높음).
+
+- [ ] **결정 공백 장치 후속 (2026-12-08 `devoks-sdlc` 4.2.1 라이브 테스트·부작용 리뷰에서 발견)**
+  - 문서 슬리밍·SSOT 통합 — 4.2.0~4.2.1로 `task-delegation.md`가 약 +51%, `code-implementer.md`가 약 +29% 커졌고(0aa5ed3 직전 대비), 같은 개념(결정 공백·게이트·§10 `미확인 결정`·확인·피드백)이 9개 파일에 흩어져 있다(이미 drift 1회). 효과가 확인된 규칙은 유지하고, 중복 서술은 SSOT 참조로 줄인다. 「결정 공백」 문단 하나에 조건 분기가 7개 이상 있다.
+  - 리포트 검증 근거 누락 — 라이브 테스트에서 구현자 리포트 6건 중 5건이 종료코드나 tail 1줄 원문을 빠뜨렸다(`| tail`로 실행). `code-implementer`에 종료코드 캡처 방식(예: `; echo exit=$?`)을 명시할지, 필수 항목 증가와의 인과를 함께 본다.
+  - 실프로젝트 라이브 검증 — DOM이 있는 실제 화면 프로젝트에서 executor 전체 흐름(위임 → 게이트 → AC 완결 대조 → AskUserQuestion → FRD 기록 → 재위임)을 1회 돌린다. 이번 검증은 판정 단독 테스트였고 케이스마다 1회였다.
+  - 우선순위: 중.
 
 - [ ] **성능 지침 후속 (2026-12-01 웹 Web Vitals 지침 도입 시 보류)**
   - 네이티브 플랫폼 별도 검토 — Web Vitals는 브라우저 전용이라 그대로 옮기지 않는다. RN·Android·iOS는 웹과 같은 골격(preset 원인 규칙 + Performance 슬롯 + TRD §6 field/lab 매핑)에 플랫폼 지표(앱 시작 시간·프레임 드롭·응답 없음 등)와 측정 도구를 공식 문서로 확인해 끼운다.

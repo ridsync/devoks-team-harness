@@ -115,7 +115,7 @@ blocker에 "Pencil 디자인 열람 불가"와 필요한 조치("에디터에 `<
 
 ## 리포트 형식
 
-스키마 SSOT: `${CLAUDE_PLUGIN_ROOT}/skills/feature-workflow-runner/references/task-delegation.md` — `status: done` \| `status: blocked` 필드 목록과 검증 근거 요건은 해당 파일만 따른다.
+스키마 SSOT: `${CLAUDE_PLUGIN_ROOT}/skills/feature-workflow-runner/references/task-delegation.md` — `status: done` \| `status: blocked` 필드 목록과 검증 근거 요건은 해당 파일만 따른다. `traces:` AC 문장 중 이 Task에서 구현하지 않은 부분은 다른 Task가 맡더라도 `미확인·리스크`에 `AC 부분 구현`으로 적는다.
 
 ---
 
