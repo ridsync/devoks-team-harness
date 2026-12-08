@@ -70,8 +70,8 @@ FRD/PLAN **저작 스킬은 HITL이라 재사용 불가** → 오케스트레이
 1. 선행이 끝난 Task부터, **동시 최대 4개**(정책 §5) worktree에 배치해 `code-implementer`에 병렬 위임.
    - `[P]` Task만 동시 실행. 같은 파일군을 만지는 Task는 순차(worktree로 충돌 격리하되 병합 순서 고려).
 2. 각 위임은 단일 Task + 검증 근거(명령·exit code·출력 tail·`test: required` 시 테스트 케이스) 리턴을 요구.
-3. `done` 리포트의 근거를 확인해야 Task를 완료로 표시. `blocked`면 **재시도 최대 2회**(정책 §5) 후 에스컬레이션. 단 사용자 가시 상호작용 공백(위임 전 공통 예외 ③)·`kind: decision-needed`·done 리포트 `결정`의 `없음(임의)`는 `devoks-sdlc`의 `task-delegation.md` 「결정 공백 게이트」 비-HITL 규칙을 따른다(`devoks-sdlc` 4.2.0 이상 — 그 이전 버전에는 이 게이트가 없다) — 위임 입력에 `run: non-hitl`을 넘겨 에이전트가 권장안으로 진행·신고하게 하고, FRD §10에 `미확인 결정`으로 남기며, `decision-needed` 재위임은 1회이고 위 재시도 횟수에 합산하지 않으며, 다시 `decision-needed`면 에스컬레이션(`spec-gap`)한다. 남긴 `미확인 결정`은 Stage 5 「사람 확인 필요」에 올린다.
-4. 모든 Task 완료 → worktree 병합(barrier) → `status: implementing → verifying`.
+3. `done` 리포트의 근거를 확인해야 Task를 완료로 표시. `blocked`면 **재시도 최대 2회**(정책 §5) 후 에스컬레이션. 결정 공백(위임 전 공통 예외 ③·`kind: decision-needed`·`결정`의 `없음(임의)`·AC 완결 대조)은 `devoks-sdlc` `task-delegation.md` 「결정 공백 게이트」의 비-HITL 처리를 따른다(`devoks-sdlc` 4.2.0 이상) — 위임 입력에 `run: non-hitl`을 넘기고, 그 게이트의 재위임 1회는 위 재시도 횟수에 넣지 않으며, 그래도 남으면 `spec-gap`으로 에스컬레이션한다. 남긴 `미확인 결정`은 Stage 5 「사람 확인 필요」에 올린다.
+4. 모든 Task 완료 → worktree 병합(barrier) → 같은 게이트의 AC 완결 대조(병렬 실행 규칙 — 병합 직후) → `status: implementing → verifying`.
 
 ## Stage 4 — Verify 체인 (단계 2: 자동 게이트)
 
@@ -112,7 +112,7 @@ FRD/PLAN **저작 스킬은 HITL이라 재사용 불가** → 오케스트레이
    - `flagged`·`not-run` 게이트와 그 사유(실동작·데이터 흐름·UI·정적 게이트 미정의·커버리지 하한 미정 등)
    - AC가 사용자 미검토(`status: review`)였다는 사실, 정책 §8 자동화 제외 해당 여부
    - done 리포트 `결정`의 `문구 초안`(의미가 갈리는 확인·경고·복구·법적 문구)
-   - FRD §10의 `미확인 결정` 행 전부(사용자 확인 없이 권장안·에이전트 선택으로 정해진 결정 — 대상은 `code-implementer` 「결정 공백」, 기록 형식은 `task-delegation.md` 「결정 공백 게이트」 비-HITL 항목)
+   - FRD §10의 `미확인 결정` 행 전부(사용자 확인 없이 권장안으로 정해진 결정 — `task-delegation.md` 「결정 공백 게이트」)
    - 에이전트가 검증하지 못한 항목 1~2줄(agent-principles "No Silent Gaps") — 없으면 "없음"을 쓰되 실제로 모두 확인했을 때만
 3. 심각도 차단 or 자동화 제외(정책 §8) 항목이 걸리면 **머지 차단 + 필수 사람 리뷰** 플래그.
 4. `status: delivering → done`(또는 게이트 미통과분이 있으면 draft 유지).
