@@ -13,6 +13,16 @@
 
 ---
 
+## 3.2.0 — 2026-12-14
+
+### 복사 산출물
+- `rules/agent-principles.md` › 20. Record Engineering Decisions: 변경 — ADR 경로 `docs/decisions/ADR-NNN-<slug>.md`와 "devoks-sdlc가 `adr-guide.md`에서 형식을 정한다"는 문장을 지웠다. 대신 "저장소에 이미 ADR이 있는 위치를 따르고, 없으면 제안할 때 위치도 함께 확인한다", "기존 ADR 또는 ADR을 쓰는 워크플로 도구의 형식을 따른다"로 바꿨다. 위치·형식의 SSOT는 devoks-sdlc `adr-guide.md`(기본 `docs/decisions/`)인데 base가 같은 값을 다시 적어 SSOT가 둘이었고, 의존 방향(sdlc → core)과 반대로 core가 sdlc 내부 파일을 가리키고 있었다
+- `rules/agent-principles.md` › 10. No Dev Server Start: 변경 — 예시 `pnpm dev`를 "프로젝트의 dev server 명령"으로 바꿨다. 스택에 종속된 예시였다
+- `rules/memory-policy.md` › 계층별 역할 › 저장소 문서: 변경 — 위치 칸의 `docs/decisions/`·`docs/product/`·`docs/workspace/`를 "ADR·PRD·TRD·FRD 등 프로젝트가 정한 저장소 내 위치"로 바꿨다. 같은 이유(devoks-sdlc 문서 배치를 base가 단정)
+
+### 적용 방법
+- `/devoks-core:maintain-project-harness`로 base rules를 갱신한다. 로컬에서 고치지 않은 사본이면 그대로 교체하면 된다. 동작 차이는 devoks-sdlc가 없는 프로젝트에서 첫 ADR을 쓸 때 위치를 확인받는다는 것뿐이다. devoks-sdlc가 있으면 그 스킬이 기본 위치를 제안한다.
+
 ## 3.1.1 — 2026-12-03
 
 ### 복사 산출물

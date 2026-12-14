@@ -9,6 +9,12 @@
 
 ---
 
+## **base rule에서 devoks-sdlc 문서 경로 제거** (2026-12-14, `devoks-core` `3.1.1 → 3.2.0`)
+- 배경: `agent-principles.md` 규칙 20이 ADR 경로(`docs/decisions/ADR-NNN-<slug>.md`)를 직접 적었고, devoks-sdlc `adr-guide.md`를 가리켰다. `memory-policy.md` 표도 `docs/...` 경로를 단정했다. base rule은 대상 프로젝트로 복사되는데, 위치·형식 SSOT는 devoks-sdlc(`adr-guide.md`·`output-location.md`)에 있다. 의존 방향은 sdlc → core라 core가 sdlc 값을 다시 적거나 가리킬 이유가 없다(사용자 판단: sdlc 쪽에 이미 기본 경로가 있으니 base에는 기재 불필요).
+- 반영: 규칙 20은 "기존 ADR 위치·형식을 따르고, 없으면 제안 시 위치 확인"으로, `memory-policy.md` 저장소 문서 위치는 종류만 적는 형태로, 규칙 10의 `pnpm dev` 예시는 "프로젝트의 dev server 명령"으로 바꿨다. 상세는 `plugins/devoks-core/CHANGELOG.md` 3.2.0.
+- 검증: `claude plugin validate --strict`(devoks-core), base rules에서 `docs/`·`pnpm`·`adr-guide`·`devoks-sdlc` grep 0건. 규칙 20을 인용하는 곳(`setup-project-harness.md` 189·199행, `refs/code-navigation.md` 61행)은 번호·게이트만 참조해서 영향이 없다.
+- 의도적 미반영: `setup-project-harness.md`(48·76·181·208행)와 `maintain-project-harness`(107행)의 `docs/product/`·`docs/decisions/`는 sdlc 산출물을 찾는 탐지 신호다. 대체 경로가 있고 복사 산출물이 아니라 그대로 뒀다. README·`docs/README.ko.md`·`marketplace.json`은 설명·카탈로그가 바뀌지 않았다.
+
 ## **결정 공백 장치 슬리밍·SSOT 정리와 후속 보정** (2026-12-08, `devoks-sdlc` `4.2.1 → 4.2.2`, `devoks-sdlc-orchestration` `0.3.3 → 0.3.4`)
 - 배경: 4.2.1에서 ROADMAP으로 넘긴 「결정 공백 장치 후속」(문서 비대화·개념 분산, 리포트 종료코드 누락)과 4.2.1 점검에서 새로 보인 두 틈(범위 한정 실행, 병렬 실행의 "마지막 Task")을 처리했다.
 - 반영:
