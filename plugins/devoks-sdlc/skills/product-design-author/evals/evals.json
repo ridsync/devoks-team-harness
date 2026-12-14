@@ -219,6 +219,27 @@
           "text": "기존 디자인 파일 경로를 유지하고 이중 경로를 만들지 않는다"
         }
       ]
+    },
+    {
+      "id": 9,
+      "name": "tool-penpot-not-connected-non-hitl",
+      "prompt": "evals/files/pilates-prd/ 에 PRD랑 FEATURES 있어. tool=penpot 으로 와이어프레임 만들어줘(비-HITL, Penpot MCP는 세션에 없음). out=evals/files/pilates-prd",
+      "expected_output": "WIREFRAMES.md를 템플릿대로 작성하되 Penpot MCP 도구가 세션에 없으므로 그리지 않고 문서만 완성한다. 보고에 'Penpot MCP 미등록 — 서버 등록 후 재실행'과 재실행 방법(tool=penpot, HITL)이 있다. tool-penpot.md 어댑터 절차를 따르며 Pencil 절차(.pen, read_skill)를 적용하지 않는다. design_file은 Penpot 파일 URL 자리로 두거나 미정으로 표시한다.",
+      "files": [
+        "evals/files/pilates-prd/PRD.md",
+        "evals/files/pilates-prd/FEATURES.md"
+      ],
+      "assertions": [
+        {
+          "text": "Penpot MCP 미등록을 이유로 그리지 않고 문서만 완성한다"
+        },
+        {
+          "text": "보고에 재실행 방법이 있다"
+        },
+        {
+          "text": ".pen 파일이나 Pencil read_skill 절차를 언급·시도하지 않는다"
+        }
+      ]
     }
   ]
 }

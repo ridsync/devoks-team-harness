@@ -41,7 +41,7 @@ mode: greenfield     # greenfield | brownfield
 | 테마 | <라이트만 / 라이트+다크 / 브랜드 다중> | | |
 | 접근성 보장 | <WCAG 수준·글자 크기 하한·터치 영역 — 연결 NFR-n과 검증 방법(자동: 예 a11y lint + 실제 브라우저 axe 검사 CI 게이트 / 수동: 키보드·포커스·스크린리더 점검 범위)> | | |
 | 아이콘·폰트 | | | |
-| 디자인 도구·SSOT | <예: 와이어프레임 Pencil(.pen) / 시안 Figma / 없음 — 코드가 SSOT> | | |
+| 디자인 도구·SSOT | <예: 와이어프레임 Pencil(.pen) 또는 Penpot / 시안 Figma / 없음 — 코드가 SSOT> | | |
 
 ### 2.2 테스트 도구
 > 앱(구현 기반)마다 레이어별 **도구와 역할**만 정한다. 강제 여부(어떤 검증을 언제 실패로 막을지)는 여기서 정하지 않는다 — 프로젝트 초기화 때 project convention의 Project Decisions `Test/E2E` 슬롯에서 확정한다. stack preset의 Testing 절에 기본값이 있으면 첫 제안으로 쓴다.

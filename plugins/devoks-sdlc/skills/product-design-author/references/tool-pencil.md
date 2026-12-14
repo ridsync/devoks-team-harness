@@ -2,7 +2,7 @@
 
 > §2~§4는 와이어프레임, §5는 비주얼 단계, §7은 기존 디자인을 초안 재료로 읽는 절차다.
 
-`WIREFRAMES.md`(SSOT)를 Pencil `.pen` 파일로 그리는 절차. 다른 도구(추후 Figma)를 붙일 때는 이 파일과 같은 절 구성으로
+`WIREFRAMES.md`(SSOT)를 Pencil `.pen` 파일로 그리는 절차. 다른 도구는 이 파일과 같은 절 구성으로(Penpot은 `tool-penpot.md`)
 `tool-<도구>.md`를 추가하고 SKILL.md의 `tool` 슬롯에 값을 더한다 — SSOT 문서 형식은 바꾸지 않는다.
 
 ## 1. 의존 도구

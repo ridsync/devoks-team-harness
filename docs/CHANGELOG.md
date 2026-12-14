@@ -9,6 +9,19 @@
 
 ---
 
+## **디자인 도구 Penpot 추가와 도구 종속 제거(어댑터 분리)** (2026-12-14, `devoks-sdlc` `4.2.2 → 4.3.0`)
+- 배경: 디자인 관련 스킬·레퍼런스가 Figma·Pencil만 다뤘다. Penpot(오픈소스·무료)을 프로젝트가 선택할 수 있는 세 번째 도구로 추가한다. 어느 스킬·프로젝트도 특정 도구에 종속되지 않고, 프로젝트가 TRD §2.1·`tool` 인자로 고른다. 1차로 Penpot을 18개 파일에 병기했더니 도구가 워크플로우 문장 곳곳에 나열돼 있다는 종속이 드러나, 같은 변경 안에서 구조를 바로잡았다.
+- 설계 기준: 도구 이름은 **동작이 실제로 달라지는 곳**(도구별 절차·정적 식별자)에만 쓴다. 워크플로우 문장은 "디자인 소스"로 중립화하고 도구별 절차는 어댑터 한 곳에 격리한다.
+- 반영:
+  - `product-design-author`: `tool=<pencil|penpot|none>`(기본 `pencil` 유지), 어댑터 `references/tool-penpot.md` 신설(Pencil 어댑터와 같은 §1~§7 구성). Penpot MCP 도구 `execute_code`·`high_level_overview`·`penpot_api_info`·`export_shape`·`import_image`(로컬 파일 접근 시만)를 쓰고, API는 옮겨 적지 않고 도구 공식 가이드를 선행 로드한다. `design_file`은 Penpot 파일 URL.
+  - **구현 쪽 어댑터 분리** — `code-implementer` 본문에 인라인이던 Figma·Pencil 절과 신규 Penpot을 `feature-workflow-runner/references/design-source/`(`index.md` 선택 표·`figma.md`·`pencil.md`·`penpot.md`)로 옮겼다. 어댑터는 읽기 절차·`blocked` 조건·위임 전 확인·구현 후 대조의 같은 구성이다. 에이전트 본문은 `design` 값의 형태로 어댑터를 고르는 규칙만 남겼고, `tools:`에는 `mcp__penpot__*`를 추가했다(정적 식별자라 감수). 도구 추가는 어댑터·`tools:`·그리기 어댑터 세 곳만 고친다(`index.md`에 명시).
+  - **나열 중립화** — `task-delegation`·체크리스트 4번·`feature-frd-author`·`new-feature-by-github-issue`·`product-design-author` 표의 "Figma·Pencil·Penpot" 나열을 "디자인 소스"와 어댑터 참조로 바꿨다. 체크리스트 4번의 도구별 대조 방식은 각 어댑터 「구현 후 대조」로 이동.
+  - 그리는 쪽(`product-design-author`)은 기존 `tool-<도구>.md` 구조를 유지하고 TRD §2.1 예시·템플릿 `tool` 주석에 Penpot을 더했다.
+  - `docs/mcp-setup-guide.md`: Figma 단독 행과 Pencil·Penpot 행으로 갈려 있던 디자인 도구 의존성을 "프로젝트가 고른 디자인 도구의 MCP만" 한 행으로 통합(Figma·Pencil·Penpot 대칭, Pencil·Penpot은 `setup-mcp` 비대상).
+  - 지원 범위 명시 — `design-source/index.md`에 도구별 읽기/그리기 어댑터 표를 추가하고 템플릿 `tool` 주석을 정정했다. Figma의 빈칸은 도구 한계가 아니라 그리기 어댑터(`tool-figma.md`) 미작성이다(ROADMAP 보류 유지).
+- 검증: `claude plugin validate --strict`(devoks-sdlc), frontmatter YAML 파싱, 어댑터·끊긴 참조 grep, 도구 나열 잔존 grep(허용 위치: 어댑터·`tools:`·템플릿 예시·문서 카탈로그).
+- 의도적 미반영: ① Penpot 라이브 작도·읽기는 미검증(Penpot 인스턴스·MCP 플러그인 연결 필요) — 어댑터는 공식 문서 기준으로 작성했고 MCP 서버 등록 이름 `penpot`은 가정이다. ② `browser-visual-diff` Penpot 소스 자동 diff는 Pencil과 같이 ROADMAP 추적(육안 대조로 대체). ③ README·`docs/README.ko.md`·`marketplace.json`은 플러그인 설명·카탈로그가 바뀌지 않아 비대상.
+
 ## **base rule에서 devoks-sdlc 문서 경로 제거** (2026-12-14, `devoks-core` `3.1.1 → 3.2.0`)
 - 배경: `agent-principles.md` 규칙 20이 ADR 경로(`docs/decisions/ADR-NNN-<slug>.md`)를 직접 적었고, devoks-sdlc `adr-guide.md`를 가리켰다. `memory-policy.md` 표도 `docs/...` 경로를 단정했다. base rule은 대상 프로젝트로 복사되는데, 위치·형식 SSOT는 devoks-sdlc(`adr-guide.md`·`output-location.md`)에 있다. 의존 방향은 sdlc → core라 core가 sdlc 값을 다시 적거나 가리킬 이유가 없다(사용자 판단: sdlc 쪽에 이미 기본 경로가 있으니 base에는 기재 불필요).
 - 반영: 규칙 20은 "기존 ADR 위치·형식을 따르고, 없으면 제안 시 위치 확인"으로, `memory-policy.md` 저장소 문서 위치는 종류만 적는 형태로, 규칙 10의 `pnpm dev` 예시는 "프로젝트의 dev server 명령"으로 바꿨다. 상세는 `plugins/devoks-core/CHANGELOG.md` 3.2.0.

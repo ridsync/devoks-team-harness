@@ -35,10 +35,8 @@ DevOKs 플러그인은 범용·공유 MCP 서버(Figma·Playwright·Serena·Code
 | **devoks-core** | — | — |
 | **devoks-git** | `gh` CLI | — |
 | **devoks-sdlc** (feature commands) | `gh` CLI | — |
-| **devoks-sdlc** (`code-implementer` agent — 디자인 소스가 Figma인 화면 Task) | Figma MCP + `figma:figma-design-to-code` 스킬 | — |
-| **devoks-sdlc** (`product-design-author` skill · `code-implementer` agent) | — (`tool=none`이면 문서만 / 디자인 소스가 `.pen`이 아니면 불필요) | Pencil MCP `mcp__pencil__*` — Pencil 앱/에디터 확장이 등록, `setup-mcp` 비대상. 에디터에 `.pen` 파일이 열려 있어야 동작 |
+| **devoks-sdlc** (`product-design-author` skill · `code-implementer` agent · feature-workflow-runner — 디자인 소스) | — (`tool=none`이거나 디자인 소스가 없으면 불필요) | **프로젝트가 고른 디자인 도구의 MCP만** — 도구는 TRD §2.1·`tool` 인자·`design` 값으로 정해지며 하네스는 특정 도구에 종속되지 않는다. Figma: Figma MCP + `figma:figma-design-to-code` 스킬(플러그인 설치, 아래 §2) / Pencil: `mcp__pencil__*` — Pencil 앱/에디터 확장이 등록, 에디터에 `.pen` 파일이 열려 있어야 동작 / Penpot: `mcp__penpot__*`(서버를 `penpot`으로 등록한 경우) — 공식 `penpot-mcp` 서버를 직접 등록, Penpot에서 파일을 열고 MCP 플러그인을 연결해 둬야 동작. Pencil·Penpot은 `setup-mcp` 비대상 |
 | **devoks-sdlc** (feature skills: frd/plan) | — | — |
-| **devoks-sdlc** (feature-workflow-runner) | Figma MCP | — |
 | **devoks-sdlc** (verify-data-flow) | Chrome DevTools MCP | Playwright MCP |
 | **devoks-sdlc** (code review/refactor/security) | — | — |
 | **devoks-sdlc** (test author/triage) | — | — |
