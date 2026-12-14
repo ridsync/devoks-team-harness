@@ -9,6 +9,13 @@
 
 ---
 
+## **Figma 그리기 어댑터 추가와 라이브 검증** (2026-12-14, `devoks-sdlc` `4.3.0 → 4.4.0`)
+- 배경: Figma가 읽기 어댑터(`design-source/figma.md`)만 있고 그리기 어댑터가 없어 Pencil·Penpot과 비대칭이었다. 사용자가 Figma 계정을 승인해 실제 도구로 검증한 뒤 어댑터를 썼다.
+- 반영: `product-design-author`에 `tool=figma`와 `references/tool-figma.md`(§1~§7, Pencil·Penpot 어댑터와 같은 구성) 추가. `design-source/index.md` 지원 범위 표의 Figma 그리기 칸을 ✅로, 템플릿 `tool` 주석·`design-guide`·`mcp-setup-guide`(그릴 때 쓰는 공식 스킬·로그인·에디터 불필요)·FRD 작도 참조를 갱신.
+- 검증(라이브): 새 Design 파일을 `create_new_file`로 만들고(`create_session` 사용) `use_figma`로 lo-fi 보드 2개(`W-1 일정`·`W-1 일정 / 로딩`)를 오토레이아웃·회색조로 작도 → `use_figma`로 최상위 프레임 이름·텍스트를 읽어 대조 → `get_metadata` 계층 확인 → `get_screenshot`으로 시각 확인. 한글은 Inter 폴백으로 정상 렌더링. `claude plugin validate --strict`.
+- 발견(어댑터에 반영): ① Figma는 에디터에 파일을 열어 둘 필요가 없다(`fileKey`만으로 읽기·쓰기) — Pencil·Penpot과 달리 HITL 한정 제약이 약하다. ② `createAutoLayout` 컨테이너는 기본 흰색 채움이 남아 회색 카드 안에 흰 사각형이 비친다 → `fills = []`. ③ lo-fi는 `search_design_system` 없이도 그려진다. ④ `figma.root.name`은 `Document`라 파일 판별은 `fileKey`로. ⑤ 좌석이 `View`인 starter 플랜에서도 드래프트 파일 생성·쓰기가 됐다.
+- 의도적 미반영(미검증): `phase=visual`(방향 시안·하이파이·SVG 에셋), 기존 라이브러리 컴포넌트로 그리는 경로, 기존 파일 읽기 매핑(§7), 비-HITL `design_file` URL 작도 — ROADMAP에 잔여 검증으로 남겼다. 검증용 파일(`devoks-harness-adapter-verify`)은 삭제 도구가 없어 사용자 드래프트에 남아 있다.
+
 ## **디자인 도구 Penpot 추가와 도구 종속 제거(어댑터 분리)** (2026-12-14, `devoks-sdlc` `4.2.2 → 4.3.0`)
 - 배경: 디자인 관련 스킬·레퍼런스가 Figma·Pencil만 다뤘다. Penpot(오픈소스·무료)을 프로젝트가 선택할 수 있는 세 번째 도구로 추가한다. 어느 스킬·프로젝트도 특정 도구에 종속되지 않고, 프로젝트가 TRD §2.1·`tool` 인자로 고른다. 1차로 Penpot을 18개 파일에 병기했더니 도구가 워크플로우 문장 곳곳에 나열돼 있다는 종속이 드러나, 같은 변경 안에서 구조를 바로잡았다.
 - 설계 기준: 도구 이름은 **동작이 실제로 달라지는 곳**(도구별 절차·정적 식별자)에만 쓴다. 워크플로우 문장은 "디자인 소스"로 중립화하고 도구별 절차는 어댑터 한 곳에 격리한다.

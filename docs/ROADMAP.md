@@ -189,8 +189,7 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
 - [ ] **제품 문서 체인 후속 (2026-11-02 화면 설계 단계 검증에서 발견)**
   - `product-design-author` Pencil 실작도 라이브 검증 — 에디터에 `.pen`을 연 HITL 세션에서 `read_skill` → 프레임 작성 → §2 대조까지. `execute`의 `filePath`로 열린 파일 없이 작성 가능한지도 확인(가능하면 비-HITL 작도 경로가 생긴다).
   - Penpot 어댑터 `references/tool-penpot.md` 라이브 검증(2026-12-14 추가) — Penpot 파일을 열고 MCP 플러그인을 연결한 HITL 세션에서 `high_level_overview` → `execute_code` 보드 작성 → §2 대조·`export_shape`까지. MCP 서버 등록 이름(`penpot` 가정)과 `execute_code`로 보드 이름·텍스트를 읽는 코드 패턴을 확인하고 어댑터에 반영한다.
-  - Figma 어댑터 `references/tool-figma.md` — 사용자 결정으로 보류(Pencil 우선). 추가 시 `tool` 슬롯 값만 늘리고 SSOT 형식은 유지.
-    - 2026-12-14 재보류(Figma를 쓸 계획이 생길 때 검증과 함께 작성). 착수 시 순서: ① `figma:figma-use`·`figma:figma-generate-design`·`figma:figma-create-new-file` 스킬과 공식 문서로 쓰기 경로 확인(인증 후 도구 이름·스키마) → ② 확인 범위만 어댑터화(공식 스킬 선행 로드를 SSOT로, Penpot 어댑터와 같은 구성) → ③ 파일 생성 위치(팀·프로젝트)를 §2 사전 조건에 반영. 이때 `design-source/index.md` 지원 범위 표의 Figma 그리기 칸·템플릿 `tool` 주석·argument-hint를 함께 갱신한다.
+  - Figma 어댑터 `tool-figma.md` 잔여 검증(2026-12-14 작도·읽기·대조는 라이브 확인) — ① `phase=visual`(방향 시안·하이파이·SVG 에셋) ② 기존 라이브러리 컴포넌트로 그리는 경로(`search_design_system`) ③ 기존 파일에 대한 §7 읽기 매핑 ④ 비-HITL에서 `design_file` URL로 그리는 경로(에디터 없이 가능함은 확인, 권한·좌석 제약은 미확인).
   - TRD 오픈 이슈 ID가 PRD `Q-n`과 겹침(실행마다 `Q-T`n 등 임의 접두어) — TRD·WIREFRAMES ID 접두어 규칙 통일.
   - `react-native` preset: Zustand 예시가 TS curried 형태(`create<T>()(...)`)가 아님, Expo SDK 표기(55)가 공식 최신과 어긋날 수 있음(2026-11-02 Context7 기준 58) — 재확인 후 갱신.
   - 우선순위: 중(라이브 검증) · 낮음(나머지).

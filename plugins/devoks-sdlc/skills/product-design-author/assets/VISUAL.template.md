@@ -11,7 +11,7 @@ trd: <./TRD.md / 없음>
 trd_version: <TRD 버전 / 없음>
 wireframes: ./WIREFRAMES.md
 wireframes_version: <WIREFRAMES 버전>
-tool: pencil         # pencil | penpot | none  (그리기 어댑터 보유 도구. Figma는 도구 자체로는 그리기·읽기 모두 가능하나 그리기 어댑터 tool-figma.md가 아직 없다 — 읽기는 feature-workflow-runner/references/design-source/figma.md)
+tool: pencil         # pencil | penpot | figma | none  (그리기 어댑터: references/tool-<도구>.md)
 design_file: <./design/visual.pen>   # tool=none·미작도여도 목표 경로를 적는다
 ---
 

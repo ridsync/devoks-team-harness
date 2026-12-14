@@ -16,11 +16,11 @@
 
 | 도구 | 읽어서 구현(이 폴더) | 그려서 작도(`product-design-author` `tool=`) |
 |---|---|---|
-| Figma | ✅ `figma.md` | 어댑터 미작성 — 도구 자체로는 가능, `tool-figma.md`만 없다(`docs/ROADMAP.md` 보류 항목) |
+| Figma | ✅ `figma.md` | ✅ `tool-figma.md` (비주얼 단계 미검증) |
 | Pencil | ✅ `pencil.md` | ✅ `tool-pencil.md` |
 | Penpot | ✅ `penpot.md` | ✅ `tool-penpot.md` |
 
-표의 빈칸은 도구의 한계가 아니라 **어댑터 작성 여부**다. 도구를 쓴 적이 없어도 어댑터는 두 방향 모두 같은 구성으로 추가할 수 있다.
+세 도구 모두 두 방향 어댑터가 있다. 새 도구도 두 방향 모두 같은 구성으로 추가할 수 있고, 한 방향만 있는 도구는 표의 빈칸이 도구의 한계가 아니라 어댑터 작성 여부임을 이 표에 적는다.
 
 ## 어댑터 공통 구성
 
