@@ -3,11 +3,19 @@
 이 저장소에서 **로드맵에 따라 반영·변경·폐기된 모든 작업**의 이력. 플러그인 전체와 저장소 문서·규칙을 함께 다룬다.
 열린 항목(할 일)은 [`ROADMAP.md`](ROADMAP.md)가 SSOT이고, 항목을 끝내면 ROADMAP에서 지우고 여기에 기록한다.
 
-- **`plugins/devoks-core/CHANGELOG.md`와의 관계** — 그 파일은 devoks-core 전용이며 설치 프로젝트의 `devoks-core:setup-preset-manage`가 버전 구간별 `파일 › 섹션: 변경 — 사유`를 읽는 **기계용 기록**이다(플러그인과 함께 배포됨). 이 파일은 저장소 유지보수자용 **작업 이력**이다. devoks-core 변경은 여기엔 요약과 버전만 적고 파일 단위 상세는 core CHANGELOG에만 둔다 — 두 곳에 같은 상세를 쓰면 둘 다 SSOT가 되어 어긋난다.
+- **`plugins/devoks-core/CHANGELOG.md`와의 관계** — 그 파일은 devoks-core 전용이며 설치 프로젝트의 `devoks-core:maintain-project-harness`가 버전 구간별 `파일 › 섹션: 변경 — 사유`를 읽는 **기계용 기록**이다(플러그인과 함께 배포됨). 이 파일은 저장소 유지보수자용 **작업 이력**이다. devoks-core 변경은 여기엔 요약과 버전만 적고 파일 단위 상세는 core CHANGELOG에만 둔다 — 두 곳에 같은 상세를 쓰면 둘 다 SSOT가 되어 어긋난다.
 - **형식** — 날짜 내림차순. 항목 하나 = 반영 작업 하나. 제목 줄에 날짜와 플러그인 버전 변화(`plugin a → b`)를 적고, 본문은 배경 · 반영 · 검증 · 의도적 미반영(해당 시)을 쓴다. 폐기·기각 결정이 중심인 항목은 제목 앞에 `[폐기]`를 붙인다.
 - **이력은 소급 수정하지 않는다** — 당시 사실이므로 현재 기준으로 고치지 않는다. 2026-10-23 이전 항목은 당시 `docs/roadmap.md`(현 `ROADMAP.md`) "완료 / 최근 반영" 섹션을 원문 그대로 옮긴 것이다(2026-10-29, 제목 줄 형식만 변환) — 본문 속 `docs/roadmap.md` 표기는 당시 이름이다.
 
 ---
+
+## **TS preset의 type/interface 규칙을 type 통일로 정리하고 lint로 강제 + RN TypeScript 절 보강** (2026-12-21, `devoks-core` `3.2.0 → 3.3.0`)
+- 배경: react-web·nextjs는 "type 우선, `interface`는 선언 병합·`extends`가 필요할 때"였는데, `extends` 예외는 `&`로 대체 가능해 혼용을 사실상 허용했다. 또 typescript-eslint `stylistic`이 `consistent-type-definitions`를 기본값 `interface`로 켜서 preset과 정반대로 강제될 수 있었다. react-native preset에는 TS 절 자체가 없었다.
+- 결정: 앱 preset(react-web·nextjs·react-native)은 `type`으로 통일한다(A안). `interface`는 선언 병합, 그리고 측정된 교차 타입 성능 문제에만 쓴다. 용도별 구분(B안, 객체는 `interface`)은 판단 비용, 유니온 전환 시 재선언, lint로 일관되게 강제하기 어렵다는 이유로 기각했다. 배포 라이브러리·SDK의 공개 확장 지점(`interface`)과 Node 백엔드는 해당 preset이 없어 범위에서 뺐다.
+- 반영: 세 preset의 TypeScript 절·Pitfalls(파일 단위 상세는 core CHANGELOG 3.3.0).
+- RN 보강: RN 전용 TS 컨벤션은 공식 스타일 가이드급 문서가 없어서, 공식 문서(RN·Expo·Expo Router·TS `moduleSuffixes`)에서 확인된 플랫폼 고유 공백만 넣었다 — `strict`(Expo base에 없음), 웹 preset 공통 TS 규칙(좁히기는 `*OrThrow`), 플랫폼 분리 파일의 플랫폼별 `tsc`, Typed Routes 슬롯(beta라 강제 안 함).
+- 검증: scratchpad 실측(Biome 2.6.11, typescript-eslint `stylistic` + 옵션 `type`) — 두 도구 모두 일반 `interface`와 `declare global` 안 `interface`를 보고, ESLint fixer는 `declare global` 안은 고치지 않고, Biome unsafe fix는 고쳐서 `TS2300 Duplicate identifier`가 났다. 선언 바로 윗줄의 `biome-ignore`·`eslint-disable-next-line`으로 억제된다. `expo@55.0.32` `tsconfig.base.json`에 `strict`·`moduleSuffixes` 없음 확인. 플랫폼 파일 실측(TypeScript 5) — 기본 `tsc`는 `.android` 시그니처 불일치를 통과시키고, ios suffix `tsconfig.json` + android 오버라이드 설정으로 두 케이스 모두 검출. `devoks-sdlc:code-review` — Critical·High·Medium 0, Low 4건 반영: TS 성능 가이드 인용을 원문("Type relationships between interfaces are also cached, as opposed to intersection types as a whole")에 맞춰 완화, next-intl `AppConfig`에 4+ 조건(Context7 확인), lint·Typed Routes·플랫폼 문구 분할, 두 CHANGELOG 머리말의 옛 스킬명(`setup-preset-manage`) 정정(과거 이력 항목은 소급 수정하지 않음). `claude plugin validate --strict`(devoks-core).
+- 의도적 미반영: RN `style` prop의 `StyleProp<...>` 관례는 커뮤니티 관례이고 NativeWind `className` 중심 스택이라 넣지 않았다. README·`docs/README.ko.md`·`marketplace.json`은 플러그인 설명·카탈로그가 바뀌지 않아 비대상이다. android·ios·python-fastapi preset은 TS가 아니라 비대상이다.
 
 ## **Figma 그리기 어댑터 추가와 라이브 검증** (2026-12-14, `devoks-sdlc` `4.3.0 → 4.4.0`)
 - 배경: Figma가 읽기 어댑터(`design-source/figma.md`)만 있고 그리기 어댑터가 없어 Pencil·Penpot과 비대칭이었다. 사용자가 Figma 계정을 승인해 실제 도구로 검증한 뒤 어댑터를 썼다.

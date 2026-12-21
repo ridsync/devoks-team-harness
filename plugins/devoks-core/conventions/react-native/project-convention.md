@@ -144,6 +144,22 @@ export const ITEM_QUANTITY_RULE = Object.freeze({
 
 - 매직 넘버/문자열 금지 → named constant 추출, 파일 상단에 `Object.freeze()`로 선언
 
+### TypeScript
+
+- `tsconfig`는 `expo/tsconfig.base`를 extends하고 `strict: true`를 켠다 — 이 base에는 `strict`가 없어(`expo` 55.0.32 패키지 확인) 켜지 않으면 엄격 검사가 꺼진 채 시작한다. 신규 프로젝트는 `noUncheckedIndexedAccess`도 켠다(인덱스 접근 결과에 `undefined` 포함).
+- **`any` 금지** — 형태를 모르는 외부 값(네이티브 브리지 결과·deeplink param·storage decode)은 `unknown`으로 받고 `*OrThrow` 검증이나 타입 가드로 좁힌다. 불가피한 `any`는 `// [WHY]` 주석과 함께 그 줄에만 둔다.
+- **타입 단언(`as`)·non-null 단언(`!`)은 계약 경계 밖에서 쓰지 않는다** — 컴파일러를 침묵시킬 뿐 런타임 보장이 없다. 대신 `*OrThrow` 헬퍼로 좁힌다. 예외: `as const`, 테스트 fixture.
+- 타입 전용 import는 `import type`으로 분리한다.
+- 함수 반환 타입은 추론에 맡기되, **공개 API(모듈 export되는 query·store·유틸 함수)는 반환 타입을 명시**해 계약을 고정한다.
+- **플랫폼 분리 파일(`*.ios.ts(x)`·`*.android.ts(x)`)이 있으면 플랫폼별로 타입체크한다.** 없으면 기본 `tsc --noEmit` 하나로 충분하다.
+  - 이유: Metro는 번들할 때 플랫폼 파일을 고르지만 타입체크는 하지 않고, `tsc`는 `moduleSuffixes`가 없으면 플랫폼 suffix를 모른다(`expo/tsconfig.base`에도 없다). 그래서 기본 `tsc` 한 번으로는 `foo.ts`와 `foo.android.ts`의 export 시그니처가 달라도 통과하고, 플랫폼 파일만 있으면 `TS2307 Cannot find module`이 난다(실측, TypeScript 5).
+  - 설정: `tsconfig.json`에 `"moduleSuffixes": [".ios", ".native", ""]`를 둔다(에디터도 이 설정을 쓴다). 이를 extends한 `tsconfig.android.json`에서 `[".android", ".native", ""]`로 덮는다.
+  - 실행: 검증 단계에서 `tsc --noEmit`과 `tsc --noEmit -p tsconfig.android.json`을 둘 다 돌린다.
+- **객체 형태도 `type`으로 선언한다** — Props·state·DTO·도메인 모델 모두 `type`이고, 확장은 `&`로 한다. 선언 방식이 하나라 "객체냐 유니온이냐"를 매번 판단하지 않고, 형태가 나중에 유니온으로 바뀌어도 선언을 갈아엎지 않으며, 스키마·쿼리 응답에서 파생한 타입과도 섞이지 않는다. 또 `type`은 `Record<string, unknown>` 같은 인덱스 시그니처 타입에 대입되지만 `interface`는 암묵적 인덱스 시그니처가 없어 대입되지 않는다(제네릭 유틸에서 걸린다).
+- **`interface`는 선언 병합이 필요한 곳에만 쓴다** — `declare global`·`declare module '<라이브러리>'` 보강(라이브러리가 확장 지점으로 내보낸 interface에 필드를 더할 때 — 예: 테마·i18n 리소스 타입). `type`은 같은 이름으로 다시 선언할 수 없어 병합이 안 된다. 두 lint 규칙 모두 이 선언도 보고하므로(`declare global` 안 포함 — 실측) 선언 바로 윗줄에서만 사유와 함께 끈다: `// biome-ignore lint/style/useConsistentTypeDefinitions: <사유>` / `// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- <사유>`.
+- **깊은 `&` 체인이 타입체크를 실제로 느리게 할 때만** 그 타입을 `interface ... extends`로 바꾸고 `// [WHY]`를 남긴다(TypeScript 성능 가이드: interface 사이의 타입 관계는 캐시되지만 교차 타입은 전체 단위로는 캐시되지 않는다). 측정 없이 미리 바꾸지 않는다.
+- **lint로 강제한다** — ESLint(`eslint-config-expo`)는 `'@typescript-eslint/consistent-type-definitions': ['error', 'type']`을 명시한다(typescript-eslint `stylistic` 설정을 함께 켜면 그 설정이 이 규칙을 기본값 `interface`로 켜므로, 명시하지 않으면 정반대로 강제된다). Biome은 `linter.rules.style.useConsistentTypeDefinitions`를 `{ "level": "error", "options": { "style": "type" } }`로 켠다(recommended에 포함되지 않아 직접 켜야 하며, 자동 수정은 unsafe fix다).
+
 ---
 
 ## Core Rules
@@ -285,7 +301,7 @@ I/O를 코얼레싱하는 경우 공통으로 지킨다.
 - 네이티브 모듈 mock은 최소화하되, 플랫폼 경계 contract는 테스트로 드러낸다.
 - **네트워크 mock:** API를 호출하는 화면·훅은 api 모듈을 함수 단위로 mock하지 않고 MSW(`msw/node`)로 네트워크 경계에서 가로챈다. 정의하지 않은 요청은 `onUnhandledRequest: 'error'`로 실패시키고, 테스트마다 `server.resetHandlers()`로 격리한다
 - **E2E:** 실제 앱 바이너리(시뮬레이터·에뮬레이터·기기)에서 핵심 사용자 흐름을 검증한다. 도구는 TRD §2.2에서 고른다 — Maestro(YAML 흐름, Expo 빌드에 별도 네이티브 설정 없이 붙음)가 기본 제안이고, 애니메이션·네트워크·브리지 동기화(gray-box)가 필요하면 Detox. 대상 흐름·실행 시점·게이트는 Project Decisions **Test/E2E**를 따른다
-- **타입체크:** Jest 실행은 타입 오류를 잡지 않는다 — 검증 단계에서 `tsc --noEmit`을 테스트와 별도로 돌린다.
+- **타입체크:** Jest 실행은 타입 오류를 잡지 않는다 — 검증 단계에서 `tsc --noEmit`을 테스트와 별도로 돌린다. 플랫폼 분리 파일이 있으면 플랫폼별 설정도 돌린다(Coding Style "TypeScript").
 - **시간·비동기:** 타이머·재시도·디바운스는 fake timer로 결정적으로 만든다. 화면 이탈(unmount) 뒤 도착하는 응답, 늦게 도착한 과거 응답이 최신 입력을 덮는 순서 역전은 테스트 케이스로 드러낸다(test-quality-bar §6).
 - **E2E 런타임 오류:** 시나리오 중 미처리 JS 예외, LogBox error(빨간 화면), 네이티브 크래시를 기대값이 맞아도 실패로 처리한다. 도구가 직접 수집하지 못하면 앱·기기 로그를 흐름 끝에서 대조하는 단계를 두며, 수집 방법은 도구별로 TRD §2.2에서 확정한다.
 - **접근성:** 요소는 `getByRole`·접근 가능한 이름(`accessibilityLabel`)으로 찾아 테스트가 접근성 정보를 함께 검증하게 한다. 이것은 일부만 잡는다 — 스크린리더(VoiceOver·TalkBack) 낭독과 포커스 순서는 자동 검사 대상이 아니므로 FRD §9에서 `사람 확인`으로 둔다.
@@ -417,7 +433,10 @@ export const useCartStore = create<CartState>(...);
 | 플랫폼 분기를 화면 곳곳에 흩뿌림 | 유지보수 악화 | bridge/service 경계로 격리 |
 | `process.env['EXPO_PUBLIC_X']`·`const { EXPO_PUBLIC_X } = process.env`로 env 접근 | 빌드 시 인라인되지 않아 런타임에 `undefined` | `process.env.EXPO_PUBLIC_X` 점 표기로만 정적 참조. Biome이면 ast-grep 규칙·리뷰로, ESLint면 `expo/no-dynamic-env-var`·`expo/no-env-var-destructuring`로 막는다 |
 | Biome과 ESLint(또는 Oxlint)를 함께 켬 | 같은 위반 중복 보고, 포맷 규칙 충돌로 저장할 때마다 diff 발생 | lint/format 도구는 Project Decisions에서 고른 하나만 설치·실행 |
+| typescript-eslint `stylistic`을 켜고 `consistent-type-definitions` 옵션을 두지 않음 | 규칙 기본값 `interface`가 적용돼 이 convention(`type` 통일)과 정반대로 강제됨 | `['error', 'type']`을 명시해 덮는다(TypeScript 절) |
+| 병합용 `interface`를 끄지 않은 채 Biome unsafe fix(`biome lint --write --unsafe`) 일괄 실행 | 병합 선언이 `type`으로 바뀌어 `Duplicate identifier` 컴파일 에러(실측, Biome 2.6.11). ESLint fixer는 `declare global` 안 선언을 고치지 않는다 | 병합 선언에 끄는 주석을 먼저 단 뒤 일괄 수정, 수정 후 `tsc --noEmit` |
 | permission/deeplink payload를 느슨하게 처리 | 재현 어려운 런타임 오류 | `*OrThrow` 검증 |
+| 플랫폼 분리 파일이 있는데 기본 `tsc` 한 번만 실행 | `foo.android.ts`의 시그니처가 `foo.ts`와 달라도 통과해 Android 빌드에서만 런타임 오류(Metro는 타입체크 안 함) | `moduleSuffixes` 플랫폼별 설정으로 `tsc`를 각각 실행(Coding Style "TypeScript") |
 | `AsyncStorage`에 민감 데이터 저장 | 보안 취약점 | secure storage SSOT 준수 |
 | Zustand store에 서버 응답을 그대로 복제 저장 | TanStack Query 캐시와 이중 관리, drift | 서버 상태는 TanStack Query만 SSOT |
 | Reanimated `useAnimatedStyle` 결과를 NativeWind `className`과 병합 시도 | 스타일 미적용/워크릿 오류 | 애니메이션 값은 `style` prop, 정적 스타일은 `className`으로 분리 |
@@ -435,6 +454,10 @@ export const useCartStore = create<CartState>(...);
 아래는 preset 주입 후 반드시 프로젝트 실정에 맞게 채운다.
 
 - **Navigation SSOT:** [예: `app/` (Expo Router file-based routing)]
+- **Typed Routes:** [Expo Router typed routes — 사용 / 미사용(사유). Expo 문서상 beta라 기본값으로 강제하지 않는다]
+  - 켜는 법: `app.json`의 `experiments.typedRoutes: true` → `npx expo customize tsconfig.json`.
+  - 생성 파일: `expo-env.d.ts`는 git 무시 대상이고 지우거나 고치지 않는다.
+  - CI: 타입은 Expo CLI(`npx expo start`)가 생성하므로 CI 타입체크 전에 `npx expo customize tsconfig.json`으로 생성한다(Expo 문서 안내).
 - **Lint/Format:** [Biome 단독 / ESLint(`eslint-config-expo`) + Prettier 중 택1 — 고른 이유("Lint/Format 선택" 기준) 한 줄. Biome이면 env 접근 보완 방식(ast-grep 규칙/리뷰)도 적는다]
 - **State SSOT:** [예: `src/store/`]
 - **Data Fetching SSOT:** [예: `src/query/`]

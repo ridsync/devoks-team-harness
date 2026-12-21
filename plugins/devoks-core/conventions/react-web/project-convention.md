@@ -171,7 +171,10 @@ export type ItemStatus = (typeof ITEM_STATUS)[keyof typeof ITEM_STATUS]; // "cre
 - **`any` 금지** — 형태를 모르는 외부 값은 `unknown`으로 받고 zod 파싱 또는 타입 가드로 좁힌다. 불가피한 `any`는 `// [WHY]` 주석과 함께 그 줄에만 둔다.
 - **타입 단언(`as`)·non-null 단언(`!`)은 계약 경계 밖에서 쓰지 않는다** — 컴파일러를 침묵시킬 뿐 런타임 보장이 없다. 대신 `*OrThrow` 헬퍼나 zod 파싱으로 좁힌다. 예외: `as const`, 테스트 fixture.
 - **API 응답은 신뢰 경계다** — 서버 응답 타입은 제네릭(`apiClient.get<ProductDto>`)만으로 보장되지 않는다. 형태가 틀리면 치명적인 응답(결제·권한 등)은 zod 스키마로 파싱하고 `z.infer`로 타입을 얻는다(스키마가 SSOT, 타입 중복 선언 금지).
-- Props·state 형태는 `type`으로 선언한다. `interface`는 선언 병합·`extends` 확장이 실제로 필요할 때만 쓴다.
+- **객체 형태도 `type`으로 선언한다** — Props·state·DTO·도메인 모델 모두 `type`이고, 확장은 `&`로 한다. 선언 방식이 하나라 "객체냐 유니온이냐"를 매번 판단하지 않고, 형태가 나중에 유니온으로 바뀌어도 선언을 갈아엎지 않으며, `z.infer` 같은 파생 타입과도 섞이지 않는다. 또 `type`은 `Record<string, unknown>` 같은 인덱스 시그니처 타입에 대입되지만 `interface`는 암묵적 인덱스 시그니처가 없어 대입되지 않는다(제네릭 유틸에서 걸린다).
+- **`interface`는 선언 병합이 필요한 곳에만 쓴다** — `src/vite-env.d.ts`의 `ImportMetaEnv`, `declare module 'i18next' { interface CustomTypeOptions }` 같은 라이브러리 타입 보강, `declare global { interface Window }`. `type`은 같은 이름으로 다시 선언할 수 없어 병합이 안 된다. 두 lint 규칙 모두 이 선언도 보고하므로(`declare global` 안 포함 — 실측) 선언 바로 윗줄에서만 사유와 함께 끈다: `// biome-ignore lint/style/useConsistentTypeDefinitions: <사유>` / `// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- <사유>`.
+- **깊은 `&` 체인이 타입체크를 실제로 느리게 할 때만** 그 타입을 `interface ... extends`로 바꾸고 `// [WHY]`를 남긴다(TypeScript 성능 가이드: interface 사이의 타입 관계는 캐시되지만 교차 타입은 전체 단위로는 캐시되지 않는다). 측정 없이 미리 바꾸지 않는다.
+- **lint로 강제한다** — ESLint는 `'@typescript-eslint/consistent-type-definitions': ['error', 'type']`을 명시한다(typescript-eslint `stylistic` 설정이 이 규칙을 기본값 `interface`로 켜므로, 명시하지 않으면 정반대로 강제된다). Biome은 `linter.rules.style.useConsistentTypeDefinitions`를 `{ "level": "error", "options": { "style": "type" } }`로 켠다(recommended에 포함되지 않아 직접 켜야 하며, 자동 수정은 unsafe fix다).
 - 컴포넌트는 `React.FC` 대신 함수 시그니처에 Props 타입을 직접 붙인다. `children`은 `ReactNode`로 명시한다.
 - 타입 전용 import는 `import type`으로 분리한다(`verbatimModuleSyntax` 대응).
 - 함수 반환 타입은 추론에 맡기되, **공개 API(모듈 export되는 api/query/유틸 함수)는 반환 타입을 명시**해 계약을 고정한다.
@@ -659,6 +662,8 @@ export function useToolbarOrThrow(): ToolbarContextValue {
 | Vite `build`만 통과하면 타입도 맞다고 간주 | Vite는 타입 검사 없이 트랜스파일만 해 타입 오류가 배포됨 | `tsc --noEmit`을 `build` 스크립트·CI 게이트에 포함 |
 | `apiClient.get<Dto>()` 제네릭을 런타임 보장으로 오해 | 서버 응답 형태가 바뀌어도 컴파일은 통과, 런타임에 `undefined` 접근 | 치명 응답은 zod로 파싱, 타입은 `z.infer`로 얻음 |
 | `as`·`!`로 타입 오류 침묵 | 컴파일러가 잡던 버그가 런타임으로 이동 | `*OrThrow`·타입 가드·zod로 좁힘 |
+| typescript-eslint `stylistic`을 켜고 `consistent-type-definitions` 옵션을 두지 않음 | 규칙 기본값 `interface`가 적용돼 이 convention(`type` 통일)과 정반대로 강제됨 | `['error', 'type']`을 명시해 덮는다(TypeScript 절) |
+| 병합용 `interface`를 끄지 않은 채 Biome unsafe fix(`biome lint --write --unsafe`) 일괄 실행 | 병합 선언이 `type`으로 바뀌어 `Duplicate identifier` 컴파일 에러(실측, Biome 2.6.11). ESLint fixer는 `declare global` 안 선언을 고치지 않는다 | 병합 선언에 끄는 주석을 먼저 단 뒤 일괄 수정, 수정 후 `tsc --noEmit` |
 | `useForm<T>` 단일 제네릭 + `.default()` 스키마 | `zodResolver` 입력/출력 타입 충돌 | 제네릭 생략 또는 input/context/output 3개 명시 |
 | 파생 가능한 값을 state로 중복 보관 | 동기화 drift, stale UI | 렌더 중 계산으로 유지한다(계산 비용이 측정되면 그때 `useMemo` — Performance "메모이제이션") |
 | `useMemo`·`useCallback`·`memo`를 습관적으로 추가 | deps 관리 비용·가독성 저하. 안정화되지 않은 props 때문에 `memo`가 무력하고, DOM 핸들러의 `useCallback`은 효과가 없다 | Performance "메모이제이션" 표의 쓰는 경우에 해당할 때만 추가 |

@@ -1,6 +1,6 @@
 # devoks-core CHANGELOG
 
-플러그인 업데이트 시 **무엇이 왜 바뀌었는지**를 버전별로 기록한다. 특히 **복사 산출물**은 설치된 프로젝트·사용자 홈에 사본으로 남아 자동 갱신되지 않으므로, `devoks-core:setup-preset-manage`가 이 파일을 근거로 "upstream 변경분"과 "로컬 커스터마이징"을 구분한다.
+플러그인 업데이트 시 **무엇이 왜 바뀌었는지**를 버전별로 기록한다. 특히 **복사 산출물**은 설치된 프로젝트·사용자 홈에 사본으로 남아 자동 갱신되지 않으므로, `devoks-core:maintain-project-harness`가 이 파일을 근거로 "upstream 변경분"과 "로컬 커스터마이징"을 구분한다.
 
 - **복사 산출물** — 플러그인 밖으로 복사되는 파일. 항목 형식: `파일 › 섹션: 추가/변경/삭제 — 사유`
   - base: `rules/agent-principles.md`, `rules/memory-policy.md`, `refs/{code-review,code-navigation,engineering-principles,git-convention,interaction-integrity,workflow}.md`
@@ -12,6 +12,21 @@
 변경이 없는 구역은 생략한다. 1.1.4 이전 기록은 없다.
 
 ---
+
+## 3.3.0 — 2026-12-21
+
+### 복사 산출물
+- `conventions/react-web/project-convention.md` › Coding Style › TypeScript: 변경 — "Props·state는 `type`, `interface`는 선언 병합·`extends` 확장이 필요할 때만"을 **`type`으로 통일**로 바꿨다. `interface`는 선언 병합(`ImportMetaEnv`·i18next `CustomTypeOptions`·`declare global { interface Window }`)과, 측정된 깊은 `&` 체인 성능 문제에만 쓴다. "`extends`가 필요할 때" 예외는 `&`로 대체 가능해 사실상 혼용을 허용했고, lint로 강제할 수 없었다. 강제 설정 추가 — ESLint `'@typescript-eslint/consistent-type-definitions': ['error', 'type']`(typescript-eslint `stylistic`이 기본값 `interface`로 켜므로 명시 필수), Biome `style.useConsistentTypeDefinitions`(`style: "type"`, recommended 아님). 병합 선언은 두 도구 모두 보고하므로 그 줄에서 사유와 함께 끈다(Biome 2.6.11·typescript-eslint 실측)
+- `conventions/react-web/project-convention.md` › Pitfalls: 추가 — `stylistic`만 켜고 옵션을 두지 않으면 정반대(`interface`)로 강제됨, 병합 선언을 끄지 않고 Biome unsafe fix 일괄 실행 시 `Duplicate identifier`(실측)
+- `conventions/nextjs/project-convention.md` › Coding Style › TypeScript·Pitfalls: 변경/추가 — react-web과 같은 내용. 병합 예시는 next-intl `AppConfig`·`Window`
+- `conventions/react-native/project-convention.md` › Coding Style › TypeScript: 추가 — 절 자체가 없었다. ① 웹 preset과 같은 `type` 통일·병합 예외·성능 예외·lint 강제(RN 예시는 라이브러리 확장 지점 보강) ② `expo/tsconfig.base` extends + `strict: true`·`noUncheckedIndexedAccess` — base에 `strict`가 없다(`expo` 55.0.32 패키지 확인) ③ `any` 금지·`as`/`!` 제한·`import type`·공개 API 반환 타입 명시 — 웹 preset과 같되 좁히기 수단은 zod가 아니라 `*OrThrow` ④ 플랫폼 분리 파일이 있으면 `moduleSuffixes`로 플랫폼별 `tsc` 실행 — 기본 `tsc`는 `foo.android.ts` 시그니처 불일치를 놓치고 플랫폼 파일만 있으면 `TS2307`(TypeScript 5 실측), Metro는 타입체크를 하지 않는다
+- `conventions/react-native/project-convention.md` › Testing: 변경 — 타입체크 줄에 플랫폼별 설정 실행 참조 추가
+- `conventions/react-native/project-convention.md` › Pitfalls: 추가 — 웹 preset과 같은 두 행 + 플랫폼 분리 파일을 기본 `tsc` 한 번으로만 검사
+- `conventions/react-native/project-convention.md` › Project Decisions: 추가 — **Typed Routes** 슬롯(Expo Router typed routes 사용 여부, `experiments.typedRoutes`, `expo-env.d.ts` 불변, CI 생성 단계). Expo 문서상 beta라 기본값으로 강제하지 않는다
+
+### 적용 방법
+- `/devoks-core:maintain-project-harness`로 preset diff를 보고 선택 적용한다. 프로젝트가 이미 `interface` 중심 컨벤션을 쓰고 있으면 거부해도 된다. 받아들이는 기존 코드베이스는 병합 선언에 끄는 주석을 먼저 단 뒤 lint 자동 수정(Biome은 `--unsafe`)을 돌리고 `tsc --noEmit`으로 확인한다.
+- react-native: `strict: true`를 새로 켜는 기존 프로젝트는 오류가 한꺼번에 드러나므로 별도 작업으로 나눠도 된다. 플랫폼별 tsconfig는 플랫폼 분리 파일이 있는 프로젝트만 해당한다.
 
 ## 3.2.0 — 2026-12-14
 
