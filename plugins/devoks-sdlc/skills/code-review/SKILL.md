@@ -1,10 +1,10 @@
 ---
 name: code-review
-description: "코드리뷰를 수행한다. 브랜치 커밋 범위(base 대비 diff) 또는 사용자가 지정한 파일/폴더/모듈 범위 중 하나를 대상으로, 자동화 선행검증(lint·type) → C.L.E.A.R./Layered/체크리스트 리뷰 → 심각도별(Critical/High/Medium/Low) 리포트까지 낸다. \"코드리뷰\", \"코드 리뷰 해줘\", \"변경사항 리뷰\", \"브랜치 리뷰\", \"PR 리뷰\", \"이 파일 리뷰해줘\", \"review this code\" 요청에서 사용한다. repo 전수·의존성 취약점·위협 모델링이 필요한 심층 보안 검증은 devoks-sdlc:code-security-review, 요구사항 충족 판정은 devoks-sdlc:verify-requirements 를 쓴다."
+description: "코드리뷰를 수행한다. 브랜치 변경 범위(base 대비 diff, 커밋 전 변경 포함) 또는 사용자가 지정한 파일/폴더/모듈 범위 중 하나를 대상으로, 자동화 선행검증(lint·type) → C.L.E.A.R./Layered/체크리스트 리뷰 → 심각도별(Critical/High/Medium/Low) 리포트까지 낸다. \"코드리뷰\", \"코드 리뷰 해줘\", \"변경사항 리뷰\", \"브랜치 리뷰\", \"PR 리뷰\", \"이 파일 리뷰해줘\", \"review this code\" 요청에서 사용한다. repo 전수·의존성 취약점·위협 모델링이 필요한 심층 보안 검증은 devoks-sdlc:code-security-review, 요구사항 충족 판정은 devoks-sdlc:verify-requirements 를 쓴다."
 argument-hint: "[mode=general|diff-branch (default: 브랜치 추론)] [scope=<파일/폴더 경로>] [base=<브랜치> (default: main/develop)]"
 metadata:
   author: ridsync
-  version: 2.4.0
+  version: 2.5.0
 ---
 
 # code-review — 코드리뷰
@@ -13,7 +13,7 @@ metadata:
 
 | mode | 대상 | 쓰는 때 |
 |------|------|--------|
-| `diff-branch` | 현재 브랜치의 커밋 내역(base 브랜치 대비 diff) | 구현 후 검증 체인 2단계 — 이번 변경만 보고 싶을 때 |
+| `diff-branch` | 현재 브랜치의 변경(base 브랜치 대비 diff — 커밋 전 변경·새 파일 포함) | 구현 후 검증 체인 2단계 — 이번 변경만 보고 싶을 때 |
 | `general` | 사용자가 지정한 파일/폴더/모듈/프로젝트 범위 | 변경 여부와 무관하게 특정 코드를 보고 싶을 때 |
 
 수집·검사·리뷰 실행은 `code-reviewer` 에이전트에 위임하고 **리포트만** 돌려받는다 — 파일 읽기·diff·lint 출력이
@@ -59,12 +59,12 @@ metadata:
 3. **인자가 없으면 추론하고 1줄로 확인한다.**
    - `git branch --show-current`로 현재 브랜치를 확인한다.
    - 현재 브랜치가 base(`main`/`develop`)가 **아니면** `diff-branch`를 제안한다:
-     `"현재 브랜치 <branch> 커밋 범위(base=<base>)로 리뷰할까요? 아니면 특정 파일/폴더 범위를 지정할까요?"`
+     `"현재 브랜치 <branch> 변경 범위(base=<base>, 커밋 전 변경 포함)로 리뷰할까요? 아니면 특정 파일/폴더 범위를 지정할까요?"`
    - 현재 브랜치가 base **이면** 대상 파일/폴더를 묻는다(`general` 전제).
 4. `mode=diff-branch`면 base 브랜치를 확정한다.
-   - 통상 `main` 또는 `develop`. `git rev-parse --verify <base>`로 존재를 확인한다.
+   - 통상 `main` 또는 `develop`. 커밋 해시도 받는다(장기 브랜치에서 PLAN `base_commit`부터만 볼 때). `git rev-parse --verify <base>`로 존재를 확인한다.
    - 존재하지 않거나 후보가 둘 이상이면 그때만 재질문한다.
-   - `git log --oneline <base>..HEAD`로 커밋 목록을 확인해 변경 의도·범위를 파악한다(범위가 비어 있으면 진행 전 안내).
+   - `git log --oneline <base>..HEAD`로 커밋 목록을 확인해 변경 의도·범위를 파악한다(커밋도 `git status`의 커밋 전 변경도 없으면 진행 전 안내).
 5. `mode=general`이면 대상 범위(단일 파일 / 다중 파일 / 폴더 / 프로젝트)·리뷰 목적·제외 범위를 함께 확정한다. 범위가 모호하면 반드시 재질문한다.
 
 > AskUserQuestion은 HITL 직접 호출 경로 전용이다. mode가 진짜 갈림길일 때만 쓰고, 인자로 확정된 경우·명확한 기본값이 있는 경우에는 묻지 않고 1줄 통보로 진행한다.

@@ -9,6 +9,20 @@
 
 ---
 
+## **PLAN의 "PR" 묶음을 커밋 단위로 바꾸고 GitHub PR과 분리** (2026-12-23, `devoks-sdlc` `4.4.0 → 4.5.0`, `devoks-sdlc-orchestration` `0.3.4 → 0.3.5`)
+- 배경: PLAN은 Task 묶음을 PR1·PR2로 불렀지만 실행 스킬은 그 단위로 PR을 만들지 않고 `git-pull-request`는 브랜치 전체를 PR 하나로 만든다. aware-react-app에서 PLAN의 "PR"은 10개인데 GitHub PR은 0개라 사용자가 혼동했다(해당 세션의 개선 요청).
+- 결정(사용자): 요청서의 "변경 묶음(묶음 A)" 대신 **커밋 단위**를 쓴다 — Task → 커밋 → PR이 Git 구조와 그대로 맞고 새 용어가 없다. 단위는 PLAN에서 확정하고 구현 중에는 조정만 한다(구현 뒤에는 변경이 같은 파일에 섞여 나누기 어렵다).
+- 반영:
+  - `task-pr-splitting.md` — 「커밋 단위 기준」(한 줄로 설명됨·그 시점에 통과·따로 되돌릴 수 있음)과 「GitHub PR 기준」(기본 1개, 조건을 만족하면 N개, 장기 브랜치는 "나중에")으로 분리한 SSOT. PR은 커밋 단위를 순서대로 묶고, PR 크기 때문에 FRD를 나누지 않는다(사용자 결정 — FRD는 기능 단위). 이전 형식 PLAN 읽기 규칙 포함. 파일명은 참조가 많아 유지.
+  - `commit-units.md` 신설 — 커밋 방식(자동 커밋/매번 확인/커밋하지 않음)을 착수 때 한 번 확인(커밋 단위 2개 이상일 때만), 경계 검증, 경로 지정 스테이징, `base_commit` 기록. PR이 여러 개면 PR 경계에서 멈추고 다음 PR을 "병합 후 이어서"(권장) 또는 Stacked PRs로 시작한다.
+  - PLAN 템플릿(`### 커밋 N — <메시지 초안>`, "GitHub PR" 줄, `base_commit`), plan-author·executor·runner·precheck·예시·evals·FRD 문구. executor 인자는 `commit=`이고 `pr=`는 별칭으로 받는다.
+  - 마무리 메뉴 — "PR 생성"은 해당 PR의 Task가 모두 끝났을 때만 표시하고 "나중에"면 표시하지 않는다. "나중에"면 코드 리뷰·요구사항 검증의 비교 기준을 `base_commit`으로 넘긴다(장기 브랜치에서 이전 FRD 변경까지 리뷰하던 문제).
+  - 리뷰 후 보정 — ① `code-review`(diff-branch)·`verify-requirements`가 커밋 전 변경과 새 파일도 본다. `<base>...HEAD`는 커밋된 변경만 보여, 커밋보다 리뷰가 먼저인 마무리 메뉴에서 구현이 빠질 수 있던 기존 문제다. ② 연결 이슈는 마지막 PR에만 `Resolves`, 앞 PR·커밋은 `Refs`. ③ PR 경계에서 커밋과 PR 생성이 끝나야 다음 PR로 넘어간다. ④ 자동 커밋을 골랐어도 브랜치 적용 후 기본 브랜치면 "매번 확인"으로 바꾼다(사용자가 `main`을 직접 지목하면 예외). ⑤ PR은 번호가 아니라 PLAN §1 체크박스로 추적한다 — PR 생성 직전에 체크해 그 PR에 커밋하므로 변경이 뒤에 남지 않고, 기본 브랜치의 PLAN에 `[x]`가 있으면 병합된 것이다(사용자 결정). ⑥ 이 기능의 FRD·PLAN은 "기존 변경" 예외로 첫 커밋에 넣고, 완료 상태는 PR 직전 `docs:` 커밋으로 남긴다.
+  - 인계 노트 윈도잉 — 커밋 단위가 이전 PR 그룹보다 작아 `경로::심볼` 줄은 PLAN 전체에서 유지한다(중복 정의 방지).
+  - orchestration `pipeline.md` — 커밋 단위 기준 참조, 이슈당 draft PR 1개로 고정.
+- 검증: 두 플러그인 `claude plugin validate --strict`, frontmatter YAML 파싱, `argument-hint` ↔ usage 일치, evals JSON 파싱, 신규 참조 존재, 옛 표현 잔존 grep. **실제 PLAN을 실행하는 라이브 검증은 하지 않았다.**
+- 의도적 미반영: ① Stacked PRs의 rebase·base 변경 자동화 — force-push가 필요해 사용자에게 안내만 한다. ② Task 8개 초과 크기 신호 — 근거가 사례 하나뿐이고 "한 줄로 설명됨" 기준으로 충분하다. ③ `agent-principles` 규칙 16 — PLAN 묶음을 가리키지 않고 모든 프로젝트의 base rule 갱신이 필요하다. ④ `git-pull-request`·`git-commit-msg` — 현재 동작이 새 정의와 맞는다. ⑤ `marketplace.json`·`mcp-setup-guide.md` — 카탈로그 설명·MCP 불변.
+
 ## **TS preset의 type/interface 규칙을 type 통일로 정리하고 lint로 강제 + RN TypeScript 절 보강** (2026-12-21, `devoks-core` `3.2.0 → 3.3.0`)
 - 배경: react-web·nextjs는 "type 우선, `interface`는 선언 병합·`extends`가 필요할 때"였는데, `extends` 예외는 `&`로 대체 가능해 혼용을 사실상 허용했다. 또 typescript-eslint `stylistic`이 `consistent-type-definitions`를 기본값 `interface`로 켜서 preset과 정반대로 강제될 수 있었다. react-native preset에는 TS 절 자체가 없었다.
 - 결정: 앱 preset(react-web·nextjs·react-native)은 `type`으로 통일한다(A안). `interface`는 선언 병합, 그리고 측정된 교차 타입 성능 문제에만 쓴다. 용도별 구분(B안, 객체는 `interface`)은 판단 비용, 유니온 전환 시 재선언, lint로 일관되게 강제하기 어렵다는 이유로 기각했다. 배포 라이브러리·SDK의 공개 확장 지점(`interface`)과 Node 백엔드는 해당 preset이 없어 범위에서 뺐다.

@@ -13,7 +13,7 @@
 | 파라미터 | 타입 | 설명 |
 |---------|------|------|
 | `mode` | `general` \| `diff-branch` | 리뷰 방식 |
-| `scope` | 파일/폴더 경로 (`general`) 또는 base 브랜치 이름 (`diff-branch`) | 이미 확정된 리뷰 대상 |
+| `scope` | 파일/폴더 경로 (`general`) 또는 base 브랜치 이름·커밋 해시 (`diff-branch`) | 이미 확정된 리뷰 대상 |
 
 ---
 
@@ -27,10 +27,13 @@
 - 현재 브랜치와 base를 확인하고 변경 파일·diff를 수집한다:
   ```bash
   git branch --show-current
-  git log --oneline <base>..HEAD
-  git diff <base>...HEAD --name-only
-  git diff <base>...HEAD
+  git log --oneline <base>..HEAD                 # 커밋 목록(변경 의도)
+  MB=$(git merge-base <base> HEAD)
+  git diff "$MB" --name-only                     # 커밋 + 커밋 전 변경(staged·unstaged)
+  git diff "$MB"
+  git ls-files --others --exclude-standard       # 아직 git에 추가하지 않은 새 파일 — 직접 읽는다
   ```
+- **커밋 전 변경도 리뷰 대상이다** — `git diff <base>...HEAD`는 커밋된 변경만 보여 주므로, 커밋 전에 리뷰하면 구현이 통째로 빠진다. 커밋 전 변경이 있으면 리포트 `📋 리뷰 대상`에 "커밋 전 변경 포함: <파일 수>"를 적는다.
 - diff를 기준으로 **실제 변경된 부분만** 집중 검토한다.
 - diff 파일이 5개 이상이거나 변경 줄이 300줄 초과 시 레이어(구조 → 로직 → 보안) 또는 파일 단위로 분할 순차 검토한다.
 - 본 리뷰 전 아래를 확인한다.

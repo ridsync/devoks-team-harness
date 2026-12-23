@@ -123,9 +123,12 @@ docs/workspace/checklists/<feature-name>.md
 
 ### V1. 브랜치 변경 범위 확보
 
+`<base>`는 보통 `main`/`develop`이다. 요구사항 문서와 같은 폴더의 `PLAN.md` §1 "GitHub PR"이 "나중에"이면(장기 브랜치) frontmatter `base_commit`을 `<base>`로 쓴다 — 먼저 쌓인 다른 기능의 변경을 제외하기 위해서다. Stacked PRs 브랜치면 앞 PR 브랜치를 쓴다. 커밋 전 변경도 검증 대상이다 — `<base>...HEAD`만 보면 커밋 전 구현이 빠져 "미구현"으로 잘못 판정한다.
+
 1. `git log --oneline <base>..HEAD` — 커밋 목록 (변경 의도 파악)
-2. `git diff <base>...HEAD --name-only` — 변경 파일 목록
-3. 필요 시 `git diff <base>...HEAD` — 상세 diff (구현 위치 매핑용)
+2. `git diff "$(git merge-base <base> HEAD)" --name-only` — 변경 파일 목록(커밋 + 커밋 전 변경)
+3. `git ls-files --others --exclude-standard` — 아직 git에 추가하지 않은 새 파일
+4. 필요 시 `git diff "$(git merge-base <base> HEAD)"` — 상세 diff (구현 위치 매핑용)
 
 ### V2. 구현 추적 (Traceability Mapping)
 

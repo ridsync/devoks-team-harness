@@ -297,4 +297,4 @@ done
 `devoks-sdlc-orchestration`은 HITL 스킬 본문을 호출하지 않으므로(그 플러그인 `references/pipeline.md`의 불변식) 비-HITL 경로가 애초에 없다.
 그 불변식이 깨지면 그때 억제 플래그를 도입한다.
 
-**현재 적용 스킬(참고):** `devoks-sdlc`의 `new-feature-by-github-issue`(테스트 작성 여부)·`code-review`(mode 갈림길)·`feature-plan-executor`/`feature-workflow-runner`(브랜치·이슈 사전체크, PR 그룹핑, 다음 단계). 다음 단계는 사용자가 고른 항목을 메뉴 순서대로 **위임 실행**한다(HITL 선택 실행): 읽기전용 검증/리뷰/테스트는 즉시, 커밋·PR은 git 커맨드 자체 확인 플로를 최종 게이트로 두고 **앞선 검증에서 Critical/High 발견 시 커밋·PR 전 정지** — `post-implementation-checklist.md` 참고. (비-HITL 자동 실행과 구분 — 매 단계가 사용자 선택으로만 시작.)
+**현재 적용 스킬(참고):** `devoks-sdlc`의 `new-feature-by-github-issue`(테스트 작성 여부)·`code-review`(mode 갈림길)·`feature-plan-executor`/`feature-workflow-runner`(브랜치·이슈 사전체크, 커밋 방식, 다음 단계). 다음 단계는 사용자가 고른 항목을 메뉴 순서대로 **위임 실행**한다(HITL 선택 실행): 읽기전용 검증/리뷰/테스트는 즉시, 커밋·PR은 git 커맨드 자체 확인 플로를 최종 게이트로 두고 **앞선 검증에서 Critical/High 발견 시 커밋·PR 전 정지** — `post-implementation-checklist.md` 참고. (비-HITL 자동 실행과 구분 — 매 단계가 사용자 선택으로만 시작.)

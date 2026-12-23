@@ -62,6 +62,10 @@ FRD frontmatter `feature:`(`<FEATURES.md 경로>#F-n` 또는 `#B-n`)가 있으�
 - **부분 완료 금지**: 테스트 실패·구현 미완·미해결 에러가 있으면 `[x]` 로 바꾸지 않는다(in_progress 유지).
 - frontmatter `status`: 첫 Task 착수 시 `approved` → `in-progress`(아직 `draft`이면 먼저 `approved`로 보정), 모든 Task `[x]` + DoD 충족 시 `done`.
 
+## PR 체크박스 (GitHub PR이 2개 이상일 때)
+
+PLAN §1의 `- [ ] PR N: …`은 그 PR의 리뷰·검증이 끝나고 PR을 만들기 **직전에** `[x]`로 바꿔 같은 PR에 커밋한다. Task 체크박스가 아니므로 미완 Task 수에 넣지 않는다. 재개 시 해석은 `commit-units.md` §4.
+
 ## DoD 체크박스도 함께 갱신
 
 PLAN §5 Definition of Done의 각 항목도 충족될 때 `[x]` 로 바꾼다. 특히:

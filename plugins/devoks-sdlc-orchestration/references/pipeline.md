@@ -60,7 +60,7 @@ gates: { static: -, requirements: -, code-review: -, security: -, data-flow: -, 
 FRD/PLAN **저작 스킬은 HITL이라 재사용 불가** → 오케스트레이터가 그 **규약만** 적용해 직접 산출한다(파일 복사 없음):
 1. 요구사항을 **EARS 5패턴** AC로 정형화(`WHEN…SHALL`/`WHILE`/`IF…THEN`/`WHERE`/보편). 각 AC는 테스트와 1:1.
 2. 작업을 단일·검증가능·증분 Task로 분해하고 `TASK-ID`·`[P]`(병렬 가능)·`size`(S/M/L)·`test`(required/skip)·`traces`(REQ/AC/CTR/EDGE) 부여. `test: e2e` Task 라우팅은 아직 없다(`docs/ROADMAP.md` 추적) — E2E가 필요한 AC(§9 검증 방법 `E2E` — 구형식 `테스트 코드(E2E)` 포함)는 Task를 만들지 않고 검증 방법을 **`사람 확인`으로 낮춰** RUN에 기록하며, Stage 5 체크리스트로 넘긴다. 낮춘 사실과 사유(`test: e2e` 라우팅 없음)도 RUN에 남긴다. 각 AC에는 **검증 방법**(`단위·통합`/`에이전트 확인`/`사람 확인`/`출시 후 계측` — `E2E`는 위처럼 `사람 확인`으로 낮춘다)을 붙여 RUN에 기록한다 — 기준은 `devoks-sdlc`의 `feature-workflow-runner/references/ac-review.md`. 이 값이 아래 Stage 4 게이트와 Stage 5 사람 확인 목록의 입력이다.
-3. PR 단위 그룹핑(경계 모호 시 **정책 기본값**으로 결정 — 사용자 질문 없음, D1).
+3. Task를 커밋 단위로 묶는다(기준: `devoks-sdlc` `task-pr-splitting.md` 「커밋 단위 기준」 — 사용자 질문 없음, 모호하면 커밋 1개). GitHub PR은 이슈당 draft PR 1개라 PLAN §1에 항상 "1개"로 적는다(D1).
 4. **traces 커버리지 0 누락** 자기검증(모든 REQ/AC/CTR/EDGE가 Task로 커버). 누락이면 에스컬레이션.
 5. 1~4의 결과를 `RUN.md`와 같은 워크스페이스에 `FRD.md`·`PLAN.md`로 쓴다 — 형식은 `devoks-sdlc` `feature-workflow-runner`의 `assets/FRD.template.md`·`assets/PLAN.template.md`(헤더 구조 유지 — 특히 FRD §9 "AC별 검증 방법"·§10 "Assumptions & Open Questions" 표), FRD frontmatter `status: review`(AC 사용자 미검토). 이 두 파일이 `code-implementer`의 `frd`·`plan` 입력, Stage 4 요구사항 게이트 (c)의 FRD 입력, Stage 3·5의 §10 `미확인 결정` 기록·수집 위치다 — 따로 두면 위임 입력과 기록 위치가 갈라진다.
 6. `RUN.md`에 Task 목록·의존성 그래프 기록, `status: planning → implementing`.
@@ -106,7 +106,7 @@ FRD/PLAN **저작 스킬은 HITL이라 재사용 불가** → 오케스트레이
 
 ## Stage 5 — Deliver (draft PR)
 
-1. Conventional Commits로 커밋(`devoks-git` 규약 재사용). **deny-list 준수**(force-push·main 직접 push·`--no-verify` 금지).
+1. Conventional Commits로 커밋(`devoks-git` 규약 재사용). PLAN §3 커밋 단위대로 나누되, 병렬 구현·게이트 수정으로 같은 파일에 섞여 나눌 수 없으면 합치고 `RUN.md`에 남긴다. **deny-list 준수**(force-push·main 직접 push·`--no-verify` 금지).
 2. **draft PR** 생성(D1: auto-merge 금지). 본문 = 추적성(traces)·게이트별 상태 표(`pass`/`fail`/`flagged`/`not-run` + 근거)·테스트 요약·리스크·미해결 플래그. 아울러 **「사람 확인 필요」 체크리스트**를 반드시 둔다 — 자동화가 판정하지 못한 것을 사람이 놓치지 않게 하는 인계점이다:
    - 검증 방법이 `사람 확인`인 AC 전부(웹이어도 자동화 불가 AC 포함. RN·Android·iOS는 `에이전트 확인` 대상도 도구가 없어 여기로 온다)
    - `flagged`·`not-run` 게이트와 그 사유(실동작·데이터 흐름·UI·정적 게이트 미정의·커버리지 하한 미정 등)
