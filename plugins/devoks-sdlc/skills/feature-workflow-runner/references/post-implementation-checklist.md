@@ -35,7 +35,7 @@ GitHub PR이 2개 이상이면 PR 경계마다 이 메뉴를 그 PR 범위로 �
 | 1 | 요구사항 구현 충실도 재확인(F/B/E/D) | `devoks-sdlc:verify-requirements mode=verify spec=<out>/FRD.md` | 항상 | 별도 체크리스트 파일(`mode=checklist`) 생성은 생략한다 — `FRD.md` §3(REQ/AC)·§5(Contract)·§8(Edge Case)이 이미 각각 F/B/E/D 카테고리에 ID로 대응되는 구조화된 문서라 중복 생성 불필요. Phase 4의 traceability 재점검("할당 커버리지" — AC/CTR/EDGE가 어떤 Task에 배정됐는가)과 달리, 이 검증은 "배정된 게 실제 코드로 올바르게 구현됐는가"(diff 수준 충실도, ✅/⚠️/❌+심각도)를 재확인하는 것이 목적. **U(UI/UX 세부 사양)는 범위 밖** — FRD §4 Design Spec은 컴포넌트/아키텍처 구조 중심이라 i18n 키·색상 인디케이터·버튼 활성 조건 같은 UI 세부는 ID로 강제 추적되지 않는다. 이 갭은 `docs/ROADMAP.md`의 "UI 세부 사양 추적(U 카테고리)" 항목으로 별도 추적 중 |
 | 2 | 코드 리뷰 | `devoks-sdlc:code-review` (`mode=diff-branch`) | 항상 | Critical/High 보안 이슈 발견 시 이 스킬이 자체적으로 `code-security-review` 실행을 권장 문구로 제시한다(기존 에스컬레이션 로직 재사용 — 여기서 중복 안내하지 않는다). 정적 분석이라 비용이 낮고, 여기서 구조적 문제가 나오면 이후의 비용이 큰 라이브 검증(3~5번)에 들인 노력이 낭비되므로 앞쪽에 둔다 |
 | 3 | 데이터 흐름 정합성 검증 | `devoks-sdlc:verify-data-flow` | 조건부 — 입력→계산→저장→재로드 흐름(폼 제출, 영속화, 상태 동기화 등)이 있는 변경일 때만 | 단순 UI/설정 변경 등 데이터 흐름이 없으면 생략. 여기서 발견되는 불일치도 후속 수정을 유발할 수 있어 최종 확인(5번)보다 앞에 둔다 |
-| 4 | UI 시각 품질 확인 · 디자인 대조 | 디자인 소스 어댑터(`design-source/<도구>.md`)의 「구현 후 대조」를 따른다(자동 diff 가능 여부·방식이 도구마다 다르다) / 디자인 파일 없음: 육안 확인 | 조건부 — UI 컴포넌트/스타일링 변경이 포함된 태스크가 있을 때. **WIREFRAMES W-n이 연결된 화면 기능이고 디자인 파일이 있으면 기본 선택으로 제시한다**(권장 표시) — 리뷰·요구 검증·axe는 명세 밖 누락(문서에 안 옮겨진 반복 영역 등)을 결함으로 보지 않아, 디자인 대조가 그 누락을 잡는 유일한 단계다(careerstack F-4). 이번에 하지 않으면 PLAN §1에 사유와 담당 Task(후속 Task ID 또는 FEATURES 항목)를 남긴다 | 대조는 셸 프레임(W-0)을 포함한 PC·모바일 변형 전부다. 프레임에는 있는데 구현에 없는 요소는 "명세 누락"과 "구현 누락"으로 나눠 보고한다 — 앞의 것은 WIREFRAMES·FRD 갱신 검토 대상이다. 자동 diff가 없는 소스의 확장은 `docs/ROADMAP.md`에서 추적한다. UI 다듬기(polish)는 별도 단계로 두지 않는다 — 디자인 소스를 넘긴 구현(Phase 3 `code-implementer`) 뒤 이 항목이 다듬기를 맡는다(2026-12-04 결정). `browser-visual-diff` 자체가 Phase 5(미세 조정)에서 레이아웃 상수·토큰 적용 코드를 직접 고치므로, 그 변경까지 반영된 코드를 5번이 최종 확인하도록 5번보다 앞에 둔다 |
+| 4 | UI 시각 품질 확인 · 디자인 대조 · 화면 간 일관성 | 디자인 소스 어댑터(`design-source/<도구>.md`)의 「구현 후 대조」를 따른다(자동 diff 가능 여부·방식이 도구마다 다르다) / 디자인 파일 없음: 육안 확인. **이어서 화면 간 일관성 점검을 PR마다 1회** 한다(웹 한정) — `ui-consistency-check.md` | 조건부 — UI 컴포넌트/스타일링 변경이 포함된 태스크가 있을 때. **WIREFRAMES W-n이 연결된 화면 기능이고 디자인 파일이 있으면 기본 선택으로 제시한다**(권장 표시) — 리뷰·요구 검증·axe는 명세 밖 누락(문서에 안 옮겨진 반복 영역 등)을 결함으로 보지 않아, 디자인 대조가 그 누락을 잡는 유일한 단계다(careerstack F-4). 이번에 하지 않으면 PLAN §1에 사유와 담당 Task(후속 Task ID 또는 FEATURES 항목)를 남긴다 | 대조는 셸 프레임(W-0)을 포함한 PC·모바일 변형 전부다. 프레임에는 있는데 구현에 없는 요소는 "명세 누락"과 "구현 누락"으로 나눠 보고한다 — 앞의 것은 WIREFRAMES·FRD 갱신 검토 대상이다. 자동 diff가 없는 소스의 확장은 `docs/ROADMAP.md`에서 추적한다. UI 다듬기(polish)는 별도 단계로 두지 않고 이 항목이 맡는다(2026-12-04 결정, 2026-12-24 화면 간 일관성 점검 추가). `browser-visual-diff` 자체가 Phase 5(미세 조정)에서 레이아웃 상수·토큰 적용 코드를 직접 고치고 일관성 점검도 코드를 고칠 수 있으므로, 그 변경까지 반영된 코드를 5번이 최종 확인하도록 5번보다 앞에 둔다 |
 | 5 | 브라우저 실동작 검증 | `devoks-sdlc:verify-acceptance-test` | 조건부 — FRD §9 "AC별 검증 방법"에 `에이전트 확인` AC가 있을 때만(§9 표가 없는 FRD는 AC가 UI 조작+상태 영속 — 폼 제출 후 화면 반영, 완료 처리 후 배지 표시 등 — 을 포함하는지로 판단. react-web·nextjs 한정 — 아래 「환경별 적용」) | chrome-devtools-attach MCP 등록 전제(Chrome 9269 attach, `/devoks-core:setup-mcp` Step 6). 유닛테스트가 이미 충분히 커버하는 순수 로직 AC는 대상에서 제외. **커밋 직전(커밋 단위마다 이미 커밋했다면 PR 직전) 최종 게이트**로 둔다 — 2~4번(코드 리뷰·데이터 흐름 검증·UI 시각 품질)이 유발할 수 있는 후속 코드 변경이 모두 반영된 뒤의 코드를 대상으로 실행해야 검증 결과가 실제로 커밋될 코드와 일치한다. 영속 대조가 다층 계측을 요구한다고 판단되면 이 항목의 리포트가 항목 3과의 재확인 조합을 제안한다 |
 | 6 | 테스트 스위트 회귀 확인 | `devoks-sdlc:test-run-triage` | 조건부 — 태스크 단위 테스트는 이미 실행했지만 전체 스위트 회귀를 별도로 확인하고 싶을 때 | 태스크 실행 중 이미 관련 테스트를 통과시켰다면 전체 스위트는 선택 |
 | 7 | 커밋 | `devoks-git:git-commit-msg` | 커밋되지 않은 변경이 있을 때(사용자 확인 후) | Conventional Commits 규칙 적용. 이슈는 `Refs #번호`로 넣는다(닫는 것은 마지막 PR 본문). 커밋 단위가 여러 개 남았으면 PLAN §3 단위대로 나눠 커밋하고, 같은 파일에 섞여 나눌 수 없으면 합치고 그 사실을 알린다 |
@@ -57,7 +57,7 @@ GitHub PR이 2개 이상이면 PR 경계마다 이 메뉴를 그 PR 범위로 �
 
 | preset | 3. 데이터 흐름 | 4. UI 시각 품질 | 5. 실동작 검증 |
 |--------|---------------|----------------|---------------|
-| `react-web` · `nextjs` | `verify-data-flow` (`env=browser` 가능) | 어댑터 「구현 후 대조」(Figma 소스는 `devoks-browser:browser-visual-diff`) | `devoks-sdlc:verify-acceptance-test` |
+| `react-web` · `nextjs` | `verify-data-flow` (`env=browser` 가능) | 어댑터 「구현 후 대조」(Figma 소스는 `devoks-browser:browser-visual-diff`) → `ui-consistency-check.md` | `devoks-sdlc:verify-acceptance-test` |
 | `react-native` | 서버·DB 구간만 `verify-data-flow`(`env=server`/`db`). 앱 쪽 JS 콘솔·상태는 `devoks-rn:metro-devtools-attach`로 직접 확인 — `env=browser` 제안 금지 | 육안 확인(스크린샷은 `devoks-rn:metro-devtools-attach`) — `browser-visual-diff` 제안 금지 | **에이전트 도구 없음** — 사람 확인 안내, `verify-acceptance-test` 제안 금지 |
 | `android` · `ios` | 서버·DB 구간만 `verify-data-flow`, 앱 쪽은 사람 확인 | 육안 확인 | **에이전트 도구 없음** — 사람 확인 안내 |
 
@@ -77,7 +77,7 @@ Phase 4 / 마무리 시점에, 해당하는 항목만 **AskUserQuestion `multiSe
   - 요구사항 충실도 재확인(/devoks-sdlc:verify-requirements)
   - 코드 리뷰(/devoks-sdlc:code-review mode=diff-branch)
   - 데이터 흐름 검증(/devoks-sdlc:verify-data-flow) — 해당 시
-  - UI 시각 품질 확인(/devoks-browser:browser-visual-diff) — 해당 시(react-web·nextjs 또는 preset 미설정). 디자인 소스 어댑터가 자동 diff를 쓰지 않으면 라벨을 `디자인 대조 — <도구> 프레임 vs 라이브 렌더(/devoks-browser:browser-devtools)`로 바꾼다. W-n 화면 기능이면 "(권장)"을 붙인다
+  - UI 시각 품질 확인(/devoks-browser:browser-visual-diff) — 해당 시(react-web·nextjs 또는 preset 미설정). 디자인 소스 어댑터가 자동 diff를 쓰지 않으면 라벨을 `디자인 대조 — <도구> 프레임 vs 라이브 렌더(/devoks-browser:browser-devtools)`로 바꾼다. 디자인 파일이 없으면 `화면 확인 · 화면 간 일관성(/devoks-browser:browser-devtools)`으로 쓴다. 웹이면 어느 라벨이든 설명에 "비슷한 기존 화면과 1회 비교 포함"을 적는다. W-n 화면 기능이면 "(권장)"을 붙인다
   - 실동작 검증(/devoks-sdlc:verify-acceptance-test) — 해당 시(react-web·nextjs 또는 preset 미설정)
 - **Q "마무리 단계" (multiSelect, 표 6~8):**
   - 테스트 스위트 회귀 확인(/devoks-sdlc:test-run-triage) — 선택
@@ -90,7 +90,7 @@ Phase 4 / 마무리 시점에, 해당하는 항목만 **AskUserQuestion `multiSe
 
 사용자가 고른 항목을 **표준 메뉴 순서**(위 표 1→8)대로 해당 스킬/커맨드에 **위임 실행**한다. 선택은 곧 명시 요청이다.
 
-- **읽기전용 검증/리뷰/테스트(1~6):** 부작용이 없으므로 선택 즉시 순차 실행하고 각 리포트를 요약한다.
+- **검증/리뷰/테스트(1~6):** 선택 즉시 순차 실행하고 각 리포트를 요약한다. 4번만 화면 코드를 고칠 수 있다 — 고친 파일을 보고에 적는다.
 - **안전 인터록:** 1~6 중 어느 것이든 **Critical/High** 이슈를 보고하면 **7(커밋)·8(PR)로 넘어가기 전에 멈추고**
   사용자에게 계속 진행할지 확인한다.
 - **커밋(7)·PR(8):** 선택 시 `devoks-git:git-commit-msg`/`git-pull-request`에 위임한다. 각 커맨드가 메시지·PR 본문
