@@ -109,7 +109,7 @@ FRD 초안 → **정련 FRD → PLAN(작업 분해) → 태스크 단계 실행 
 1. PLAN §5 DoD 각 항목 점검 후 `[x]`:
    - 커버리지 재점검(누락 0) — `references/traceability.md` comm 스크립트 재실행.
    - §9 `단위·통합`·`E2E` AC ↔ 테스트 연결 점검 — 같은 문서 「`단위·통합`·`E2E` AC ↔ 테스트 연결 점검」(미연결은 보고, 차단 안 함).
-   - 핵심 로직 테스트 통과를 실제 실행 출력으로 확인.
+   - 핵심 로직 테스트 통과를 실제 실행 출력으로 확인. 마지막 실행 뒤 코드가 바뀌지 않았으면 그 출력(커밋 단위 경계 검증·done 리포트)을 근거로 쓰고 다시 돌리지 않는다.
    - Edge case 처리 확인.
 2. 모든 Task `[x]` + DoD 충족 시 frontmatter `status: done`. FRD에 `feature:`가 있으면 FEATURES 행도 `✅ done`(첫 착수 때는 `🚧 in-progress`) — `references/progress-tracking.md` "제품 백로그 상태 동기화".
 3. 미완 Task·임시 코드·추후 작업(예: 커밋/PR, 추가 테스트)을 명시적으로 보고한다(은폐 금지). 각 done 리포트의 **미확인·리스크** 항목("없음" 제외), `미확인 결정`·`문구 초안`·`미대조 AC`도 Task별로 모아 함께 보고한다(`references/task-delegation.md`).

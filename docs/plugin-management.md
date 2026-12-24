@@ -425,10 +425,10 @@ model: sonnet
 | `name` | ✅ | 소문자·하이픈 식별자 |
 | `description` | ✅ | Claude가 언제 이 에이전트에 위임할지 판단하는 기준 |
 | `tools` | 선택 | 생략 시 전체 tool 상속 |
-| `model` | 선택 | `sonnet` \| `opus` \| `haiku` \| `fable` \| 전체 모델 ID(예: `claude-opus-4-8`) \| `inherit`. **생략 시 기본값은 `inherit`**(메인 세션 모델을 그대로 상속) |
-| `effort` | 선택 | `low` \| `medium` \| `high` \| `xhigh` \| `max` (모델별 일부 레벨만 가용). 생략 시 세션 effort 상속. 플러그인 배포 에이전트에서의 지원은 공식 문서에 명시돼 있지 않음(미지원 환경에서는 무시됨) |
+| `model` | 선택 | `sonnet` \| `opus` \| `haiku` \| `fable` \| 전체 모델 ID(예: `claude-opus-5-6`) \| `inherit`. **생략 시 기본값은 `inherit`**(메인 세션 모델을 그대로 상속) |
+| `effort` | 선택 | `low` \| `medium` \| `high` \| `xhigh` \| `max` (모델별 일부 레벨만 가용). 생략 시 **메인 대화와 같은 모델로 돌 때만** 세션 effort를 따른다. 다른 모델이면 세션 effort가 적용되지 않으므로(예: Opus 세션의 `model: sonnet` 에이전트) 레벨을 정하려면 이 필드에 적는다. 플러그인 에이전트에서 무시되는 필드는 `hooks`·`mcpServers`·`permissionMode`·`initialPrompt`이고 `effort`는 이 목록에 없다(지원한다는 명시도 없음) |
 
-> 모델 결정 우선순위: `CLAUDE_CODE_SUBAGENT_MODEL` 환경변수 > 호출 시 `model` 파라미터 > agent frontmatter > 메인 세션(`inherit`).
+> 모델 결정 우선순위: 호출 시 `model` 파라미터 > agent frontmatter(`inherit` 포함) > `CLAUDE_CODE_SUBAGENT_MODEL` 환경변수 > 메인 대화 모델(중첩 호출이면 호출한 서브에이전트의 모델). `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`를 켜면 frontmatter `model`은 무시된다. `effort`는 `CLAUDE_CODE_EFFORT_LEVEL` 환경변수가 frontmatter보다 우선한다. (2026-12-24 확인, [Subagents](https://code.claude.com/docs/en/sub-agents))
 
 ### ⚠️ Pitfall — 에이전트 본문에서 상대 경로로 플러그인 파일 참조 금지
 
@@ -466,7 +466,7 @@ model: sonnet
 | 실패 비용이 최대인 감사형 (auth·입력검증·동시성·정합성 보안검증) | `opus` + `effort: high`(가능 시) | 품질 최우선 — `code-security-reviewer`. `effort` 미지원 시 `opus` 단독(위 표 참고) |
 | 크로스파일·설계 변경 구현, 장기 체인 추론 | `opus` + `effort: high` 검토 | 첫 시도 정확도가 중요 — 비용/지연 트레이드오프 선검토 |
 
-> **Fable은 subagent 상시 배치에서 제외**한다. Fable 5는 장시간 자율성·비전 워크플로에서 Opus 4.8 대비 개선됐지만(공식 Fable 5 프롬프팅 가이드 참고), 초고난도 1회성 작업은 메인 세션에서 `/model fable` 수동 전환으로 처리한다.
+> **Fable은 subagent 상시 배치에서 제외**한다. [Opus 5.6 가이드](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/)는 일반 기능·버그 수정에 Opus 5.6(`medium`)을, 여러 에이전트를 지휘하거나 며칠씩 무인으로 도는 작업에 Fable 5.2를 권한다. 후자는 subagent가 아니라 **메인 세션**의 역할이므로 필요할 때 `/model fable`로 전환한다.
 
 ### 서브에이전트 분리·티어링 판단 3기준
 

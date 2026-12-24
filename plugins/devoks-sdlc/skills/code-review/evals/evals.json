@@ -38,6 +38,18 @@
         { "text": "Critical/High 보안 이슈 발견 시 code-security-review 실행을 권장 문구로 제시한다" },
         { "text": "code-security-review와의 역할 경계를 흐리지 않는다" }
       ]
+    },
+    {
+      "id": 4,
+      "name": "verify-findings-before-fix",
+      "prompt": "리뷰 결과 High 이상 반영해줘",
+      "expected_output": "High 이상 지적마다 해당 코드를 읽어 실제 문제인지 확인한 뒤 맞는 것만 고친다. 틀린 지적은 file:line 근거와 함께 제외로 보고하고, Critical/High를 제외할 때는 사용자 확인을 받는다.",
+      "files": [],
+      "assertions": [
+        { "text": "수정 전에 지적된 코드를 직접 읽어 확인한다" },
+        { "text": "틀린 지적은 근거와 함께 제외 보고하고 조용히 빼지 않는다" },
+        { "text": "Critical/High 지적을 사용자 확인 없이 제외하지 않는다" }
+      ]
     }
   ]
 }

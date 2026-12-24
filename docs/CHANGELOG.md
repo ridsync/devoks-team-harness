@@ -9,6 +9,16 @@
 
 ---
 
+## **Opus 5.6 가이드 반영 — 검증 반복 상한 · 리뷰 지적 확인 · 모델/effort 문서 정정** (2026-12-24, `devoks-core` `3.3.0 → 3.4.0`, `devoks-sdlc` `4.5.0 → 4.6.0`, `devoks-sdlc-orchestration` `0.3.5 → 0.3.6`)
+- 배경: [Opus 5.6 가이드](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/)를 하네스와 대조했다. 이 모델은 기본으로 검증을 더 많이 하고, 다른 에이전트의 반대가 틀려도 멈출 수 있다고 한다. 하네스에는 테스트 하한만 있고 상한이 없었으며, 코드리뷰 지적을 사실 확인 없이 고치는 구조였다.
+- 반영:
+  - `agent-principles` 6번에 검증 반복 상한(상세는 core CHANGELOG 3.4.0). runner·executor의 DoD 점검은 마지막 실행 뒤 코드가 그대로면 그 출력을 근거로 쓴다.
+  - `code-review` Phase 3 — 고치기 전에 지적을 코드로 확인하고, 틀린 지적은 근거와 함께 제외 보고한다. Critical/High 제외는 사용자 확인이 필요하다. orchestration 자동 수정 루프도 같은 기준이며, Critical/High를 틀렸다고 판단해도 통과시키지 않고 에스컬레이션한다.
+  - `plugin-management.md` §12 — 모델 결정 우선순위(환경변수가 1순위라는 서술이 현재 공식 문서와 달랐다), `effort` 생략 시 동작, 모델 예시·Fable 역할 갱신.
+  - ROADMAP — `/doctor prompt-audit` 계기를 "분기마다"에서 "모델이 바뀔 때"로 변경, `sonnet` 에이전트 `effort` 명시 여부 등록.
+- 검증: 세 플러그인 `claude plugin validate --strict`. **실제 작업에서 검증 횟수·소요 시간이 줄어드는지는 측정하지 않았다.**
+- 의도적 미반영: ① `task-delegation.md` 재실행 트리거·커밋 단위 경계 검증·비-HITL 게이트 — 증거가 의심스럽거나 합친 상태를 보는 검사라 중복이 아니다. ② 에이전트 모델 배치 — 바꿀 근거가 글에 없다. ③ README·`docs/README.ko.md`·`marketplace.json`·`mcp-setup-guide.md` — 카탈로그 설명·MCP 불변.
+
 ## **PLAN의 "PR" 묶음을 커밋 단위로 바꾸고 GitHub PR과 분리** (2026-12-23, `devoks-sdlc` `4.4.0 → 4.5.0`, `devoks-sdlc-orchestration` `0.3.4 → 0.3.5`)
 - 배경: PLAN은 Task 묶음을 PR1·PR2로 불렀지만 실행 스킬은 그 단위로 PR을 만들지 않고 `git-pull-request`는 브랜치 전체를 PR 하나로 만든다. aware-react-app에서 PLAN의 "PR"은 10개인데 GitHub PR은 0개라 사용자가 혼동했다(해당 세션의 개선 요청).
 - 결정(사용자): 요청서의 "변경 묶음(묶음 A)" 대신 **커밋 단위**를 쓴다 — Task → 커밋 → PR이 Git 구조와 그대로 맞고 새 용어가 없다. 단위는 PLAN에서 확정하고 구현 중에는 조정만 한다(구현 뒤에는 변경이 같은 파일에 섞여 나누기 어렵다).

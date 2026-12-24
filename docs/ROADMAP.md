@@ -3,7 +3,7 @@
 DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 단일 SSOT 문서.
 양 언어 README는 이 문서를 링크만 한다(이중 관리 drift 방지). 완료 이력은 [`CHANGELOG.md`](CHANGELOG.md).
 
-> 최종 갱신: 2026-12-02
+> 최종 갱신: 2026-12-24
 
 ---
 
@@ -14,7 +14,7 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | **높음** | `browser-visual-diff` Pencil 소스 지원 · `devoks-sdlc-orchestration`(비-HITL SDLC — 단계 1·2 저작 완료, 단계 3 트리거·4 운영 남음) |
 | **중**  | CLAUDE.md 유지 계기·기준 · 상시 로드 지침 크기(convention 분할 검토) · Android·iOS 네이티브 확장(`devoks-android`·`devoks-ios`) · 테스트 레벨 분리 후속 · 결정 공백 장치 실프로젝트 검증 · 성능 지침 후속 · 제품 문서 체인 후속 · 코드 탐색 도구 효용 재점검 · UI 세부 사양 추적(U) · `metro-devtools-attach` |
-| **낮음** | 컨벤션 preset 확장(신규 stack) · `devoks-release` 신설 · Operate/Maintain 단계 · `code-security-review` 시크릿 패턴 카탈로그 |
+| **낮음** | `sonnet` 에이전트 `effort` 명시 여부 · 컨벤션 preset 확장(신규 stack) · `devoks-release` 신설 · Operate/Maintain 단계 · `code-security-review` 시크릿 패턴 카탈로그 |
 
 
 ---
@@ -25,7 +25,7 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
   - **배경**: 생성 단계(`setup-project-harness` 9단계, 내장 `/init` 위임)는 2026-12-02 반영됐다. 남은 것은 **만든 뒤 유지**다. careerstack 보고(2.8.0~2.17.0 사용 관찰): CLAUDE.md가 셋업 때 에이전트가 직접 작성된 뒤 기능 커밋마다 덧붙이기만 했고(78커밋 중 23회, 정리만 한 커밋 0회), 300자 넘는 줄·convention과의 중복·지난 작업 순서가 남았으며, 팀이 알아야 할 함정이 개인 auto memory에만 있었다. 이 관찰은 1개 프로젝트 보고이므로 일반화하지 않는다.
   - **남은 일**:
     1. 담을/뺄 기준 — 공식 기준(보고 인용): "코드를 읽으면 알 수 있고 실제로 읽어 볼 것이면 뺀다", 아키텍처·구조는 제외, 두 번 지적받은 실수는 포함. 기준을 상단 HTML 주석으로 두면 토큰 비용이 0이라는 제안이 있다. `/init` 위임 구조에는 템플릿이 없으므로 기준을 어디에 둘지(9단계 계약 점검 안내 vs ref)를 먼저 정한다. 착수 시 공식 문서로 재확인한다.
-    2. 유지 계기 — `feature-plan-executor` 마무리 단계에 CLAUDE.md 정리 단계 추가(`claude-md-management` 플러그인의 `/revise-claude-md` 또는 동등 단계 — 외부 플러그인이므로 외부 도구 채택 게이트 필요 — 정본이 `.claude/CLAUDE.md`이므로 이 도구가 그 위치를 찾는지 먼저 확인), 분기마다 `/doctor prompt-audit`. **careerstack 정정(2026-12-02)**: 분기 리마인더(예약 이슈)는 폐기했고 주기 점검 방식은 미정이다 — 후보는 SessionStart 훅 검사, 90일 경과 리마인드, 기능 마무리 때 점검. 남는 것은 CLAUDE.md 정리와 맨 위 HTML 주석의 담을/뺄 기준·갱신 계기(명령·env·디렉터리를 바꾼 PR, 같은 실수를 두 번 본 때)뿐이다. Stop hook으로 세션을 검토해 수정 제안하는 패턴은 careerstack이 잡음 때문에 채택하지 않았다.
+    2. 유지 계기 — `feature-plan-executor` 마무리 단계에 CLAUDE.md 정리 단계 추가(`claude-md-management` 플러그인의 `/revise-claude-md` 또는 동등 단계 — 외부 플러그인이므로 외부 도구 채택 게이트 필요 — 정본이 `.claude/CLAUDE.md`이므로 이 도구가 그 위치를 찾는지 먼저 확인), **쓰는 모델이 바뀔 때** `/doctor prompt-audit`(v2.1.283+ — 수정안만 제시하고 승인 전에는 고치지 않는다. 기본 범위는 CLAUDE.md류와 `.claude/`·`~/.claude/`라서 이 저장소의 `plugins/`는 경로를 직접 넘겨야 한다). **careerstack 정정(2026-12-02)**: 분기 리마인더(예약 이슈)는 폐기했고 주기 점검 방식은 미정이다 — 후보는 SessionStart 훅 검사, 90일 경과 리마인드, 기능 마무리 때 점검. 남는 것은 CLAUDE.md 정리와 맨 위 HTML 주석의 담을/뺄 기준·갱신 계기(명령·env·디렉터리를 바꾼 PR, 같은 실수를 두 번 본 때)뿐이다. Stop hook으로 세션을 검토해 수정 제안하는 패턴은 careerstack이 잡음 때문에 채택하지 않았다.
     3. drift 점검 — CLAUDE.md에 적힌 스크립트·경로가 실제로 있는지 확인하는 스크립트를 preset 자산으로 제공할지. **근거 없음(2026-12-02 정정)**: careerstack이 로컬 drift 점검 스크립트(`check:claude-md`)와 분기 리마인더 워크플로를 만들었다가 **폐기**했다(원빈님 결정). preset 자산화를 뒷받침할 실사례가 없으므로, 필요성이 입증되기 전에는 만들지 않는다(외부 도구 채택 게이트와 같은 기준). 이 스크립트는 pnpm·monorepo 전제라 일반화 문제도 있었다.
     4. 템플릿(`shared/templates/CLAUDE.md.project.template`) 존폐 — `/init` 위임으로 어떤 하네스도 참조하지 않는다(폴백 `setup.sh`는 setup 커맨드 안내로 교체함). 지울지, 계약 섹션 스니펫으로 줄일지 정한다.
     5. 탐색 가이드를 CLAUDE.md로 옮길지 재검토(지금은 preset 슬롯 — CHANGELOG 2026-12-02 ⑥).
@@ -37,6 +37,11 @@ DevOKs 하네스의 플러그인 구조·내용 개선 후보를 모아두는 �
   - **충돌 지점**: `maintain-project-harness`가 단일 `project-convention.md`를 기준으로 diff·selective apply·3-way 스냅샷을 하고, `project-convention.json`의 `presetHash`도 단일 파일 해시다. 분할하면 이 흐름과 훅의 provenance 점검을 다시 설계해야 한다. 구조 슬롯(S1~S8)·Project Decisions처럼 항상 읽혀야 하는 절은 분할 대상이 아니다. paths 한정 rule은 **매칭 파일을 읽은 뒤에야** 로드되므로 첫 탐색·계획 단계에는 닿지 않는 점도 같이 본다.
   - **판정 기준(착수 전에 고정)**: 분할 이득은 "로드 바이트 감소"가 아니라 "지시 준수가 나빠지지 않으면서 상시 로드가 줄어드는가"다. 바이트 수는 대리지표이므로 careerstack 같은 실프로젝트에서 분할 전후 같은 작업의 준수 여부를 본다.
   - 우선순위: 중.
+
+- [ ] **`sonnet` 고정 에이전트의 `effort` 명시 여부** (2026-12-24 Opus 5.6 가이드 검토에서 발견)
+  - **배경**: 메인 대화와 다른 모델로 도는 서브에이전트에는 세션 effort가 적용되지 않는다(`plugin-management.md` §12). `model: sonnet` 에이전트는 `effort`를 적지 않아 Opus 세션에서 `/effort`를 올려도 그대로다. 이때 실제로 쓰이는 레벨은 공식 문서에서 확인하지 못했다.
+  - **착수 조건**: 실제 작업에서 `code-reviewer`의 놓친 결함이나 `code-implementer`의 재위임이 effort 부족으로 보이는 사례가 나올 때. 근거 없이 올리면 비용·지연만 는다.
+  - 우선순위: 낮음.
 
 - [ ] **컨벤션 preset 확장 (신규 stack)**
   - management 고도화(provenance hash 기반 stale 감지, 플러그인 번들링 버그 수정)는 2026-07-14 완료 — 완료 섹션 참고.
