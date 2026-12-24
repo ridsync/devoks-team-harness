@@ -2,11 +2,11 @@
 # check-setup-state.sh — DevOKs 권장 MCP 서버 설치 및 프로젝트 초기화 상태 점검
 #
 # SessionStart 훅으로 실행. devoks 플러그인은 범용·공유 MCP(context7·figma·
-# serena·codegraph·playwright)를 번들하지 않는다(플러그인별 중복 인스턴스·
+# playwright)를 번들하지 않는다(플러그인별 중복 인스턴스·
 # user 로컬 MCP와의 충돌 방지). 대신 사용자 scope(user/project)에 1회 설치한
 # 단일 서버에 의존한다. 이 훅은 그 서버들이 설정돼 있는지 확인한다.
 #
-# 코드 탐색 도구(rg·ast-grep·LSP·serena·codegraph)는 opt-in이다 — 프로젝트의
+# 코드 탐색 도구(rg·ast-grep·LSP·context-mode)는 opt-in이다 — 프로젝트의
 # project-convention.md "Code Navigation" 슬롯이 `adopted:`로 채택한 도구만 점검한다.
 # 미채택·미확정이면 침묵한다. 효용은 프로젝트마다 달라 실측 뒤에야 채택하기로 했는데,
 # 도입을 기본값으로 가정하고 모든 프로젝트에 초기화를 안내하면 그 정책과 어긋난다.
@@ -37,25 +37,15 @@ is_project_dir() {
   [[ -n "${PROJECT_DIR:-}" && -d "$PROJECT_DIR" ]]
 }
 
-serena_project_ready() {
-  is_project_dir || return 0
-  [[ -f "$PROJECT_DIR/.serena/project.yml" ]]
+# 플러그인이 user·project·local 설정 중 한 곳에서라도 켜져 있는지(enabledPlugins 값이 true).
+plugin_enabled() {
+  grep -qsE "\"$1@[^\"]+\"[[:space:]]*:[[:space:]]*true" \
+    "$HOME/.claude/settings.json" "$CLAUDE_DIR/settings.json" "$CLAUDE_DIR/settings.local.json"
 }
 
-codegraph_project_ready() {
-  is_project_dir || return 0
-  [[ -d "$PROJECT_DIR/.codegraph" ]] || return 1
-
-  if command -v codegraph >/dev/null 2>&1; then
-    codegraph status "$PROJECT_DIR" >/dev/null 2>&1 || return 1
-  fi
-
-  return 0
-}
-
-# 프로젝트에 인덱싱할 코드가 실재하는지. 하네스를 먼저 셋업하고 프로젝트를 나중에
-# 만드는 순서(greenfield)에서는 설치 시점에 소스가 0개인데, 그 상태로 serena/codegraph
-# 인덱싱을 안내하면 코드가 생길 때까지 매 세션 반복되는 오탐이 된다 — 훅의 "정상이면
+# 프로젝트에 소스 코드가 실재하는지. 하네스를 먼저 셋업하고 프로젝트를 나중에
+# 만드는 순서(greenfield)에서는 설치 시점에 소스가 0개인데, 그 상태로 코드가
+# 있어야 채울 수 있는 항목(CLAUDE.md 등)을 안내하면 코드가 생길 때까지 매 세션 반복되는 오탐이 된다 — 훅의 "정상이면
 # 침묵" 속성이 깨진다. 코드가 생기면 다음 세션에 안내가 자동으로 살아난다(자가치유).
 # -print -quit 으로 첫 매치에서 멈춘다.
 has_source_files() {
@@ -227,8 +217,6 @@ add_setup_step() { setup_steps="${setup_steps}${setup_steps:+\n}$1"; }
 add_stale_setup() { stale_setup="${stale_setup}${stale_setup:+\n}$1"; }
 
 have "context7"   || add_missing_mcp '- context7 (문서조회, 선택): 미설정 시 WebSearch 폴백. 설치: claude mcp add context7 --scope user -- npx -y @upstash/context7-mcp@latest'
-# serena·codegraph 는 여기서 미설치를 경고하지 않는다 — 코드 탐색 슬롯에 채택된 프로젝트에서만
-# 필요하므로 아래 "코드 탐색 도구" 블록이 채택 시에 한해 점검한다.
 have "figma"     || add_missing_mcp '- figma (UI 구현·visual-diff 필수): 공식 Figma 플러그인 설치 → mcp__plugin_figma_figma__* 도구 제공'
 have "playwright" || add_missing_mcp '- playwright (visual-diff 폴백 캡처, 선택): Playwright 플러그인 설치 → mcp__plugin_playwright_playwright__* 도구 제공'
 # chrome-devtools-attach 는 user scope 에 직접 등록한다(devoks-browser 2.0.0 부터 플러그인 번들 없음).
@@ -270,25 +258,9 @@ if [[ -n "$_nav" ]]; then
     fi
   done
 
-  # 두 도구가 같은 가드를 쓰므로 find 를 한 번만 돌린다.
-  _has_source=false
-  if nav_has serena || nav_has codegraph; then
-    has_source_files && _has_source=true
-  fi
-
-  if nav_has serena; then
-    have "serena" || add_missing_mcp '- serena (코드 탐색 슬롯에 채택): 설치: /plugin install serena@claude-plugins-official (claude mcp add 금지 — PyPI serena 패키지명 충돌, 상세: /devoks-core:setup-mcp)'
-    if $_has_source && ! serena_project_ready; then
-      add_missing_project '- serena project: 코드 탐색 슬롯에 채택됐지만 .serena/project.yml 이 없습니다. Serena activate_project 또는 onboarding 흐름으로 프로젝트를 초기화하세요.'
-    fi
-  fi
-
-  if nav_has codegraph; then
-    have "codegraph" || add_missing_mcp '- codegraph (코드 탐색 슬롯에 채택): 설치: npm install -g colbymchenry/codegraph && claude mcp add codegraph --scope user -- codegraph serve --mcp (상세: /devoks-core:setup-mcp)'
-    if $_has_source && ! codegraph_project_ready; then
-      add_missing_project '- codegraph index: 코드 탐색 슬롯에 채택됐지만 유효한 .codegraph 인덱스가 없습니다. 초기화: codegraph init <프로젝트_절대경로>'
-    fi
-  fi
+  # context-mode 는 훅 주입 고정비가 있어 채택한 프로젝트에서만 켠다 — 전역에서 꺼 둔 상태가 정상이다.
+  nav_has context-mode && ! plugin_enabled context-mode &&
+    add_missing_project '- context-mode: 코드 탐색 슬롯에 채택됐지만 플러그인이 꺼져 있습니다. 이 프로젝트의 .claude/settings.json enabledPlugins에서 켜거나 채택을 철회하세요 (상세: .claude/refs/code-navigation.md §2·§6).'
 fi
 
 # 프로젝트 CLAUDE.md — 하네스 소비자(refs/workflow·orchestration·Web Vitals 진단 등)가 읽는 실행 명령·민감 파일의

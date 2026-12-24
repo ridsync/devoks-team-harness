@@ -13,6 +13,25 @@
 
 ---
 
+## 3.5.0 — 2026-12-24
+
+### 복사 산출물
+- `conventions/*/project-convention.md`(6종) › Project Decisions › Code Navigation: 변경 — 첫 줄 placeholder에서 `lsp`·`codegraph`·`serena` 이름을 빼고 표기 SSOT를 ref §7로 옮겼다. "쓸 수 있는 상태라면 LSP·CodeGraph·Serena를 고려한다"는 가이드 줄은 "채택하지 않은 도구는 이름을 적지 않는다 + 빈 결과는 rg로 교차 확인"으로 바꿨다. 쓰지 않는 도구를 계속 권하고, 도구를 끈 뒤에도 지시가 남았다. "쓸 수 있는 다른 도구를 쓰는 것은 막지 않는다"도 조건부 도구 원칙과 어긋나 "맞지 않으면 다른 기본·내장 도구로 바꾼다"로 고쳤다
+- `conventions/*/project-convention.md`(6종) › 구조 패턴 일괄 치환 (ast-grep): 변경 — "단건 심볼 편집은 Serena"를 내장 도구로 바꿨다. 채택 여부와 무관한 고정 지시였다
+- `rules/memory-policy.md` › 계층별 역할: 변경 — Serena memory 행과 `codebase-memory-mcp` 주석을 "도구 자체 메모리 — 사용 안 함" 일반 규칙 한 행으로 합쳤다
+- `refs/code-navigation.md` › 역할 경계·§7 기록: 추가 — 도구 지시는 슬롯 한 곳에만 둔다는 원칙, `adopted:` 표기 목록, 채택 철회 시 정리할 것
+- `refs/code-navigation.md` › §2~§4·§6: 변경 — LSP와 context-mode를 **조건부 도구**로 두고 쓸 때·쓰지 않을 때를 표로 정했다(채택한 프로젝트에서만). context-mode는 훅 고정비 때문에 프로젝트 설정에서만 켠다
+- `refs/code-navigation.md` › §8: 추가 — 폐기한 Serena·CodeGraph의 참고 기록. 실사용이 거의 없고 독립적으로 확인된 이득이 없다
+
+### 스킬·커맨드·훅
+- `setup-mcp`: Serena·CodeGraph 설치 단계와 권한 항목 삭제
+- `setup-project-harness` 8단계: 후보를 LSP·context-mode로 바꾸고, 실측 없이 조건대로 채택하는 선택지(`measured: 미실측`) 추가
+- SessionStart 훅: Serena·CodeGraph 점검 삭제, `adopted:`에 `context-mode`가 있으면 플러그인이 켜졌는지 점검
+
+### 적용 방법
+- `/devoks-core:maintain-project-harness`로 갱신한다. 이미 채운 슬롯의 `adopted:` 값은 그대로 두고, 채택하지 않은 도구를 언급하는 가이드 줄만 지운다. LSP를 채택한 프로젝트는 그 가이드 줄을 유지한다. `serena`·`codegraph`를 채택했다면 목록과 가이드 줄에서 지운다(훅은 더 이상 점검하지 않는다). `.serena/`·`.codegraph/` 폴더와 `settings.local.json`의 옛 권한 항목은 필요 없으면 지워도 된다.
+- 예전 `memory-policy.md` 사본에 남은 context-mode 세션 메모리 행도 이때 함께 없어진다. 조건부 활용은 출력 가공용이며 메모리 용도가 아니다.
+
 ## 3.4.0 — 2026-12-24
 
 ### 복사 산출물

@@ -132,7 +132,7 @@ claude --plugin-dir <저장소>/plugins/<plugin> -p "<plugin>:<agent> 서브에�
   - **직접 트리거 가능한 agent: 없음.** 사용자 진입은 전부 스킬이다(진입점 정책 참고). 자연어 트리거 문구는 **진입 스킬의 `description`이 소유**하며 agent `description`에 중복해 두지 않는다 — 두면 스킬 Phase 0(범위 확정)을 건너뛰고 agent로 직행하는 우회 경로가 생긴다(2026-08-24 이전 구조의 실제 결함).
   - 예외: `devoks-sdlc-orchestration`은 이 agent들을 **이름으로 직접 위임**한다(`references/pipeline.md`). `직접 호출 금지` 마킹은 사용자용 소프트 가드일 뿐이므로 정책 충돌이 아니다 — 대신 **각 agent의 입력 파라미터 표를 자기완결 상태로 유지**해야 한다(진입 스킬 Phase 0에 암묵 의존하는 문장 금지).
   - 변경 시 각 파일 `description` 앞머리의 `(agent-internal — …)` 표기와 README/문서 설명이 위 구분과 일치하는지 확인(`grep -l "agent-internal" agents/*.md skills/*/SKILL.md` → agent 6개 전부 / skill 0개)
-- `gh` CLI 의존 — README dependency summary와 실제 의존 일치 여부 확인. CodeGraph·Serena는 어떤 스킬·에이전트도 호출하지 않는 **opt-in 도구**다(2026-12-02 정정 — 이전에는 "필수"로 적혀 있었다). 탐색 도구 이름을 스킬 본문에 하드코딩하지 않는다(미도입 프로젝트에도 그대로 나가고 `refs/code-navigation.md`·Code Navigation 슬롯과 어긋난다)
+- `gh` CLI 의존 — README dependency summary와 실제 의존 일치 여부 확인. 코드 탐색 도구는 필수 의존이 아니다 — LSP·context-mode는 채택한 프로젝트에서만 쓰는 조건부 도구이고, 폐기한 도구는 `refs/code-navigation.md` §8에만 기록한다. 탐색 도구 이름을 스킬 본문에 하드코딩하지 않는다(미도입 프로젝트에도 그대로 나가고 `refs/code-navigation.md`·Code Navigation 슬롯과 어긋난다)
 - skill 간 cross-reference(예: `feature-workflow-runner` ↔ `feature-plan-executor` ↔ `branch-issue-precheck.md`)가 많아 하나만 고치면 다른 곳의 참조·완료 기준 문구가 어긋나기 쉬움 — 관련 SKILL.md 전체를 grep으로 교차 확인
 
 ### devoks-git

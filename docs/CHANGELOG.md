@@ -9,6 +9,15 @@
 
 ---
 
+## **탐색 도구 정리 — 지시는 슬롯 한 곳, LSP·context-mode 조건부, Serena·CodeGraph 폐기** (2026-12-24, `devoks-core` `3.4.0 → 3.5.0`, `devoks-sdlc` `4.6.0 → 4.6.1`)
+- 배경: context-mode는 꺼져 있고 Serena·CodeGraph는 쓰지 않는데 사용하라는 문구가 여러 곳에 남아 있었다. 하네스 쪽 누락은 preset 6종의 "단건 심볼 편집은 Serena"와, 채택하지 않은 도구까지 권하는 슬롯 가이드 줄이었다.
+- 결정(사용자): 도구 지시는 한 곳에만 두고, 고정 언급이 필요 없으면 지운다. 위치는 기존 결정(2026-12-02)대로 convention의 Code Navigation 슬롯이다 — 항상 로드되고 SessionStart 훅이 `adopted:`를 읽는다. `CLAUDE.md`(이중 관리)·전역 `CLAUDE.md`(미채택 프로젝트에도 적용)·`agent-principles`(도구 이름이 맞지 않음)는 기각했다.
+- 반영: preset 6종 슬롯·ast-grep 절, `memory-policy.md`, `code-navigation.md`, setup-project-harness 8단계 문구(상세는 core CHANGELOG 3.5.0), `task-delegation.md`의 CodeGraph 예시 삭제.
+- 검증: `claude plugin validate --strict`(core·sdlc), `bash -n`, SessionStart 훅 스모크 6종(임시 HOME) — 템플릿 그대로, LSP 정상·미설치, context-mode 꺼짐·프로젝트에서 켬, 폐기 도구가 슬롯에 남은 경우(침묵). 폐기 도구 이름은 CHANGELOG를 빼고 `code-navigation.md` §8과 ROADMAP 한 줄에만 남음. **LSP·context-mode가 실제 작업에서 조건대로 쓰이는지는 측정하지 않았다.**
+- 도구 판정(사용자 결정): 공개 측정과 최근 30일 세션 집계(rg/grep 포함 명령 8,000회, LSP 11회, Serena 1회, CodeGraph 0회)를 보고 정했다. **LSP·context-mode는 조건부 활용**, **Serena·CodeGraph는 폐기**하고 `refs/code-navigation.md` §8에만 참고로 남긴다. context-mode는 2026-09-18 도입 기각을 조건부로 완화한 것이다 — 당시 문제였던 훅 고정비는 채택한 프로젝트에서만 켜는 것으로, 조회 계열의 낮은 효용은 `ctx_execute` 계열로 용도를 좁혀 다룬다.
+- 폐기 반영: `setup-mcp`·SessionStart 훅·`mcp-setup-guide.md`(절 번호 재정렬)·README 2종·`shared/` 템플릿·maintenance 체크리스트·ROADMAP.
+- 의도적 미반영: ① `test-run-triage` 등 스킬 본문 — context-mode를 전제하지 않고 파일 리다이렉트를 기본으로 유지한다. ② CHANGELOG 과거 항목 — 당시 사실이라 고치지 않는다. ③ 설치 프로젝트의 사본 — 배포 뒤 `maintain-project-harness`로 갱신한다.
+
 ## **재사용 자산을 설계 단계에서 요소별로 판정** (2026-12-24, `devoks-sdlc` `4.6.0`에 포함)
 - 배경: careerstack에서 공용 버튼이 있는데 채움 버튼 스타일을 11개 파일이 직접 썼다. 11개 모두 FRD §4.5에 공용 버튼이 빠진 기능 7개(F-1·3·5·6·7·10·11)에서 나왔고, 적어 둔 기능 4개(B-2·B-10·F-4·F-4 비주얼 정렬)에서는 0개였다. §4.5는 자유 서술이라 기본 UI가 빠지기 쉽고, 자산이 요구에 맞는지(최대 40px ↔ 필요 44~56px) 확인하지 않았으며, 단순 기능은 생략할 수 있었다.
 - 결정(사용자): 구현 후 리뷰보다 **설계에서 먼저 찾아 재사용**하는 것을 주 방어선으로 둔다.

@@ -6,7 +6,7 @@ DevOKs 팀 하네스의 스킬·커맨드가 사용하는 MCP 서버와 외부 �
 
 ## 설치 정책 (중요)
 
-DevOKs 플러그인은 범용·공유 MCP 서버(Figma·Playwright·Serena·CodeGraph·context7 등)를 **번들하지 않는다**. 플러그인마다 같은 서버를 중복 선언하면 user/project scope에 이미 설치된 서버와 충돌하고(서로 다른 인스턴스·포트·파일락), 사용 가능한 도구 수가 환경마다 달라지기 때문이다.
+DevOKs 플러그인은 범용·공유 MCP 서버(Figma·Playwright·context7 등)를 **번들하지 않는다**. 플러그인마다 같은 서버를 중복 선언하면 user/project scope에 이미 설치된 서버와 충돌하고(서로 다른 인스턴스·포트·파일락), 사용 가능한 도구 수가 환경마다 달라지기 때문이다.
 
 - **원칙**: 공유 MCP는 **user 또는 project scope에 1회만** 설치한다. 플러그인은 그 단일 서버를 참조만 한다.
 - **번들 예외 없음**: `chrome-devtools-attach`(`:9269` 연결 전용 고유 설정)는 `/devoks-core:setup-mcp` Step 6으로, `devoks-rn`의 `metro-devtools`는 Step 5로 각각 user scope에 설치한다 (metro는 Metro URL 자동 조회·재시작 자동 적응). `devoks-browser`는 2.0.0부터 `chrome-devtools-attach`를 번들하지 않는다 — 이전엔 `:9269` 고유 설정을 이유로 예외였으나, 같은 이름의 정의가 플러그인과 user scope에 중복되고 Node 버전·PATH 같은 로컬 설정을 한 곳에서 다룰 수 없어 원칙에 맞췄다.
@@ -19,9 +19,9 @@ DevOKs 플러그인은 범용·공유 MCP 서버(Figma·Playwright·Serena·Code
 
 `devoks-core`의 `/devoks-core:setup-mcp` 커맨드를 실행하면 누락된 권장 MCP를 현재 상태에 맞춰 한 번에 설치한다.
 
-- **자동(shell)**: context7 를 `claude mcp add --scope user`로 설치. codegraph 도 같은 방식이지만 **코드 탐색 슬롯에 채택한 프로젝트용 opt-in**이다(5·6절 참조).
-- **안내(플러그인)**: figma·playwright·serena 는 `/plugin install` 경로를 안내한다(자동 설치하지 않음) —
-  figma·playwright는 prefix 일치, serena는 bare `claude mcp add`의 PyPI 패키지명 충돌 회피가 이유다. serena 도 opt-in이다.
+- **자동(shell)**: context7 를 `claude mcp add --scope user`로 설치.
+- **안내(플러그인)**: figma·playwright 는 `/plugin install` 경로를 안내한다(자동 설치하지 않음) — prefix 일치가 이유다.
+- **대상 아님**: 조건부 탐색 도구(LSP·context-mode)는 채택한 프로젝트에서 `devoks-core/refs/code-navigation.md` §2·§6을 따른다.
 - 이미 설정된 항목은 건너뛰고, 전역 설정 변경 전 실행 명령을 보여주고 확인받는다.
 
 수동 설치가 필요하거나 각 서버의 세부 옵션·인증·초기화가 궁금하면 아래 절을 참고한다.
@@ -186,63 +186,18 @@ mcp__chrome-devtools-attach__*
 
 ---
 
-## 5. CodeGraph MCP
-
-**opt-in** — 코드 탐색 슬롯(Project Decisions Code Navigation)에 `codegraph`를 채택한 프로젝트에서만 설치합니다. 다중 파일·다중 홉 호출 관계 탐색용이며, 어떤 devoks 스킬도 이 도구를 전제하지 않습니다. 채택은 실측 뒤에 합니다(`plugins/devoks-core/refs/code-navigation.md` §5).
-
-### 설치 및 초기화
-
-공식 플러그인이 없어 CLI를 직접 설치해야 합니다:
-
-```bash
-# CodeGraph CLI 설치 (GitHub → npm 전역 설치, 실제 패키지명 @colbymchenry/codegraph)
-npm install -g colbymchenry/codegraph
-
-# MCP 서버로 등록
-claude mcp add codegraph --scope user -- codegraph serve --mcp
-
-# 프로젝트 인덱싱 (선택)
-codegraph install "$CLAUDE_PROJECT_DIR"
-```
-
-SSOT: `plugins/devoks-core/commands/setup-mcp.md` Step 3(codegraph). (2026-08-10 확인·정정 —
-과거 버전은 `codegraph-mcp`라는 별개 패키지명을 안내했으나 실제 CLI는 위 명령으로 동작한다.)
-
----
-
-## 6. Serena MCP
-
-**opt-in** — 코드 탐색 슬롯에 `serena`를 채택한 프로젝트에서만 설치합니다. 심볼 단위 편집용이며, 어떤 devoks 스킬도 이 도구를 전제하지 않습니다. 채택은 실측 뒤에 합니다(`plugins/devoks-core/refs/code-navigation.md` §5).
-
-### 설치
-
-```
-/plugin install serena@claude-plugins-official
-```
-
-> ⚠️ **`claude mcp add`나 `~/.claude.json` 수동 등록(`uvx serena@latest`)으로 설치하지 마세요.**
-> PyPI의 `serena` 패키지는 이 도구(`oraios/serena` 코드 심볼탐색 에이전트)와 **무관한 별개
-> 프로젝트**(AMQP 0-9-1 클라이언트)입니다 — 이름이 같을 뿐입니다(2026-08-10 확인,
-> `pypi.org/project/serena`). 그대로 실행하면 엉뚱한 패키지가 설치됩니다.
->
-> 프로젝트 경로는 설치 시점 CLI 플래그(`--project`)가 아니라 **런타임 `activate_project`/
-> `onboarding` 도구 호출**로 지정합니다 — 슬롯에 serena가 채택돼 있으면 SessionStart 훅이 `.serena/project.yml` 부재 시
-> 이 도구 사용을 안내합니다. SSOT: `plugins/devoks-core/commands/setup-mcp.md` Step 4.
-
----
-
-## 7. Metro DevTools MCP (React Native)
+## 5. Metro DevTools MCP (React Native)
 
 `devoks-rn:metro-devtools-attach` 스킬 — JS 콘솔 확인, Zustand·TanStack Query 상태 조회, 네트워크 모니터링에 필요합니다. 에뮬레이터 스크린샷은 MCP 없이 `adb`/`xcrun simctl`로 즉시 사용 가능합니다.
 
-### 7-1. 플러그인 설치
+### 5-1. 플러그인 설치
 
 ```
 /plugin install devoks-rn@devoks-plugins
 /reload-plugins
 ```
 
-### 7-2. metro-devtools MCP 설치 (`/devoks-core:setup-mcp` Step 5)
+### 5-2. metro-devtools MCP 설치 (`/devoks-core:setup-mcp` Step 5)
 
 `devoks-rn` 플러그인에 번들된 `metro-mcp.js`를 `~/.devoks/mcp/`에 복사한 뒤 user scope에 등록합니다.  
 Metro `/json` 엔드포인트로 WebSocket URL을 **자동 조회**하므로, Metro 재시작 후 별도 갱신 없이 자동 적응합니다.
@@ -275,7 +230,7 @@ mcp__metro-devtools__*
 
 ---
 
-## 8. ast-grep CLI (선택 — MCP 아님)
+## 6. ast-grep CLI (선택 — MCP 아님)
 
 호출 인자·멀티라인 같은 구조 패턴 검색과, 동일 AST 패턴 N건의 일괄 치환(코드모드)에 씁니다. MCP 서버가 아니라 CLI 의존성이라 스키마 비용이 없고, 코드 탐색 도구의 기본 세트(rg + ast-grep)에 속합니다.
 
@@ -296,7 +251,7 @@ SSOT: `plugins/devoks-core/commands/setup-mcp.md` Step 7 +
 
 ---
 
-## 9. Context7 MCP (선택)
+## 7. Context7 MCP (선택)
 
 라이브러리 문서 조회에 사용됩니다 (devoks-sdlc의 웹 검색 대안).
 
@@ -356,15 +311,14 @@ brew install gh && gh auth login
 ```bash
 # 최소 구성 +
 /plugin install devoks-sdlc@devoks-plugins
-# serena·codegraph는 opt-in — 코드 탐색 슬롯에 채택한 프로젝트에서만 설치한다 (5·6절 참조)
-# 기본 도구(rg·ast-grep)는 8절 참조
+# 기본 탐색 도구(rg·ast-grep)는 6절 참조
 ```
 
 ### React Native 구성
 ```bash
 # 최소 구성 +
 /plugin install devoks-rn@devoks-plugins
-# Metro 실행 후 /devoks-core:setup-mcp Step 5 실행 — metro-devtools user scope 등록 (7절 참조)
+# Metro 실행 후 /devoks-core:setup-mcp Step 5 실행 — metro-devtools user scope 등록 (5절 참조)
 ```
 
 ### 풀 구성
@@ -379,9 +333,7 @@ brew install gh && gh auth login
 # MCP 설치
 /plugin install figma@claude-plugins-official
 /plugin install playwright@claude-plugins-official
-# serena는 opt-in(채택한 프로젝트에서만): /plugin install serena@claude-plugins-official (6절 참조)
 # chrome-devtools-attach는 플러그인이 아니라 user scope 등록 — /devoks-core:setup-mcp Step 6 (3절 참조)
-# codegraph도 opt-in — 공식 플러그인이 없어 CLI 직접 설치 (5절 참조)
-# ast-grep은 MCP가 아니라 CLI — brew install ast-grep (8절 참조)
-# RN 프로젝트: /devoks-core:setup-mcp Step 5 실행 — metro-devtools user scope 등록 (7절 참조)
+# ast-grep은 MCP가 아니라 CLI — brew install ast-grep (6절 참조)
+# RN 프로젝트: /devoks-core:setup-mcp Step 5 실행 — metro-devtools user scope 등록 (5절 참조)
 ```

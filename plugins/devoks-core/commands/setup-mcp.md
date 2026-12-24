@@ -12,24 +12,19 @@ description: DevOKs 권장 MCP 서버를 현재 상태에 맞춰 user scope에 1
 
 ## Overview
 
-DevOKs 플러그인은 공유 MCP(context7·figma·serena·codegraph·playwright)를 번들하지 않는다.
+DevOKs 플러그인은 공유 MCP(context7·figma·playwright)를 번들하지 않는다.
 번들 MCP와 user-scope MCP는 병합되지 않고 별도 프로세스 + 다른 도구 prefix로 공존해
 중복·충돌을 일으키기 때문이다. 이 커맨드는 누락된 권장 MCP만 골라 **user scope에 1회 설치**한다.
 
-**serena·codegraph는 "권장"이 아니라 opt-in이다.** 코드 탐색 효용이 프로젝트마다 달라, 프로젝트가 실측으로
-채택을 확정한 뒤에만 설치한다(채택 기준·실측 절차: `/devoks-core:setup-project-harness` 8단계, 대상 프로젝트의 `.claude/refs/code-navigation.md`). user scope에 설치하면 채택하지 않은 프로젝트에도 도구가 노출되므로, 이 단계에서
-먼저 채택 의사를 묻고 아니면 건너뛴다. 설치한 뒤의 초기화 점검은 SessionStart 훅이 슬롯에 채택된 도구에 한해 맡는다.
+**코드 탐색 도구는 이 커맨드의 설치 대상이 아니다.** 기본 세트의 ast-grep만 Step 7에서 다루고, 조건부 도구(LSP·context-mode)는
+프로젝트가 채택할 때 대상 프로젝트의 `.claude/refs/code-navigation.md` §2·§6을 따른다(채택: `/devoks-core:setup-project-harness` 8단계).
 
 **핵심 제약 — 설치 방식이 도구 prefix를 결정한다:**
 - `claude mcp add` → `mcp__<server>__*`
 - 플러그인 설치 → `mcp__plugin_<plugin>_<server>__*`
 
 스킬이 하드코딩한 prefix와 맞추기 위해 **figma·playwright는 반드시 플러그인으로** 설치한다
-(`claude mcp add`로 깔면 prefix 불일치로 스킬이 깨진다). **serena도 플러그인으로 설치한다** — prefix
-문제는 아니지만, bare `claude mcp add`가 쓰는 PyPI 패키지명 `serena`가 이 도구(`oraios/serena`)와
-무관한 별개 프로젝트(AMQP 클라이언트)와 이름이 충돌해 `uvx serena@latest`가 잘못된 패키지를 설치한다
-(2026-08-10 확인, `pypi.org/project/serena`). context7·codegraph는 `claude mcp add`로 설치한다
-(codegraph는 공식 플러그인이 없어 CLI 직접 설치가 유일한 경로). **chrome-devtools-attach도 `claude mcp add`로
+(`claude mcp add`로 깔면 prefix 불일치로 스킬이 깨진다). context7은 `claude mcp add`로 설치한다. **chrome-devtools-attach도 `claude mcp add`로
 설치한다** — 스킬·에이전트 `tools:` 화이트리스트가 `mcp__chrome-devtools-attach__*` prefix를 전제하기 때문이다(Step 6).
 
 ## Steps
@@ -41,42 +36,20 @@ DevOKs 플러그인은 공유 MCP(context7·figma·serena·codegraph·playwright
 2. **설치 계획 제시 및 확인**
    - `~/.claude.json`은 전역 설정이므로, 실제로 실행할 `claude mcp add` 명령 목록을 먼저 사용자에게 보여주고
      **확인을 받은 뒤** 실행한다.
-   - 사용자가 특정 항목만 선택할 수 있게 한다(예: context7만, codegraph 제외 등).
+   - 사용자가 특정 항목만 선택할 수 있게 한다(예: context7만, playwright 제외 등).
 
 3. **user scope 설치 (shell — 직접 실행)**
    - **context7** (문서조회, 선택):
      ```bash
      claude mcp add context7 --scope user -- npx -y @upstash/context7-mcp@latest
      ```
-   - **codegraph** (코드그래프, 채택 시에만 — 실측으로 이득이 확인된 프로젝트용):
-     - 먼저 CodeGraph CLI를 설치한다:
-       ```bash
-       npm install -g colbymchenry/codegraph
-       ```
-     - CLI 설치 후 MCP로 등록한다:
-       ```bash
-       claude mcp add codegraph --scope user -- codegraph serve --mcp
-       ```
-     - 프로젝트 인덱싱(선택):
-       ```bash
-       codegraph install "$CLAUDE_PROJECT_DIR"
-       ```
 
-4. **플러그인 설치 (figma·playwright·serena — prefix 일치/패키지명 충돌 회피를 위해 플러그인 경로 유지)**
+4. **플러그인 설치 (figma·playwright — prefix 일치를 위해 플러그인 경로 유지)**
    - 이들은 `claude mcp add`로 깔지 **않는다**. 다음 슬래시 명령을 안내한다:
      - figma (UI 구현·visual-diff 필수): `/plugin install figma@claude-plugins-official`
      - playwright (visual-diff 폴백, 선택): `/plugin install playwright@claude-plugins-official`
-     - serena (심볼 단위 편집, 채택 시에만 — 실측으로 이득이 확인된 프로젝트용): `/plugin install serena@claude-plugins-official`
    - `/plugin install`은 대화형 Claude Code 명령이므로 shell로 자동 실행하지 말고, 위 명령을 그대로 안내한다.
    - figma는 최초 도구 호출 시 브라우저 OAuth로 인증된다.
-   - serena는 프로젝트별 초기화가 설치 시점 CLI 플래그(`--project`)가 아니라 **런타임 도구 호출**로
-     이뤄진다 — 설치 후 `activate_project` 또는 `onboarding` 도구를 사용하도록 안내한다(프로젝트 슬롯에 serena가
-     채택돼 있으면 SessionStart 훅이 `.serena/project.yml` 부재 시 이 안내를 출력한다).
-   - **JS/TS 프로젝트는 `jsconfig.json` 또는 `tsconfig.json`이 있어야** serena의 참조 추적이 동작한다.
-     이 파일이 없으면 language server가 파일별 inferred project로 떨어져 `find_referencing_symbols`가
-     **에러 없이 빈 결과**를 돌려준다(2026-09-18 실측: 추가 전 0건 → 추가 후 37개 파일, grep 결과와 일치).
-     monorepo면 저장소 루트가 아니라 실제 소스 패키지 루트에 둔다. 참조 추적이 0건이면
-     "참조가 없다"고 결론내기 전에 이 파일 존재부터 확인한다.
 
 5. **metro-devtools (React Native 전용 — devoks-rn 플러그인 필요)**
    - RN 프로젝트에서 `devoks-rn:metro-devtools-attach` 스킬 사용 시 필요하다 (JS 콘솔·Zustand·TanStack Query 조회).
@@ -180,10 +153,8 @@ DevOKs 플러그인은 공유 MCP(context7·figma·serena·codegraph·playwright
    | 서버 | 이 커맨드의 설치 방식 | allow 항목 |
    |------|----------------------|-----------|
    | context7 | `claude mcp add` (Step 3) | `mcp__context7__*` |
-   | codegraph | `claude mcp add` (Step 3) | `mcp__codegraph__*` |
    | figma | 플러그인 (Step 4) | `mcp__plugin_figma_figma__*` |
    | playwright | 플러그인 (Step 4) | `mcp__plugin_playwright_playwright__*` |
-   | serena | 플러그인 (Step 4) | `mcp__plugin_serena_serena__*` |
    | metro-devtools | `claude mcp add` (Step 5) | `mcp__metro-devtools__*` |
    | chrome-devtools-attach | `claude mcp add` (Step 6) | `mcp__chrome-devtools-attach__*` |
 

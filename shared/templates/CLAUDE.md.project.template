@@ -122,7 +122,7 @@ npm run test       # watch 모드
 
 ## Code Exploration & Edit Tooling
 
-코드 탐색 도구(rg·ast-grep·LSP·CodeGraph·Serena)의 우선 고려 기준과 이 프로젝트가 이득을 확인한 도구는 `.claude/rules/project-convention.md` Project Decisions **Code Navigation** 슬롯에 있고, 근거·도입 절차는 `.claude/refs/code-navigation.md`다. 여기에 도구별 기준을 다시 적지 않는다(두 곳이 어긋난다).
+코드 탐색 도구의 우선 고려 기준과 이 프로젝트가 채택한 도구는 `.claude/rules/project-convention.md` Project Decisions **Code Navigation** 슬롯에 있고, 근거·도입 절차는 `.claude/refs/code-navigation.md`다. 여기에 도구별 기준을 다시 적지 않는다(두 곳이 어긋난다).
 
 - **명령 출력·로그·대용량 파일/문서, 검증** (lint/test/build)
   → 출력을 **파일로 리다이렉트**하고 거기서 필요한 줄만 뽑아 읽는다

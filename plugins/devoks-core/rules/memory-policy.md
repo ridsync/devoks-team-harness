@@ -12,9 +12,7 @@
 |------|------|------|----------|
 | **Claude 파일 메모리** | `~/.claude/projects/.../memory/` (`MEMORY.md` + 개별 `.md`) | **작업 선호·피드백·영속 맥락·레퍼런스의 SSOT** | 세션을 넘겨 유지할 선호/피드백/진행 맥락은 **여기에만** 기록. 글로벌 CLAUDE.md의 memory 컨벤션(frontmatter, type, MEMORY.md 인덱스)을 따른다. |
 | **저장소 문서** | ADR · PRD·TRD · FRD 등 프로젝트가 정한 저장소 내 위치 | **팀 공유 결정의 SSOT** — 엔지니어링 결정은 ADR, 제품·도메인 결정은 PRD·FRD | 사용자 확인 후 기록하고 커밋으로 공유한다(`agent-principles` Record Engineering Decisions). 메모리에 같은 결정을 다시 적지 않는다 — 필요하면 경로만 가리킨다. |
-| **Serena memory** | `write_memory`/`read_memory` (`.serena/memories/`) | **사용 안 함** (Serena 온보딩 노트가 자동 생성되면 그 용도 한정) | 결정·사실 저장 금지(파일 메모리와 중복·drift 방지). Serena는 심볼 탐색·편집 도구로만 사용. |
-
-> `codebase-memory-mcp`의 ADR(`manage_adr`)은 본 프로젝트에서 cbm을 도입하지 않으므로 해당 없음.
+| **도구 자체 메모리** | MCP·플러그인이 제공하는 메모리·노트 기능 | **사용 안 함** | 결정·사실을 저장하지 않는다(파일 메모리와 중복·drift 방지). 도구가 자동으로 만든 노트는 그 도구의 동작에만 쓰인다. |
 
 ---
 
